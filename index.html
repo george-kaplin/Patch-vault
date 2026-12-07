@@ -1,468 +1,1144 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Massachusetts Ghostbusters — Patch Containment Vault</title>
+  <title>Massachusetts Ghostbusters • Official Patch Archive &amp; Containment Vault</title>
+  <meta name="description" content="Official physical embroidered patch archive and interactive global map curated by Josh Himelrick for the Massachusetts Ghostbusters (Est. 2015)." />
+  <meta property="og:title" content="Massachusetts Ghostbusters • Official Patch Archive" />
+  <meta property="og:description" content="Explore 300+ verified Ghostbusters franchise swaps, international divisions, charity issues, and commemorative patches." />
+  <meta property="og:type" content="website" />
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ecto: {
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              glow: 'rgba(34, 197, 94, 0.25)'
+            },
+            hazard: {
+              400: '#facc15',
+              500: '#eab308'
+            },
+            vault: {
+              950: '#07090d',
+              900: '#0d1117',
+              850: '#131922',
+              800: '#1a222e',
+              700: '#283344'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
   <style>
-    :root {
-      --bg-dark: #070b0a;
-      --panel-dark: #0e1714;
-      --accent-green: #39ff14;
-      --accent-cyan: #22d3ee;
-    }
     body {
-      background-color: var(--bg-dark);
-      color: #e2f1ec;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #07090d;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.07), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.05), transparent 35%);
     }
-    .scanline {
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%,
-        rgba(0, 0, 0, 0.22) 50%
+    .hazard-bar {
+      background: repeating-linear-gradient(
+        -45deg,
+        #eab308,
+        #eab308 10px,
+        #111827 10px,
+        #111827 20px
       );
-      background-size: 100% 4px;
     }
-    #vault-map {
-      height: 360px;
-      border-radius: 0.75rem;
-      z-index: 10;
+    .patch-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+    .patch-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 197, 94, 0.45);
+      box-shadow: 0 12px 28px -8px rgba(34, 197, 94, 0.2);
+    }
+    .leaflet-container {
+      background: #090d14 !important;
+      font-family: 'Inter', sans-serif !important;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #131922 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #283344;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #283344; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b63; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-emerald-400 selection:text-slate-950">
-  <header class="border-b border-emerald-900/60 bg-slate-950/90 sticky top-0 z-30 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img
-          src="images/MassGhostbusters_BlackGlow.jpg"
-          onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}"
-          alt="Massachusetts Ghostbusters"
-          class="h-10 sm:h-12 w-auto rounded object-contain border border-emerald-500/30"
-        />
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.22em] text-emerald-400 font-semibold">
-            Massachusetts Ghostbusters • 501(c)(3)
-          </p>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">
-            Patch Containment Vault
-          </h1>
-        </div>
-      </div>
+<body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
 
-      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-        <span id="status-pill" class="px-2.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300">
-          Syncing CSV Feed...
-        </span>
-        <button id="refresh-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-medium transition">
-          Refresh Catalog
-        </button>
+  <!-- Top Hazard Accent -->
+  <div class="h-1.5 w-full hazard-bar"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-black border-b border-vault-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-4">
+        <div class="flex flex-col items-start">
+          <img
+            src="images/MassGhostbusters_BlackGlow.jpg"
+            onerror="if(!this.dataset.root){this.dataset.root='1';this.src='MassGhostbusters_BlackGlow.jpg';}else{this.style.display='none';}"
+            alt="Massachusetts Ghostbusters"
+            class="h-10 sm:h-12 w-auto object-contain"
+          />
+          <div class="mt-1.5 flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-mono font-bold uppercase tracking-widest text-slate-200">PATCH CONTAINMENT VAULT</span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-ecto-400">&bull; EST. 2015</span>
+            <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-900 text-slate-300 border border-vault-700">Loading...</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs (Strictly Read-Only Public Views) -->
+        <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
+          <button onclick="setActivePage('spotlight')" data-nav="spotlight" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Spotlight</button>
+          <button onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Catalog Vault</button>
+          <button onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Most Hearted</button>
+          <button onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Global Map</button>
+          <button onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Curator &amp; Lore</button>
+        </nav>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-    <!-- Summary & Filters -->
-    <section class="grid grid-cols-1 lg:grid-cols-4 gap-4">
-      <div class="bg-slate-900/80 border border-emerald-900/50 rounded-xl p-4 flex flex-col justify-between">
-        <span class="text-xs uppercase tracking-wider text-emerald-400/80">Cataloged Specimens</span>
-        <span id="stat-total" class="text-3xl font-extrabold text-white mt-1">—</span>
-        <span class="text-xs text-slate-400 mt-1">Live Google Sheets CSV stream</span>
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- HERO INTRO BANNER (READ-ONLY PUBLIC GALLERY) -->
+    <section class="mb-8 rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ecto-500/10 border border-ecto-500/30 text-ecto-400 text-[11px] font-mono uppercase tracking-wider mb-4">
+        <span>&#9670;</span>
+        <span>Curated by Josh Himelrick &bull; Worcester &amp; Greater Boston, MA</span>
       </div>
-      <div class="bg-slate-900/80 border border-emerald-900/50 rounded-xl p-4 flex flex-col justify-between">
-        <span class="text-xs uppercase tracking-wider text-cyan-400/80">Visible Matches</span>
-        <span id="stat-filtered" class="text-3xl font-extrabold text-white mt-1">—</span>
-        <span id="stat-active-filter" class="text-xs text-slate-400 mt-1 truncate">All franchises &amp; locations</span>
-      </div>
-      <div class="lg:col-span-2 bg-slate-900/80 border border-emerald-900/50 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="sm:col-span-1">
-          <label for="search-input" class="block text-xs text-slate-400 mb-1">Search</label>
-          <input id="search-input" type="search" placeholder="Title, city, keyword..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-emerald-400" />
+
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1] max-w-4xl">
+        Tangible Embroidery from the <span class="text-ecto-400">Global Ghostbusters</span> Franchise Network.
+      </h2>
+
+      <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Every specimen is photographed from the physical vault.
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-vault-800">
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Specimens</div>
+          <div id="heroStatSpecimens" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">—</div>
         </div>
-        <div>
-          <label for="franchise-filter" class="block text-xs text-slate-400 mb-1">Franchise / Group</label>
-          <select id="franchise-filter" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-emerald-400">
-            <option value="">All Franchises</option>
-          </select>
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Franchises</div>
+          <div id="heroStatFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">—</div>
         </div>
-        <div>
-          <label for="category-filter" class="block text-xs text-slate-400 mb-1">Category</label>
-          <select id="category-filter" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700/80 text-sm text-white focus:outline-none focus:border-emerald-400">
-            <option value="">All Categories</option>
-          </select>
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Regions / Nations</div>
+          <div id="heroStatRegions" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Community Hearts</div>
+          <div id="heroStatHearts" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">0</div>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Map -->
-    <section class="bg-slate-900/70 border border-emerald-900/50 rounded-xl p-4">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-300">Origin &amp; Chapter Map</h2>
-        <button id="reset-filters-btn" type="button" class="text-xs text-cyan-300 hover:underline">Reset Filters</button>
+    <!-- Loading / Error Banner -->
+    <div id="statusBanner" class="mb-6 rounded-xl border border-vault-700 bg-vault-850 p-4 flex items-center justify-between text-sm text-slate-300">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-ecto-400 animate-ping"></span>
+        <span id="statusText">Connecting to MAGB Live Verified Patch Catalog...</span>
       </div>
-      <div id="vault-map"></div>
+      <span class="font-mono text-xs text-slate-500">READ-ONLY FEED</span>
+    </div>
+
+    <!-- VIEW 1: SPOTLIGHT -->
+    <section id="view-spotlight" class="view-section space-y-8">
+      <div class="rounded-2xl bg-gradient-to-br from-vault-850 via-vault-900 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Featured Containment Specimens</h2>
+            <p class="text-slate-400 text-sm mt-1 max-w-2xl">
+              Rotating spotlight of host division insignia, rare franchise swaps, charity issues, and international Ghostbusters emblems.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="stepSpotlight(-1)" class="px-3.5 py-2 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold text-slate-200 transition">&larr; Prev</button>
+            <button onclick="stepSpotlight(1)" class="px-3.5 py-2 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold text-slate-200 transition">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div id="spotlightHero" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-vault-950/80 border border-vault-700/70 rounded-2xl p-5 sm:p-6"></div>
+        <div id="spotlightStrip" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5 mt-6"></div>
+      </div>
+
+      <!-- Quick Stats Bar -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Total Specimens</div>
+          <div id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Verified Franchises</div>
+          <div id="statFranchises" class="text-2xl sm:text-3xl font-extrabold text-ecto-400 mt-1">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Countries Represented</div>
+          <div id="statCountries" class="text-2xl sm:text-3xl font-extrabold text-hazard-400 mt-1">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Mapped Cities</div>
+          <div id="statCities" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">—</div>
+        </div>
+      </div>
     </section>
 
-    <!-- Patch Gallery Grid -->
-    <section>
-      <div id="patch-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    <!-- VIEW 2: CATALOG VAULT -->
+    <section id="view-vault" class="view-section hidden space-y-6">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
+            <input id="searchInput" type="text" placeholder="Search title, franchise, city, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Franchises</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-3 pt-1 items-end">
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Countries</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
+            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="default">Catalog Order</option>
+              <option value="title-asc">Title (A &rarr; Z)</option>
+              <option value="title-desc">Title (Z &rarr; A)</option>
+              <option value="year-desc">Year (Newest First)</option>
+              <option value="year-asc">Year (Oldest First)</option>
+              <option value="hearts-desc">Most Hearted</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3 flex items-center justify-between gap-2">
+            <div class="flex-1">
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
+              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+            <button onclick="resetFilters()" class="px-3 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[38px]">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 font-mono">
+        <div id="vaultResultCount">Showing 0 specimens</div>
+        <div id="paginationTop" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      <div id="paginationBottom" class="flex justify-center items-center gap-1.5 pt-4"></div>
     </section>
+
+    <!-- VIEW 3: MOST HEARTED -->
+    <section id="view-hearted" class="view-section hidden space-y-6">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Visitor Favorites</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Most Hearted Specimens</h2>
+          <p class="text-slate-400 text-sm mt-1">Heart any patch across the archive to build your personal top-ranked leaderboard.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-vault-950 p-1 border border-vault-700">
+          <button onclick="setHeartLimit(5)" id="heartBtn5" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 5</button>
+          <button onclick="setHeartLimit(10)" id="heartBtn10" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 10</button>
+        </div>
+      </div>
+      <div id="heartedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- VIEW 4: GLOBAL MAP -->
+    <section id="view-map" class="view-section hidden space-y-5">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Worldwide Franchise Network</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Global Patch Origin Map</h2>
+          <p class="text-slate-400 text-sm mt-1">Click any city pin to inspect franchises and filter the archive by location.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setMapRegion('world')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">World</button>
+          <button onclick="setMapRegion('na')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">North America</button>
+          <button onclick="setMapRegion('eu')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Europe</button>
+          <button onclick="setMapRegion('apac')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Asia-Pacific</button>
+          <button onclick="toggleMapTiles()" id="mapTileToggleBtn" class="px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-sky-500/40 text-xs font-mono text-sky-300 transition">Map: Vector Borders</button>
+          <div id="mapSummaryBadge" class="text-xs font-mono px-3 py-1.5 rounded-xl bg-vault-950 border border-vault-700 text-slate-300">
+            0 Mapped Locations
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 rounded-2xl overflow-hidden border border-vault-700/90 shadow-2xl">
+          <div id="patchMap" class="w-full h-[540px]"></div>
+        </div>
+        <div class="lg:col-span-4 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 flex flex-col max-h-[540px]">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 pb-3 border-b border-vault-800">Mapped Locations</div>
+          <div id="mapCityList" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: CURATOR & LORE -->
+    <section id="view-lore" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="text-xs font-mono uppercase tracking-widest text-rose-400 font-semibold">
+            Curator Notes &amp; Archival Philosophy
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            Josh Himelrick &amp; The Art of Physical Scutelliphily
+          </h2>
+          <div class="space-y-4 text-slate-300 leading-relaxed text-sm sm:text-base">
+            <p>
+              Founded in 2015, the <a href="https://maghostbusters.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">Massachusetts Ghostbusters</a> began with a clear mission: bring screen-accurate Ghostbusters prop craftsmanship and community charity fundraising together across New England. As the franchise grew&mdash;appearing at children's hospitals, charity walks, comic conventions, and film premieres&mdash;a parallel tradition emerged: <strong class="text-amber-300 font-semibold">the franchise patch swap</strong>.
+            </p>
+            <p>
+              In an era dominated by ephemeral digital graphics and social media avatars, <strong class="text-white font-semibold">scutelliphily</strong>&mdash;the study and collection of embroidered cloth patches&mdash;preserves real, physical artifacts of fandom camaraderie. Every specimen in this archive represents an in-person handshake at a convention floor, a cross-country charity wager, or an international parcel exchanged between sister divisions.
+            </p>
+            <p>
+              From merrowed-edge twill and metallic gold thread to hook-and-loop flight-suit backings, each patch carries stitch density, fabric texture, and human provenance that flat vector artwork can never replicate. This digital containment vault exists to photograph, index, and preserve those tangible stories for the global Ghostbusters community.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-6 sm:p-7 shadow-xl space-y-6">
+          <h3 class="text-lg font-extrabold text-white tracking-tight border-b border-vault-800 pb-3.5">
+            Why Physical Specimens Matter
+          </h3>
+          <div class="space-y-5">
+            <div class="flex items-start gap-3.5">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 font-mono text-xs font-bold flex items-center justify-center mt-0.5">01</span>
+              <div>
+                <h4 class="text-sm font-bold text-white">Tactile Craftsmanship</h4>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  100% embroidered twill, satin-stitch borders, and custom dye lots capture physical depth and light reflection unique to textile manufacturing.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 font-mono text-xs font-bold flex items-center justify-center mt-0.5">02</span>
+              <div>
+                <h4 class="text-sm font-bold text-white">Verified Human Provenance</h4>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  Each catalog record documents the franchise, city, event, and year a patch entered the Massachusetts Ghostbusters archive.
+                </p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3.5">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 font-mono text-xs font-bold flex items-center justify-center mt-0.5">03</span>
+              <div>
+                <h4 class="text-sm font-bold text-white">Open Franchise Directory</h4>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
+                  Direct links connect visitors to <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a> so fans can discover and support their local charitable Ghostbusters division.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Specimen Detail & Submission Modal -->
-  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
-      <div class="flex items-start justify-between gap-4">
-        <div>
-          <p id="modal-meta" class="text-xs uppercase tracking-wider text-emerald-400"></p>
-          <h3 id="modal-title" class="text-xl font-bold text-white mt-0.5"></h3>
+  <!-- Specimen Inspection Modal -->
+  <div id="inspectModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
+        <button onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[82vh] overflow-y-auto">
+        <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
+          <img id="modalImage" src="" alt="" class="max-h-96 sm:max-h-[420px] w-full object-contain rounded-lg cursor-zoom-in" onclick="this.classList.toggle('max-h-96');this.classList.toggle('sm:max-h-[420px]');this.classList.toggle('max-h-[75vh]')" title="Click image to toggle full height" />
+          <button id="modalHeartBtn" onclick="" class="mt-4 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <span>&hearts;</span> <span id="modalHeartLabel">Heart Specimen</span>
+          </button>
         </div>
-        <button id="close-modal-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">Close</button>
-      </div>
-      <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 flex items-center justify-center min-h-[220px]">
-        <img id="modal-image" src="" alt="" class="max-h-72 object-contain rounded" />
-      </div>
-      <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed"></p>
-      <div id="modal-specs" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
-
-      <div class="border-t border-slate-800 pt-4 space-y-3">
-        <h4 class="text-sm font-semibold text-cyan-300">Submit Trade Request or Metadata Update</h4>
-        <form id="intake-form" class="space-y-2.5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <select id="intake-type" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
-              <option value="update">Submit an Update / Fix Error</option>
-              <option value="trade">Request a Trade</option>
-            </select>
-            <input id="intake-contact" type="text" required placeholder="Your Name &amp; Email" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+        <div class="md:col-span-7 space-y-4">
+          <div>
+            <h3 id="modalTitle" class="text-xl font-extrabold text-white leading-snug"></h3>
+            <p id="modalFranchise" class="text-sm text-ecto-400 font-semibold mt-1"></p>
           </div>
-          <textarea id="intake-notes" rows="3" required placeholder="Describe the patch correction or trade offer..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"></textarea>
-          <div class="flex items-center justify-between gap-3">
-            <span id="intake-feedback" class="text-xs text-slate-400"></span>
-            <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
-              Send Submission
-            </button>
+          <p id="modalDescription" class="text-sm text-slate-300 leading-relaxed"></p>
+          <div class="grid grid-cols-2 gap-3 text-xs bg-vault-950 p-4 rounded-xl border border-vault-800">
+            <div>
+              <span class="text-slate-500 font-mono block">ORIGIN</span>
+              <span id="modalOrigin" class="text-slate-200 font-medium"></span>
+            </div>
+            <div>
+              <span class="text-slate-500 font-mono block">ARCHIVE YEAR</span>
+              <span id="modalYear" class="text-slate-200 font-medium"></span>
+            </div>
+            <div>
+              <span class="text-slate-500 font-mono block">DIMENSIONS</span>
+              <span id="modalDimensions" class="text-slate-200 font-medium"></span>
+            </div>
+            <div>
+              <span class="text-slate-500 font-mono block">CONSTRUCTION</span>
+              <span id="modalConstruction" class="text-slate-200 font-medium"></span>
+            </div>
           </div>
-        </form>
+          <div id="modalKeywordsWrap" class="flex flex-wrap gap-1.5"></div>
+          <div id="modalDirectoryWrap" class="pt-2"></div>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Footer -->
+  <footer class="border-t border-vault-800 bg-vault-950 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>&copy; Massachusetts Ghostbusters (Est. 2015) &bull; Official Patch Containment Vault</div>
+      <div class="font-mono">Public Read-Only Edition</div>
+    </div>
+  </footer>
+
   <script>
     const LIVE_CSV_URL =
       'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
-    const PUBLIC_INTAKE_SCRIPT_URL =
+    const SCRIPT_WEB_APP_URL =
       'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+    const HEART_STORAGE_KEY = 'magb_patch_archive_heart_counts_v1';
 
-    const CITY_COORDS = {
-      'boston': [42.3601, -71.0589],
-      'worcester': [42.2626, -71.8023],
-      'salem': [42.5196, -70.8967],
-      'providence': [41.8240, -71.4128],
-      'new york': [40.7128, -74.0060],
-      'chicago': [41.8781, -87.6298],
-      'los angeles': [34.0522, -118.2437],
-      'seattle': [47.6062, -122.3321],
-      'austin': [30.2672, -97.7431],
-      'denver': [39.7392, -104.9903],
-      'atlanta': [33.7490, -84.3880],
-      'orlando': [28.5383, -81.3792],
-      'toronto': [43.6532, -79.3832],
-      'london': [51.5072, -0.1276]
+    const CITY_COORDINATES = {
+      'adelaide, australia': [-34.9285, 138.6007],
+      'ajax, canada': [43.8509, -79.0204],
+      'alicante, spain': [38.3452, -0.4815],
+      'anaheim, united states': [33.8366, -117.9143],
+      'anchorage, united states': [61.2181, -149.9003],
+      'antofagasta, chile': [-23.6509, -70.3975],
+      'athens, greece': [37.9838, 23.7275],
+      'atlanta, united states': [33.749, -84.388],
+      'austin, united states': [30.2672, -97.7431],
+      'baltimore, united states': [39.2904, -76.6122],
+      'barcelona, spain': [41.3874, 2.1686],
+      'berlin, germany': [52.52, 13.405],
+      'bethlehem, united states': [40.6259, -75.3705],
+      'bilbao, spain': [43.263, -2.935],
+      'billings, united states': [45.7833, -108.5007],
+      'billund / boston, united states': [42.3601, -71.0589],
+      'bismarck, united states': [46.8083, -100.7837],
+      'boise, united states': [43.615, -116.2023],
+      'boston, united states': [42.3601, -71.0589],
+      'buffalo, united states': [42.8864, -78.8784],
+      'burlington, united states': [44.4759, -73.2121],
+      'cape canaveral, united states': [28.3922, -80.6077],
+      'carson city, united states': [39.1638, -119.7674],
+      'charleston, united states': [38.3498, -81.6326],
+      'charlotte, united states': [35.2271, -80.8431],
+      'chicago, united states': [41.8781, -87.6298],
+      'cleveland, united states': [41.4993, -81.6944],
+      'culver city, united states': [34.0211, -118.3965],
+      'daytona beach, united states': [29.2108, -81.0228],
+      'deland, united states': [29.0283, -81.3031],
+      'denver, united states': [39.7392, -104.9903],
+      'des moines, united states': [41.5868, -93.625],
+      'detroit, united states': [42.3314, -83.0458],
+      'dresden, germany': [51.0504, 13.7373],
+      'dublin, ireland': [53.3498, -6.2603],
+      'edgartown, united states': [41.389, -70.5134],
+      'fort collins, united states': [40.5853, -105.0844],
+      'fredericksburg, united states': [38.3032, -77.4605],
+      'gijon, spain': [43.5322, -5.6611],
+      'goffstown, united states': [43.0195, -71.6012],
+      'great falls, united states': [47.5053, -111.3008],
+      'groton, united states': [41.3501, -72.0784],
+      'guanajuato, mexico': [21.019, -101.2574],
+      'halifax, canada': [44.6488, -63.5752],
+      'hartford, united states': [41.7658, -72.6734],
+      'hill valley / worcester, united states': [42.2626, -71.8023],
+      'hong kong, china': [22.3193, 114.1694],
+      'honolulu, united states': [21.3069, -157.8583],
+      'houston, united states': [29.7604, -95.3698],
+      'huntsville, united states': [34.7304, -86.5861],
+      'indianapolis, united states': [39.7684, -86.1581],
+      'inverness, united kingdom': [57.4778, -4.2247],
+      'jackson, united states': [32.2988, -90.1848],
+      'jacksonville, united states': [30.3322, -81.6557],
+      'kansas city, united states': [39.0997, -94.5786],
+      'kennewick, united states': [46.2112, -119.1372],
+      'kuala lumpur, malaysia': [3.139, 101.6869],
+      'lansing, united states': [42.7325, -84.5555],
+      'las vegas, united states': [36.1699, -115.1398],
+      'leesburg, united states': [39.1157, -77.5636],
+      'leon, spain': [42.5987, -5.5671],
+      'lexington, united states': [38.0406, -84.5037],
+      'little rock, united states': [34.7465, -92.2896],
+      'livermore, united states': [37.6819, -121.768],
+      'london, united kingdom': [51.5072, -0.1276],
+      'los angeles, united states': [34.0522, -118.2437],
+      'madrid, spain': [40.4168, -3.7038],
+      'maidstone, united kingdom': [51.2704, 0.5227],
+      'memphis, united states': [35.1495, -90.049],
+      'mexico city, mexico': [19.4326, -99.1332],
+      'minneapolis, united states': [44.9778, -93.265],
+      'montgomery, united states': [32.3668, -86.2999],
+      'nashville, united states': [36.1627, -86.7816],
+      'new york, united states': [40.7128, -74.006],
+      'newark, united states': [40.7357, -74.1724],
+      'newbridge, united kingdom': [51.6713, -3.1332],
+      'newport, united states': [41.4901, -71.3128],
+      'north providence, united states': [41.8501, -71.4662],
+      'norwich, united kingdom': [52.6309, 1.2974],
+      'nottingham, united kingdom': [52.9548, -1.1581],
+      'oklahoma city, united states': [35.4676, -97.5164],
+      'orlando, united states': [28.5383, -81.3792],
+      'paris, france': [48.8566, 2.3522],
+      'pawtucket, united states': [41.8787, -71.3826],
+      'philadelphia, united states': [39.9526, -75.1652],
+      'phoenix, united states': [33.4484, -112.074],
+      'plymouth, united states': [41.9584, -70.6673],
+      'portland, united states': [45.5152, -122.6784],
+      'providence, united states': [41.824, -71.4128],
+      'queretaro, mexico': [20.5888, -100.3899],
+      'rome, italy': [41.9028, 12.4964],
+      'salt lake city, united states': [40.7608, -111.891],
+      'san jose, united states': [37.3382, -121.8863],
+      'san juan, puerto rico': [18.4655, -66.1057],
+      'seattle, united states': [47.6062, -122.3321],
+      'sleepy hollow, united states': [41.0857, -73.8585],
+      'southend-on-sea, united kingdom': [51.5459, 0.7077],
+      'springfield, united states': [42.1015, -72.5898],
+      'summerville, united states': [34.9181, -99.327],
+      'tokyo, japan': [35.6762, 139.6503],
+      'topeka, united states': [39.0473, -95.6752],
+      'toronto, canada': [43.6532, -79.3832],
+      'traverse city, united states': [44.7631, -85.6206],
+      'trenton, united states': [40.2171, -74.7429],
+      'vienna, austria': [48.2082, 16.3738],
+      'washington, united states': [38.9072, -77.0369],
+      'wilmington, united states': [39.7391, -75.5398],
+      'worcester, united states': [42.2626, -71.8023],
+      'wytheville, united states': [36.9485, -81.0848]
     };
 
     let allPatches = [];
     let filteredPatches = [];
-    let selectedPatch = null;
-    let map = null;
-    let markersLayer = null;
+    let currentPage = 1;
+    let spotlightIndex = 0;
+    let heartLimit = 10;
+    let mapInstance = null;
+    let mapMarkersLayer = null;
 
-    function normalizeDriveImageUrl(url) {
-      const raw = String(url || '').trim();
-      if (!raw) return 'images/MassGhostbusters_BlackGlow.jpg';
-      if (raw.startsWith('data:image/')) return 'images/MassGhostbusters_BlackGlow.jpg';
-      const dMatch = raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (dMatch && raw.includes('drive.google.com')) {
-        return `https://lh3.googleusercontent.com/d/${dMatch[1]}=w1000`;
+    function getHearts() {
+      try {
+        return JSON.parse(localStorage.getItem(HEART_STORAGE_KEY) || '{}');
+      } catch {
+        return {};
       }
-      const qMatch = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (qMatch && raw.includes('drive.google.com')) {
-        return `https://lh3.googleusercontent.com/d/${qMatch[1]}=w1000`;
-      }
-      return raw;
     }
 
-    function parseCsv(text) {
-      const rows = [];
-      let row = [];
-      let cur = '';
-      let inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            cur += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            cur += ch;
-          }
-        } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ',') {
-            row.push(cur);
-            cur = '';
-          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
-            row.push(cur);
-            if (row.some(cell => String(cell).trim() !== '')) rows.push(row);
-            row = [];
-            cur = '';
-            if (ch === '\r') i++;
-          } else if (ch !== '\r') {
-            cur += ch;
-          }
+    function saveHearts(mapObj) {
+      localStorage.setItem(HEART_STORAGE_KEY, JSON.stringify(mapObj));
+    }
+
+    function toggleHeart(id) {
+      const hearts = getHearts();
+      hearts[id] = (hearts[id] || 0) + 1;
+      saveHearts(hearts);
+      renderAll();
+    }
+
+    function normalizeImageUrl(rawUrl) {
+      if (!rawUrl) return 'images/MassGhostbusters_BlackGlow.jpg';
+      const trimmed = rawUrl.trim();
+      if (trimmed.startsWith('data:image/')) return 'images/MassGhostbusters_BlackGlow.jpg';
+      const idMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${idMatch[1]}=w1000`;
+      }
+      return trimmed;
+    }
+
+    function getFallbackImageUrl(rawUrl) {
+      const idMatch = (rawUrl || '').match(/\/d\/([a-zA-Z0-9_-]+)/) || (rawUrl || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1000`;
+      }
+      return 'images/MassGhostbusters_BlackGlow.jpg';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setActivePage(page) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${page}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === page;
+        btn.className = active
+          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-ecto-500 text-black shadow'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800 transition';
+      });
+
+      if (page === 'map') {
+        setTimeout(() => {
+          initOrUpdateMap();
+          if (mapInstance) mapInstance.invalidateSize();
+        }, 60);
+      }
+    }
+
+    function loadCatalog() {
+      Papa.parse(LIVE_CSV_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          const rows = results.data || [];
+          allPatches = rows
+            .filter(r => r['Title'])
+            .map((r, idx) => {
+              const rawImg = (r['Image URL'] || '').trim();
+              return {
+                id: `patch_${idx}_${(r['Title'] || '').slice(0, 18).replace(/\W+/g, '_')}`,
+                index: idx,
+                title: (r['Title'] || '').trim(),
+                franchise: (r['Franchise'] || '').trim(),
+                city: (r['City'] || '').trim(),
+                state: (r['State'] || '').trim(),
+                country: (r['Country'] || '').trim(),
+                category: (r['Category'] || 'Commemorative').trim(),
+                year: (r['Year'] || '').trim(),
+                dimensions: (r['Dimensions'] || '').trim(),
+                construction: (r['Construction'] || '').trim(),
+                imageUrl: normalizeImageUrl(rawImg),
+                fallbackUrl: getFallbackImageUrl(rawImg),
+                description: (r['Description'] || '').trim(),
+                keywords: (r['Keywords'] || '').trim(),
+                directoryUrl: (r['Directory URL'] || '').trim()
+              };
+            });
+
+          document.getElementById('headerCountBadge').textContent = `${allPatches.length} Specimens`;
+          document.getElementById('statusBanner').classList.add('hidden');
+
+          populateFilterDropdowns();
+          updateStats();
+          applyFilters();
+          renderSpotlight();
+          renderHearted();
+        },
+        error: function(err) {
+          document.getElementById('statusText').textContent =
+            'Unable to reach the live Google Sheet CSV feed. Verify the sheet is published to the web.';
+          console.error(err);
         }
-      }
-      if (cur.length > 0 || row.length > 0) {
-        row.push(cur);
-        if (row.some(cell => String(cell).trim() !== '')) rows.push(row);
-      }
-      if (!rows.length) return [];
-      const headers = rows[0].map(h => String(h || '').trim());
-      return rows.slice(1).map((cells, idx) => {
-        const obj = { _id: idx + 1 };
-        headers.forEach((h, cIdx) => {
-          obj[h] = String(cells[cIdx] ?? '').trim();
+      });
+    }
+
+    function populateFilterDropdowns() {
+      const fillSelect = (id, values, defaultLabel) => {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = `<option value="">${defaultLabel}</option>`;
+        [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          sel.appendChild(opt);
         });
-        return obj;
-      });
+        sel.value = current;
+      };
+
+      fillSelect('categoryFilter', allPatches.map(p => p.category), 'All Categories');
+      fillSelect('franchiseFilter', allPatches.map(p => p.franchise), 'All Franchises');
+      fillSelect('countryFilter', allPatches.map(p => p.country), 'All Countries');
+      fillSelect('cityFilter', allPatches.map(p => p.city), 'All Cities');
     }
 
-    function initMap() {
-      if (map) return;
-      map = L.map('vault-map').setView([42.36, -71.06], 6);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxZoom: 18
-      }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
+    function updateStats() {
+      const totalSpecimens = allPatches.length;
+      const uniqueFranchises = new Set(allPatches.map(p => p.franchise).filter(Boolean)).size;
+      const uniqueCountries = new Set(allPatches.map(p => p.country).filter(Boolean)).size;
+      const uniqueCities = new Set(allPatches.map(p => p.city).filter(Boolean)).size;
+      const uniqueRegions = new Set(
+        allPatches.map(p => (p.state || p.country || '').trim()).filter(Boolean)
+      ).size;
+      const heartsMap = getHearts();
+      const totalHearts = Object.values(heartsMap).reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+      document.getElementById('statTotal').textContent = totalSpecimens;
+      document.getElementById('statFranchises').textContent = uniqueFranchises;
+      document.getElementById('statCountries').textContent = uniqueCountries;
+      document.getElementById('statCities').textContent = uniqueCities;
+
+      const hSpec = document.getElementById('heroStatSpecimens');
+      const hFran = document.getElementById('heroStatFranchises');
+      const hReg = document.getElementById('heroStatRegions');
+      const hHearts = document.getElementById('heroStatHearts');
+      if (hSpec) hSpec.textContent = totalSpecimens;
+      if (hFran) hFran.textContent = uniqueFranchises;
+      if (hReg) hReg.textContent = uniqueRegions;
+      if (hHearts) hHearts.textContent = totalHearts;
     }
 
-    function updateMap(items) {
-      initMap();
-      markersLayer.clearLayers();
-      const bounds = [];
-      items.forEach(p => {
-        const cityKey = String(p.City || '').toLowerCase().trim();
-        const coords = CITY_COORDS[cityKey];
-        if (coords) {
-          const marker = L.circleMarker(coords, {
-            radius: 6,
-            color: '#39ff14',
-            weight: 1.5,
-            fillColor: '#22d3ee',
-            fillOpacity: 0.75
-          }).bindPopup(`<strong>${p.Title || 'Patch'}</strong><br/>${p.City || ''}${p.State ? ', ' + p.State : ''}`);
-          marker.on('click', () => openModal(p));
-          marker.addTo(markersLayer);
-          bounds.push(coords);
-        }
-      });
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [24, 24], maxZoom: 8 });
-      }
+    function getSpotlightItems() {
+      const preferred = allPatches.filter(p => p.franchise);
+      return (preferred.length >= 10 ? preferred : allPatches).slice(0, 10);
     }
 
-    function populateFilters(items) {
-      const franchises = [...new Set(items.map(p => p.Franchise).filter(Boolean))].sort();
-      const categories = [...new Set(items.map(p => p.Category).filter(Boolean))].sort();
-
-      const fSelect = document.getElementById('franchise-filter');
-      const cSelect = document.getElementById('category-filter');
-      const curF = fSelect.value;
-      const curC = cSelect.value;
-
-      fSelect.innerHTML = '<option value="">All Franchises</option>' +
-        franchises.map(f => `<option value="${f.replace(/"/g, '&quot;')}">${f}</option>`).join('');
-      cSelect.innerHTML = '<option value="">All Categories</option>' +
-        categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
-
-      fSelect.value = curF;
-      cSelect.value = curC;
+    function stepSpotlight(delta) {
+      const items = getSpotlightItems();
+      if (!items.length) return;
+      spotlightIndex = (spotlightIndex + delta + items.length) % items.length;
+      renderSpotlight();
     }
 
-    function renderGrid() {
-      const grid = document.getElementById('patch-grid');
-      document.getElementById('stat-total').textContent = allPatches.length;
-      document.getElementById('stat-filtered').textContent = filteredPatches.length;
+    function renderSpotlight() {
+      const items = getSpotlightItems();
+      if (!items.length) return;
+      const item = items[spotlightIndex % items.length];
+      const hearts = getHearts()[item.id] || 0;
+      const origin = [item.city, item.state, item.country].filter(Boolean).join(', ') || 'Archive Specimen';
 
-      const q = document.getElementById('search-input').value.trim();
-      const f = document.getElementById('franchise-filter').value;
-      const c = document.getElementById('category-filter').value;
-      const parts = [];
-      if (q) parts.push(`Search: "${q}"`);
-      if (f) parts.push(`Franchise: ${f}`);
-      if (c) parts.push(`Category: ${c}`);
-      document.getElementById('stat-active-filter').textContent = parts.length ? parts.join(' • ') : 'All franchises & locations';
+      document.getElementById('spotlightHero').innerHTML = `
+        <div class="lg:col-span-5 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-6">
+          <img src="${escapeHtml(item.imageUrl)}" onerror="if(this.src!=='${escapeHtml(item.fallbackUrl)}')this.src='${escapeHtml(item.fallbackUrl)}'" alt="${escapeHtml(item.title)}" class="max-h-72 w-auto object-contain drop-shadow-xl" />
+        </div>
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">${escapeHtml(item.category)}</span>
+            ${item.year ? `<span class="text-xs font-mono px-2.5 py-1 rounded bg-vault-800 text-slate-300 border border-vault-700">${escapeHtml(item.year)}</span>` : ''}
+            <span class="text-xs font-mono text-slate-400">${escapeHtml(origin)}</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">${escapeHtml(item.title)}</h3>
+          ${item.franchise ? `<div class="text-sm font-semibold text-hazard-400">${escapeHtml(item.franchise)}</div>` : ''}
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">${escapeHtml(item.description)}</p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button type="button" onclick="openInspectByIndex(${item.index})" class="px-4 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">Inspect Specimen</button>
+            <button type="button" onclick="toggleHeartByIndex(${item.index})" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">
+              &hearts; Heart (${hearts})
+            </button>
+            ${item.directoryUrl ? `<a href="${escapeHtml(item.directoryUrl)}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-xl bg-vault-900 hover:bg-vault-800 border border-vault-700 text-sky-400 font-semibold text-sm transition">Franchise Profile &nearr;</a>` : ''}
+          </div>
+        </div>
+      `;
 
-      if (!filteredPatches.length) {
-        grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400 bg-slate-900/50 rounded-xl border border-slate-800">No matching patch specimens found.</div>';
-        updateMap([]);
-        return;
-      }
-
-      grid.innerHTML = filteredPatches.map((p, idx) => {
-        const imgSrc = normalizeDriveImageUrl(p['Image URL'] || p.Image || '');
-        const loc = [p.City, p.State, p.Country].filter(Boolean).join(', ');
-        return `
-          <article data-idx="${idx}" class="patch-card cursor-pointer group bg-slate-900/80 hover:bg-slate-900 border border-slate-800 hover:border-emerald-400/60 rounded-xl overflow-hidden flex flex-col transition">
-            <div class="aspect-square bg-slate-950 p-3 flex items-center justify-center overflow-hidden">
-              <img src="${imgSrc}" alt="${(p.Title || 'Patch').replace(/"/g, '&quot;')}" loading="lazy" class="max-h-full max-w-full object-contain group-hover:scale-105 transition" />
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col justify-between gap-2">
-              <div>
-                <p class="text-[11px] uppercase tracking-wider text-emerald-400 truncate">${p.Franchise || p.Category || 'Specimen'}</p>
-                <h3 class="font-semibold text-white text-sm line-clamp-2 mt-0.5">${p.Title || 'Untitled Patch'}</h3>
-              </div>
-              <p class="text-xs text-slate-400 truncate">${loc || p.Year || ''}</p>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('.patch-card').forEach(card => {
-        card.addEventListener('click', () => {
-          const item = filteredPatches[Number(card.dataset.idx)];
-          if (item) openModal(item);
-        });
-      });
-
-      updateMap(filteredPatches);
+      document.getElementById('spotlightStrip').innerHTML = items.map((p, i) => `
+        <button onclick="spotlightIndex=${i};renderSpotlight()" class="rounded-xl p-1.5 border transition bg-vault-900 ${i === spotlightIndex ? 'border-ecto-400 ring-2 ring-ecto-500/30' : 'border-vault-800 opacity-70 hover:opacity-100'}">
+          <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="w-full h-14 object-contain" loading="lazy" />
+        </button>
+      `).join('');
     }
 
     function applyFilters() {
-      const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const f = document.getElementById('franchise-filter').value;
-      const c = document.getElementById('category-filter').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const fran = document.getElementById('franchiseFilter').value;
+      const country = document.getElementById('countryFilter').value;
+      const city = document.getElementById('cityFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+      const hearts = getHearts();
 
       filteredPatches = allPatches.filter(p => {
-        if (f && p.Franchise !== f) return false;
-        if (c && p.Category !== c) return false;
+        if (cat && p.category !== cat) return false;
+        if (fran && p.franchise !== fran) return false;
+        if (country && p.country !== country) return false;
+        if (city && p.city !== city) return false;
         if (q) {
-          const hay = [p.Title, p.Franchise, p.City, p.State, p.Country, p.Category, p.Description, p.Keywords]
-            .join(' ')
-            .toLowerCase();
+          const hay = `${p.title} ${p.franchise} ${p.city} ${p.state} ${p.country} ${p.keywords} ${p.description}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      renderGrid();
+      if (sort === 'title-asc') filteredPatches.sort((a, b) => a.title.localeCompare(b.title));
+      else if (sort === 'title-desc') filteredPatches.sort((a, b) => b.title.localeCompare(a.title));
+      else if (sort === 'year-desc') filteredPatches.sort((a, b) => (parseInt(b.year) || 0) - (parseInt(a.year) || 0));
+      else if (sort === 'year-asc') filteredPatches.sort((a, b) => (parseInt(a.year) || 0) - (parseInt(b.year) || 0));
+      else if (sort === 'hearts-desc') filteredPatches.sort((a, b) => (hearts[b.id] || 0) - (hearts[a.id] || 0));
+
+      currentPage = 1;
+      renderVault();
     }
 
-    function openModal(patch) {
-      selectedPatch = patch;
-      document.getElementById('modal-meta').textContent =
-        [patch.Franchise, patch.Category, patch.Year].filter(Boolean).join(' • ') || 'Patch Specimen';
-      document.getElementById('modal-title').textContent = patch.Title || 'Untitled Patch';
-      document.getElementById('modal-desc').textContent = patch.Description || 'No additional description recorded.';
-
-      const img = document.getElementById('modal-image');
-      img.src = normalizeDriveImageUrl(patch['Image URL'] || patch.Image || '');
-      img.alt = patch.Title || 'Patch specimen';
-
-      const specs = [
-        ['Location', [patch.City, patch.State, patch.Country].filter(Boolean).join(', ')],
-        ['Dimensions', patch.Dimensions],
-        ['Construction', patch.Construction]
-      ].filter(([, v]) => v);
-
-      document.getElementById('modal-specs').innerHTML = specs.map(([k, v]) => `
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
-          <span class="block text-[10px] uppercase tracking-wider text-slate-400">${k}</span>
-          <span class="text-slate-100 font-medium">${v}</span>
-        </div>
-      `).join('');
-
-      document.getElementById('intake-feedback').textContent = '';
-      const modal = document.getElementById('detail-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('detail-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      selectedPatch = null;
-    }
-
-    async function loadCatalog() {
-      const pill = document.getElementById('status-pill');
-      pill.textContent = 'Syncing CSV Feed...';
-      try {
-        const bustUrl = LIVE_CSV_URL + (LIVE_CSV_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
-        const res = await fetch(bustUrl, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const csvText = await res.text();
-        allPatches = parseCsv(csvText);
-        filteredPatches = [...allPatches];
-        populateFilters(allPatches);
-        renderGrid();
-        pill.textContent = `Live CSV • ${allPatches.length} Patches`;
-      } catch (err) {
-        pill.textContent = 'Feed Error';
-        document.getElementById('patch-grid').innerHTML =
-          `<div class="col-span-full text-center py-10 text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-xl">Could not load CSV feed: ${err.message}</div>`;
-      }
-    }
-
-    document.getElementById('close-modal-btn').addEventListener('click', closeModal);
-    document.getElementById('detail-modal').addEventListener('click', e => {
-      if (e.target.id === 'detail-modal') closeModal();
-    });
-    document.getElementById('search-input').addEventListener('input', applyFilters);
-    document.getElementById('franchise-filter').addEventListener('change', applyFilters);
-    document.getElementById('category-filter').addEventListener('change', applyFilters);
-    document.getElementById('reset-filters-btn').addEventListener('click', () => {
-      document.getElementById('search-input').value = '';
-      document.getElementById('franchise-filter').value = '';
-      document.getElementById('category-filter').value = '';
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('franchiseFilter').value = '';
+      document.getElementById('countryFilter').value = '';
+      document.getElementById('cityFilter').value = '';
+      document.getElementById('sortSelect').value = 'default';
       applyFilters();
-    });
-    document.getElementById('refresh-btn').addEventListener('click', loadCatalog);
+    }
 
-    document.getElementById('intake-form').addEventListener('submit', async e => {
-      e.preventDefault();
-      const fb = document.getElementById('intake-feedback');
-      fb.textContent = 'Submitting...';
-      const payload = {
-        action: document.getElementById('intake-type').value,
-        patchTitle: selectedPatch ? selectedPatch.Title : '',
-        contact: document.getElementById('intake-contact').value.trim(),
-        notes: document.getElementById('intake-notes').value.trim(),
-        recipients: ['david@maghostbusters.com', 'josh@maghostbusters.com']
+    function renderPatchCard(p) {
+      const hearts = getHearts()[p.id] || 0;
+      const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
+      const idx = p.index;
+      return `
+        <article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">
+          <div class="relative bg-vault-950 h-52 flex items-center justify-center p-4 cursor-pointer group" onclick="openInspectByIndex(${idx})">
+            <img src="${escapeHtml(p.imageUrl)}" onerror="if(this.src!=='${escapeHtml(p.fallbackUrl)}')this.src='${escapeHtml(p.fallbackUrl)}'" alt="${escapeHtml(p.title)}" class="max-h-44 w-auto object-contain pointer-events-none" loading="lazy" />
+            <span class="absolute top-3 left-3 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700 pointer-events-none">${escapeHtml(p.category)}</span>
+            ${p.year ? `<span class="absolute top-3 right-3 text-[10px] font-mono px-2 py-0.5 rounded bg-vault-900/90 text-slate-400 border border-vault-700 pointer-events-none">${escapeHtml(p.year)}</span>` : ''}
+            <span class="absolute bottom-3 right-3 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-black/80 text-ecto-400 border border-ecto-500/40 opacity-90 group-hover:opacity-100 pointer-events-none">&#128269; Click to Zoom</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 onclick="openInspectByIndex(${idx})" class="font-bold text-white text-sm leading-snug hover:text-ecto-400 cursor-pointer line-clamp-2">${escapeHtml(p.title)}</h3>
+              ${p.franchise ? `<div class="text-xs text-ecto-400 font-medium mt-1 truncate">${escapeHtml(p.franchise)}</div>` : ''}
+              ${origin ? `<div class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(origin)}</div>` : ''}
+            </div>
+            <div class="pt-2.5 border-t border-vault-800 flex items-center justify-between gap-2">
+              <button type="button" onclick="openInspectByIndex(${idx})" class="flex-1 py-1.5 px-3 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">
+                &#128269; Inspect Large
+              </button>
+              <button type="button" onclick="toggleHeartByIndex(${idx})" class="px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-xs font-mono text-rose-400 transition" title="Heart specimen">
+                &hearts; ${hearts}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderVault() {
+      const pageSizeVal = document.getElementById('pageSizeSelect').value;
+      const total = filteredPatches.length;
+      const pageSize = pageSizeVal === 'all' ? Math.max(total, 1) : parseInt(pageSizeVal, 10);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = filteredPatches.slice(start, start + pageSize);
+
+      document.getElementById('vaultResultCount').textContent =
+        `Showing ${total ? start + 1 : 0}–${Math.min(start + pageSize, total)} of ${total} specimens`;
+
+      document.getElementById('vaultGrid').innerHTML = slice.length
+        ? slice.map(renderPatchCard).join('')
+        : `<div class="col-span-full text-center py-16 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No patches match your current filter criteria.</div>`;
+
+      const renderPager = () => {
+        if (totalPages <= 1) return '';
+        let html = `<button ${currentPage === 1 ? 'disabled' : ''} onclick="currentPage--;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Prev</button>`;
+        html += `<span class="px-2 text-slate-400">Page ${currentPage} / ${totalPages}</span>`;
+        html += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="currentPage++;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Next</button>`;
+        return html;
       };
-      try {
-        await fetch(PUBLIC_INTAKE_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        fb.textContent = 'Submitted! Alert routed to MAGB curators.';
-        document.getElementById('intake-contact').value = '';
-        document.getElementById('intake-notes').value = '';
-      } catch (err) {
-        fb.textContent = 'Submission error: ' + err.message;
-      }
-    });
 
+      document.getElementById('paginationTop').innerHTML = renderPager();
+      document.getElementById('paginationBottom').innerHTML = renderPager();
+    }
+
+    function setHeartLimit(n) {
+      heartLimit = n;
+      renderHearted();
+    }
+
+    function renderHearted() {
+      [5, 10].forEach(n => {
+        const btn = document.getElementById(`heartBtn${n}`);
+        btn.className = heartLimit === n
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      });
+
+      const hearts = getHearts();
+      const ranked = allPatches
+        .map(p => ({ ...p, count: hearts[p.id] || 0 }))
+        .filter(p => p.count > 0)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, heartLimit);
+
+      const grid = document.getElementById('heartedGrid');
+      if (!ranked.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearts recorded yet. Click &hearts; on any patch in the Catalog Vault to rank your favorites.</div>`;
+        return;
+      }
+      grid.innerHTML = ranked.map(renderPatchCard).join('');
+    }
+
+    let osmTileLayer = null;
+    let useOsmTiles = false;
+    let countryBoundariesLoaded = false;
+
+    function setMapRegion(region) {
+      if (!mapInstance) return;
+      const views = {
+        world: { center: [24, -15], zoom: 2 },
+        na: { center: [39, -96], zoom: 4 },
+        eu: { center: [49, 10], zoom: 4 },
+        apac: { center: [25, 118], zoom: 3 }
+      };
+      const v = views[region] || views.world;
+      mapInstance.setView(v.center, v.zoom, { animate: true });
+    }
+
+    function toggleMapTiles() {
+      if (!mapInstance) return;
+      useOsmTiles = !useOsmTiles;
+      const btn = document.getElementById('mapTileToggleBtn');
+      if (useOsmTiles) {
+        if (!osmTileLayer) {
+          osmTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 18
+          });
+        }
+        osmTileLayer.addTo(mapInstance);
+        if (btn) btn.textContent = 'Map: OSM Tiles';
+      } else {
+        if (osmTileLayer && mapInstance.hasLayer(osmTileLayer)) {
+          mapInstance.removeLayer(osmTileLayer);
+        }
+        if (btn) btn.textContent = 'Map: Vector Borders';
+      }
+    }
+
+    function loadRealCountryLayer() {
+      if (countryBoundariesLoaded || !mapInstance || typeof topojson === 'undefined') return;
+      countryBoundariesLoaded = true;
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+        .then(r => r.ok ? r.json() : Promise.reject(new Error('TopoJSON fetch failed')))
+        .then(topology => {
+          if (!topology || !topology.objects || !topology.objects.countries) return;
+          const geoJson = topojson.feature(topology, topology.objects.countries);
+          L.geoJSON(geoJson, {
+            style: {
+              color: 'rgba(74, 222, 128, 0.32)',
+              weight: 1,
+              fillColor: '#1a273b',
+              fillOpacity: 0.9
+            },
+            interactive: false
+          }).addTo(mapInstance).bringToBack();
+        })
+        .catch(() => {});
+    }
+
+    function initOrUpdateMap() {
+      if (!mapInstance) {
+        mapInstance = L.map('patchMap', {
+          worldCopyJump: true,
+          minZoom: 1,
+          maxZoom: 12
+        }).setView([24, -15], 2);
+
+        const fallbackPolygons = [
+          [[71.5, -168], [71.5, -135], [60.2, -140], [59.5, -110], [49.0, -125], [32.5, -117.1], [23.0, -110.0], [15.5, -83.2], [8.5, -77.5], [18.5, -88.0], [25.2, -80.3], [35.2, -75.5], [41.3, -71.9], [47.6, -52.7], [60.0, -64.2], [70.0, -95.0]],
+          [[12.2, -71.8], [8.5, -60.0], [0.0, -50.0], [-5.0, -35.5], [-22.9, -43.2], [-34.0, -53.3], [-54.8, -68.3], [-36.0, -73.0], [-18.0, -70.8], [-4.5, -81.2]],
+          [[71.1, 28.0], [58.0, 5.5], [43.4, -9.2], [36.1, -5.6], [37.9, 23.7], [41.0, 29.0], [47.0, 38.0], [60.0, 30.0]],
+          [[37.2, 10.0], [21.0, -17.0], [5.5, -0.2], [-6.0, 12.2], [-34.3, 18.5], [-34.0, 25.6], [-15.0, 40.5], [11.8, 51.2], [31.3, 32.3]],
+          [[41.2, 29.0], [24.8, 67.0], [8.2, 77.6], [1.3, 103.8], [22.3, 114.2], [35.2, 129.1], [53.0, 141.0], [66.0, 170.0], [72.5, 140.0], [71.0, 60.0], [55.0, 38.5]],
+          [[-12.2, 131.0], [-19.3, 146.8], [-25.0, 153.1], [-37.8, 145.0], [-35.2, 136.0], [-34.0, 115.0], [-22.0, 114.0]]
+        ];
+        fallbackPolygons.forEach(ring => {
+          L.polygon(ring, {
+            color: 'rgba(74, 222, 128, 0.25)',
+            weight: 1,
+            fillColor: '#152030',
+            fillOpacity: 0.75,
+            interactive: false
+          }).addTo(mapInstance);
+        });
+
+        loadRealCountryLayer();
+        mapMarkersLayer = L.layerGroup().addTo(mapInstance);
+      }
+
+      mapMarkersLayer.clearLayers();
+      const groups = {};
+
+      allPatches.forEach(p => {
+        if (!p.city || !p.country) return;
+        const key = `${p.city.toLowerCase()}, ${p.country.toLowerCase()}`;
+        const coords = CITY_COORDINATES[key];
+        if (!coords) return;
+        if (!groups[key]) {
+          groups[key] = { city: p.city, state: p.state, country: p.country, coords, patches: [] };
+        }
+        groups[key].patches.push(p);
+      });
+
+      const keys = Object.keys(groups);
+      document.getElementById('mapSummaryBadge').textContent = `${keys.length} Mapped Cities`;
+
+      keys.forEach(k => {
+        const g = groups[k];
+        const marker = L.circleMarker(g.coords, {
+          radius: Math.min(6 + g.patches.length * 1.4, 18),
+          fillColor: '#22c55e',
+          color: '#eab308',
+          weight: 1.5,
+          opacity: 0.95,
+          fillOpacity: 0.78
+        });
+
+        const franchises = [...new Set(g.patches.map(x => x.franchise).filter(Boolean))];
+        const label = [g.city, g.state, g.country].filter(Boolean).join(', ');
+        marker.bindPopup(`
+          <div class="space-y-1.5 min-w-[180px]">
+            <div class="font-bold text-sm text-white">${escapeHtml(label)}</div>
+            <div class="text-xs text-ecto-400 font-mono">${g.patches.length} Patch Specimen(s)</div>
+            ${franchises.length ? `<div class="text-xs text-slate-300">${escapeHtml(franchises.join(', '))}</div>` : ''}
+            <button onclick="filterByCityFromMap('${escapeHtml(g.city)}')" class="mt-1.5 w-full py-1 px-2 rounded bg-ecto-500 text-black font-bold text-xs">View in Vault &rarr;</button>
+          </div>
+        `);
+        marker.addTo(mapMarkersLayer);
+      });
+
+      const cityListEl = document.getElementById('mapCityList');
+      if (cityListEl) {
+        const sortedGroups = Object.values(groups).sort((a, b) => b.patches.length - a.patches.length);
+        cityListEl.innerHTML = sortedGroups.map(g => {
+          const locLabel = [g.city, g.state, g.country].filter(Boolean).join(', ');
+          return `
+            <button onclick="filterByCityFromMap('${escapeHtml(g.city)}')" class="w-full text-left px-3 py-2.5 rounded-xl bg-vault-950 hover:bg-vault-900 border border-vault-800 hover:border-ecto-500/50 flex items-center justify-between gap-2 transition">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${escapeHtml(locLabel)}</div>
+                <div class="text-[11px] text-slate-400 truncate">${escapeHtml([...new Set(g.patches.map(x => x.franchise).filter(Boolean))].join(', ') || 'Archive Specimens')}</div>
+              </div>
+              <span class="shrink-0 text-xs font-mono font-bold px-2 py-0.5 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">${g.patches.length}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function filterByCityFromMap(city) {
+      document.getElementById('cityFilter').value = city;
+      applyFilters();
+      setActivePage('vault');
+    }
+
+    function openInspectByIndex(idx) {
+      const p = allPatches[idx];
+      if (!p) return;
+      openInspectModal(p.id);
+    }
+
+    function toggleHeartByIndex(idx) {
+      const p = allPatches[idx];
+      if (!p) return;
+      toggleHeart(p.id);
+    }
+
+    function openInspectModal(id) {
+      const p = allPatches.find(item => item.id === id) || allPatches[Number(id)];
+      if (!p) return;
+      const hearts = getHearts()[p.id] || 0;
+
+      document.getElementById('modalCategoryBadge').textContent = p.category;
+      const img = document.getElementById('modalImage');
+      img.src = p.imageUrl;
+      img.onerror = () => { if (img.src !== p.fallbackUrl) img.src = p.fallbackUrl; };
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalFranchise').textContent = p.franchise || 'Unassigned / Commemorative Specimen';
+      document.getElementById('modalDescription').textContent = p.description || 'No archival notes recorded.';
+      document.getElementById('modalOrigin').textContent = [p.city, p.state, p.country].filter(Boolean).join(', ') || 'Non-Geographic / Unspecified';
+      document.getElementById('modalYear').textContent = p.year || '—';
+      document.getElementById('modalDimensions').textContent = p.dimensions || '—';
+      document.getElementById('modalConstruction').textContent = p.construction || 'Pending Inspection';
+
+      const heartBtn = document.getElementById('modalHeartBtn');
+      heartBtn.onclick = () => {
+        toggleHeart(p.id);
+        openInspectModal(p.id);
+      };
+      document.getElementById('modalHeartLabel').textContent = `Heart Specimen (${hearts})`;
+
+      const kwWrap = document.getElementById('modalKeywordsWrap');
+      kwWrap.innerHTML = p.keywords
+        ? p.keywords.split(',').map(k => `<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-950 border border-vault-800 text-slate-400">#${escapeHtml(k.trim())}</span>`).join('')
+        : '';
+
+      const dirWrap = document.getElementById('modalDirectoryWrap');
+      dirWrap.innerHTML = p.directoryUrl
+        ? `<a href="${escapeHtml(p.directoryUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300">View Franchise on WhoYaGonnaCall.org &nearr;</a>`
+        : '';
+
+      const modalEl = document.getElementById('inspectModal');
+      modalEl.classList.remove('hidden');
+      modalEl.style.display = 'flex';
+    }
+
+    function closeInspectModal(e) {
+      if (!e || e.target.id === 'inspectModal') {
+        const modalEl = document.getElementById('inspectModal');
+        modalEl.classList.add('hidden');
+        modalEl.style.display = 'none';
+      }
+    }
+
+    function renderAll() {
+      updateStats();
+      renderSpotlight();
+      renderVault();
+      renderHearted();
+    }
+
+    ['searchInput', 'categoryFilter', 'franchiseFilter', 'countryFilter', 'cityFilter', 'sortSelect'].forEach(id => {
+      document.getElementById(id).addEventListener('input', applyFilters);
+      document.getElementById(id).addEventListener('change', applyFilters);
+    });
+    document.getElementById('pageSizeSelect').addEventListener('change', renderVault);
+
+    setActivePage('spotlight');
     loadCatalog();
   </script>
 </body>

@@ -1,92 +1,322 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAGB Curator Studio — Patch Containment Vault</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>MAGB Patch Containment Vault • Curator &amp; Upload Studio</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ecto: {
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a'
+            },
+            hazard: {
+              400: '#facc15',
+              500: '#eab308'
+            },
+            vault: {
+              950: '#07090d',
+              900: '#0d1117',
+              850: '#131922',
+              800: '#1a222e',
+              700: '#283344'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <style>
+    body {
+      background-color: #07090d;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.07), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.05), transparent 35%);
+    }
+    .hazard-bar {
+      background: repeating-linear-gradient(
+        -45deg,
+        #eab308,
+        #eab308 10px,
+        #111827 10px,
+        #111827 20px
+      );
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #283344; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b63; }
+  </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6">
-  <div class="max-w-5xl mx-auto space-y-6">
-    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-      <div class="flex items-center gap-3">
-        <img
-          src="images/MassGhostbusters_BlackGlow.jpg"
-          onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}"
-          alt="Massachusetts Ghostbusters"
-          class="h-10 w-auto rounded object-contain border border-emerald-500/30"
-        />
-        <div>
-          <p class="text-xs uppercase tracking-widest text-emerald-400">Curator &amp; Upload Console</p>
-          <h1 class="text-xl font-bold text-white">MAGB Patch Curator Studio</h1>
-        </div>
-      </div>
-      <a href="index.html" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300">
-        View Public Vault
-      </a>
-    </header>
+<body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
 
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-      <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-300">Workspace Feed &amp; Script Endpoints</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div>
-          <label for="cfg-csv-url" class="block text-slate-400 mb-1">Published CSV Feed URL</label>
-          <input id="cfg-csv-url" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200" />
-        </div>
-        <div>
-          <label for="cfg-script-url" class="block text-slate-400 mb-1">Apps Script Web App (/exec) URL</label>
-          <input id="cfg-script-url" type="text" value="https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200" />
-        </div>
-      </div>
-      <div class="flex items-center justify-between pt-1">
-        <span class="text-xs text-slate-400">Alerts route to david@maghostbusters.com &amp; josh@maghostbusters.com • Upload target: patch_images</span>
-        <button id="save-cfg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">
-          Save Local Endpoints
-        </button>
-      </div>
-    </section>
+  <!-- Top Hazard Accent -->
+  <div class="h-1.5 w-full hazard-bar"></div>
 
-    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-      <h2 class="text-base font-semibold text-white">Add Patch Specimen (Uploads Photo to patch_images)</h2>
-      <form id="upload-patch-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        <input name="title" type="text" required placeholder="Patch Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-        <input name="franchise" type="text" placeholder="Franchise / Group" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-        <input name="city" type="text" placeholder="City" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-        <input name="state" type="text" placeholder="State / Region" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-        <input name="category" type="text" placeholder="Category" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-        <input name="year" type="text" placeholder="Year" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-        <div class="sm:col-span-2">
-          <label for="patch-file-input" class="block text-xs text-slate-400 mb-1">Specimen Photo (saved into patch_images folder)</label>
-          <input id="patch-file-input" name="imageFile" type="file" accept="image/*" required class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-200 hover:file:bg-emerald-500/30" />
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-black border-b border-vault-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-4">
+        <div class="flex flex-col items-start">
+          <img
+            src="images/MassGhostbusters_BlackGlow.jpg"
+            onerror="if(!this.dataset.root){this.dataset.root='1';this.src='MassGhostbusters_BlackGlow.jpg';}else{this.style.display='none';}"
+            alt="Massachusetts Ghostbusters"
+            class="h-10 sm:h-12 w-auto object-contain"
+          />
+          <div class="mt-1.5 flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-mono font-bold uppercase tracking-widest text-slate-200">CURATOR &amp; UPLOAD STUDIO</span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-hazard-400">&bull; WORKSPACE SYNC</span>
+            <span id="studioCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-900 text-slate-300 border border-vault-700">Syncing...</span>
+          </div>
         </div>
-        <div class="sm:col-span-2">
-          <textarea name="description" rows="2" placeholder="Notes / Description" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"></textarea>
+
+        <div class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800">
+          <button onclick="setStudioTab('audit')" data-tab="audit" class="studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Catalog Audit</button>
+          <button onclick="setStudioTab('upload')" data-tab="upload" class="studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Upload New Patch</button>
+          <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-sky-400 hover:text-sky-300 hover:bg-vault-800 transition">&larr; Public Vault</a>
         </div>
-        <div class="sm:col-span-2 flex items-center justify-between gap-3">
-          <span id="upload-status" class="text-xs text-slate-400"></span>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm">
-            Upload &amp; Append to Sheet
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- TAB 1: CATALOG AUDIT -->
+    <section id="tab-audit" class="studio-panel space-y-5">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Filter Specimens</label>
+          <input id="auditSearch" type="text" placeholder="Search title, franchise, city, state..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+        </div>
+        <div class="md:col-span-4">
+          <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Audit Filter</label>
+          <select id="auditMode" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+            <option value="all">All Specimens</option>
+            <option value="missing-construction">Missing Construction</option>
+            <option value="missing-franchise">Missing Franchise</option>
+            <option value="missing-location">Missing Location</option>
+            <option value="missing-directory">Missing Directory URL</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <button onclick="loadAuditCsv()" class="w-full py-2.5 px-4 rounded-xl bg-vault-900 hover:bg-vault-800 border border-ecto-500/40 text-ecto-400 font-mono text-xs font-bold uppercase transition">
+            &#8635; Refresh CSV Feed
           </button>
         </div>
-      </form>
+      </div>
+
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-vault-950 border-b border-vault-700 font-mono text-[11px] uppercase text-slate-400">
+                <th class="py-3 px-4">Row</th>
+                <th class="py-3 px-4">Specimen</th>
+                <th class="py-3 px-4">Title &amp; Franchise</th>
+                <th class="py-3 px-4">Origin</th>
+                <th class="py-3 px-4">Construction</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-vault-800"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
-  </div>
+
+    <!-- TAB 2: UPLOAD NEW PATCH -->
+    <section id="tab-upload" class="studio-panel hidden max-w-3xl mx-auto">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/90 p-6 sm:p-8 shadow-xl space-y-5">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-ecto-400">Workspace patch_images Intake</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Add New Patch Specimen</h2>
+          <p class="text-slate-400 text-sm mt-1">
+            Uploads specimen image to your Workspace <code class="text-ecto-400">patch_images</code> folder, appends to the sheet, and sends alerts to <span class="text-slate-200">david@maghostbusters.com</span> and <span class="text-slate-200">josh@maghostbusters.com</span>.
+          </p>
+        </div>
+
+        <form id="patchUploadForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Patch Title *</label>
+            <input id="fTitle" type="text" required placeholder="e.g., Boston Ghostbusters Convention Swap" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <input id="fFranchise" type="text" placeholder="e.g., Massachusetts Ghostbusters" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <select id="fCategory" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white">
+              <option value="Franchise Swap">Franchise Swap</option>
+              <option value="Host Division">Host Division</option>
+              <option value="International">International</option>
+              <option value="Event / Charity">Event / Charity</option>
+              <option value="Commemorative">Commemorative</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <input id="fCity" type="text" placeholder="e.g., Worcester" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">State / Country</label>
+            <input id="fStateCountry" type="text" placeholder="e.g., Massachusetts, United States" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Year</label>
+            <input id="fYear" type="text" value="2026" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Construction</label>
+            <input id="fConstruction" type="text" placeholder="e.g., 100% Embroidered, Merrowed Border" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Specimen Image *</label>
+            <input id="fImageFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Provenance / Description</label>
+            <textarea id="fDescription" rows="3" placeholder="Event notes, swap details, backing info..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white"></textarea>
+          </div>
+          <div class="sm:col-span-2 flex items-center justify-between gap-4 pt-2">
+            <span id="uploadStatusMsg" class="font-mono text-xs text-slate-400"></span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">
+              Submit Specimen
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-vault-800 bg-vault-950 py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>&copy; Massachusetts Ghostbusters (Est. 2015) &bull; Curator &amp; Upload Studio</div>
+      <div class="font-mono">Workspace Connected</div>
+    </div>
+  </footer>
 
   <script>
-    const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+    const LIVE_CSV_URL =
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
+    const SCRIPT_WEB_APP_URL =
+      'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
 
-    const csvInput = document.getElementById('cfg-csv-url');
-    const scriptInput = document.getElementById('cfg-script-url');
+    let auditRows = [];
 
-    csvInput.value = localStorage.getItem('magb_csv_url') || DEFAULT_CSV_URL;
-    scriptInput.value = localStorage.getItem('magb_script_url') || DEFAULT_SCRIPT_URL;
+    function normalizeImageUrl(rawUrl) {
+      if (!rawUrl) return 'images/MassGhostbusters_BlackGlow.jpg';
+      const trimmed = rawUrl.trim();
+      if (trimmed.startsWith('data:image/')) return 'images/MassGhostbusters_BlackGlow.jpg';
+      const idMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${idMatch[1]}=w1000`;
+      }
+      return trimmed;
+    }
 
-    document.getElementById('save-cfg-btn').addEventListener('click', () => {
-      localStorage.setItem('magb_csv_url', csvInput.value.trim());
-      localStorage.setItem('magb_script_url', scriptInput.value.trim());
-      document.getElementById('upload-status').textContent = 'Saved CSV and Apps Script URLs in browser storage.';
-    });
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setStudioTab(tabName) {
+      document.querySelectorAll('.studio-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.studio-tab').forEach(btn => {
+        const isSel = btn.dataset.tab === tabName;
+        btn.className = isSel
+          ? 'studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-ecto-500 text-black shadow'
+          : 'studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800 transition';
+      });
+    }
+
+    function loadAuditCsv() {
+      document.getElementById('studioCountBadge').textContent = 'Syncing...';
+      Papa.parse(LIVE_CSV_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          auditRows = (results.data || []).filter(r => r['Title']);
+          document.getElementById('studioCountBadge').textContent = `${auditRows.length} Specimens`;
+          renderAuditTable();
+        },
+        error: function() {
+          document.getElementById('studioCountBadge').textContent = 'CSV Error';
+        }
+      });
+    }
+
+    function renderAuditTable() {
+      const q = document.getElementById('auditSearch').value.trim().toLowerCase();
+      const mode = document.getElementById('auditMode').value;
+
+      const list = auditRows.filter((r, i) => {
+        const title = (r['Title'] || '').trim();
+        const franchise = (r['Franchise'] || '').trim();
+        const city = (r['City'] || '').trim();
+        const state = (r['State'] || '').trim();
+        const country = (r['Country'] || '').trim();
+        const construction = (r['Construction'] || '').trim();
+        const dirUrl = (r['Directory URL'] || '').trim();
+
+        if (mode === 'missing-construction' && construction) return false;
+        if (mode === 'missing-franchise' && franchise) return false;
+        if (mode === 'missing-location' && (city || state || country)) return false;
+        if (mode === 'missing-directory' && dirUrl) return false;
+
+        if (q) {
+          const hay = `${i + 2} ${title} ${franchise} ${city} ${state} ${country}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('auditTableBody').innerHTML = list.slice(0, 200).map((r, idx) => {
+        const loc = [r['City'], r['State'], r['Country']].map(x => (x || '').trim()).filter(Boolean).join(', ');
+        const imgSrc = normalizeImageUrl(r['Image URL'] || '');
+        return `
+          <tr class="hover:bg-vault-800/60">
+            <td class="py-2.5 px-4 font-mono text-xs text-slate-400">#${idx + 2}</td>
+            <td class="py-2.5 px-4">
+              <img src="${escapeHtml(imgSrc)}" alt="" loading="lazy" class="w-11 h-11 object-contain rounded bg-vault-950 p-1 border border-vault-700" />
+            </td>
+            <td class="py-2.5 px-4">
+              <div class="font-bold text-white">${escapeHtml(r['Title'] || 'Untitled')}</div>
+              <div class="text-xs text-ecto-400">${escapeHtml(r['Franchise'] || '— Unassigned —')}</div>
+            </td>
+            <td class="py-2.5 px-4 text-xs text-slate-300">${escapeHtml(loc || '—')}</td>
+            <td class="py-2.5 px-4 text-xs">${r['Construction'] ? `<span class="text-slate-300">${escapeHtml(r['Construction'])}</span>` : '<span class="px-2 py-0.5 rounded bg-hazard-400/15 text-hazard-400 font-mono text-[10px]">Missing</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
@@ -97,50 +327,50 @@
       });
     }
 
-    document.getElementById('upload-patch-form').addEventListener('submit', async e => {
+    document.getElementById('patchUploadForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const status = document.getElementById('upload-status');
-      const endpoint = scriptInput.value.trim();
-      if (!endpoint) {
-        status.textContent = 'Enter your Apps Script /exec URL first.';
-        return;
-      }
-      const form = e.target;
-      const file = document.getElementById('patch-file-input').files[0];
+      const msg = document.getElementById('uploadStatusMsg');
+      const file = document.getElementById('fImageFile').files[0];
       if (!file) return;
-
-      status.textContent = 'Encoding image and uploading...';
+      msg.textContent = 'Encoding image & sending to Apps Script...';
       try {
         const base64Data = await fileToBase64(file);
+        const stateCountryParts = document.getElementById('fStateCountry').value.split(',').map(s => s.trim()).filter(Boolean);
         const payload = {
           action: 'uploadPatch',
           targetFolder: 'patch_images',
-          title: form.title.value.trim(),
-          franchise: form.franchise.value.trim(),
-          city: form.city.value.trim(),
-          state: form.state.value.trim(),
-          category: form.category.value.trim(),
-          year: form.year.value.trim(),
-          description: form.description.value.trim(),
+          title: document.getElementById('fTitle').value.trim(),
+          franchise: document.getElementById('fFranchise').value.trim(),
+          category: document.getElementById('fCategory').value,
+          city: document.getElementById('fCity').value.trim(),
+          state: stateCountryParts[0] || '',
+          country: stateCountryParts[1] || stateCountryParts[0] || '',
+          year: document.getElementById('fYear').value.trim(),
+          construction: document.getElementById('fConstruction').value.trim(),
+          description: document.getElementById('fDescription').value.trim(),
           fileName: file.name,
           mimeType: file.type || 'image/jpeg',
           base64Data,
           recipients: ['david@maghostbusters.com', 'josh@maghostbusters.com']
         };
-
-        await fetch(endpoint, {
+        await fetch(SCRIPT_WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-
-        status.textContent = 'Upload sent to Apps Script (patch_images). Verify sheet & gallery shortly.';
-        form.reset();
+        msg.textContent = 'Upload transmitted to Workspace patch_images.';
+        e.target.reset();
       } catch (err) {
-        status.textContent = 'Upload failed: ' + err.message;
+        msg.textContent = 'Upload error: ' + err.message;
       }
     });
+
+    document.getElementById('auditSearch').addEventListener('input', renderAuditTable);
+    document.getElementById('auditMode').addEventListener('change', renderAuditTable);
+
+    setStudioTab('audit');
+    loadAuditCsv();
   </script>
 </body>
 </html>
