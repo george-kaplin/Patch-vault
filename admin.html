@@ -93,6 +93,7 @@
         <div class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800">
           <button onclick="setStudioTab('audit')" data-tab="audit" class="studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Catalog Audit</button>
           <button onclick="setStudioTab('upload')" data-tab="upload" class="studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Upload New Patch</button>
+          <button onclick="setStudioTab('intake')" data-tab="intake" class="studio-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Update &amp; Trade Desk</button>
           <a href="index.html" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-sky-400 hover:text-sky-300 hover:bg-vault-800 transition">&larr; Public Vault</a>
         </div>
       </div>
@@ -135,6 +136,7 @@
                 <th class="py-3 px-4">Title &amp; Franchise</th>
                 <th class="py-3 px-4">Origin</th>
                 <th class="py-3 px-4">Construction</th>
+                <th class="py-3 px-4 text-right">Curator Actions</th>
               </tr>
             </thead>
             <tbody id="auditTableBody" class="divide-y divide-vault-800"></tbody>
@@ -207,6 +209,59 @@
       </div>
     </section>
 
+    <!-- TAB 3: SUBMIT AN UPDATE & REQUEST A TRADE DESK -->
+    <section id="tab-intake" class="studio-panel hidden max-w-3xl mx-auto">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/90 p-6 sm:p-8 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Curator Dispatch Desk</span>
+            <h2 class="text-2xl font-extrabold text-white mt-1">Submit an Update &amp; Request a Trade</h2>
+            <p class="text-slate-400 text-sm mt-1">
+              Log patch metadata updates or trade requests directly to <span class="text-slate-200">david@maghostbusters.com</span> and <span class="text-slate-200">josh@maghostbusters.com</span>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="selectStudioIntakeMode('update')" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-mono text-xs font-bold uppercase transition">
+              Submit an Update
+            </button>
+            <button type="button" onclick="selectStudioIntakeMode('trade')" class="px-3.5 py-2 rounded-xl bg-hazard-400/15 hover:bg-hazard-400/25 border border-hazard-400/40 text-hazard-300 font-mono text-xs font-bold uppercase transition">
+              Request a Trade
+            </button>
+          </div>
+        </div>
+
+        <form id="studioIntakeForm" class="space-y-4 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Request Type</label>
+              <select id="studioIntakeType" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white">
+                <option value="update">Submit an Update</option>
+                <option value="trade">Request a Trade</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Target Patch Specimen</label>
+              <input id="studioIntakePatch" type="text" placeholder="Patch title or specimen ID" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Contact Name &amp; Email *</label>
+            <input id="studioIntakeContact" type="text" required placeholder="Your Name &amp; Email" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Update Details or Trade Offer *</label>
+            <textarea id="studioIntakeNotes" rows="4" required placeholder="Enter corrected fields, provenance notes, or trade details..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-white"></textarea>
+          </div>
+          <div class="flex items-center justify-between gap-4 pt-2">
+            <span id="studioIntakeStatus" class="font-mono text-xs text-slate-400"></span>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">
+              Send to Curators
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
   </main>
 
   <footer class="border-t border-vault-800 bg-vault-950 py-6 mt-12">
@@ -256,6 +311,22 @@
       });
     }
 
+    function selectStudioIntakeMode(modeType, patchTitle) {
+      setStudioTab('intake');
+      const sel = document.getElementById('studioIntakeType');
+      if (sel) sel.value = modeType;
+      if (typeof patchTitle === 'string') {
+        const pInput = document.getElementById('studioIntakePatch');
+        if (pInput) pInput.value = patchTitle;
+      }
+    }
+
+    function openRowIntake(idx, modeType) {
+      const row = auditRows[idx];
+      const title = row ? (row['Title'] || '') : '';
+      selectStudioIntakeMode(modeType, title);
+    }
+
     function loadAuditCsv() {
       document.getElementById('studioCountBadge').textContent = 'Syncing...';
       Papa.parse(LIVE_CSV_URL, {
@@ -277,33 +348,35 @@
       const q = document.getElementById('auditSearch').value.trim().toLowerCase();
       const mode = document.getElementById('auditMode').value;
 
-      const list = auditRows.filter((r, i) => {
-        const title = (r['Title'] || '').trim();
-        const franchise = (r['Franchise'] || '').trim();
-        const city = (r['City'] || '').trim();
-        const state = (r['State'] || '').trim();
-        const country = (r['Country'] || '').trim();
-        const construction = (r['Construction'] || '').trim();
-        const dirUrl = (r['Directory URL'] || '').trim();
+      const list = auditRows
+        .map((r, originalIdx) => ({ r, originalIdx }))
+        .filter(({ r, originalIdx }) => {
+          const title = (r['Title'] || '').trim();
+          const franchise = (r['Franchise'] || '').trim();
+          const city = (r['City'] || '').trim();
+          const state = (r['State'] || '').trim();
+          const country = (r['Country'] || '').trim();
+          const construction = (r['Construction'] || '').trim();
+          const dirUrl = (r['Directory URL'] || '').trim();
 
-        if (mode === 'missing-construction' && construction) return false;
-        if (mode === 'missing-franchise' && franchise) return false;
-        if (mode === 'missing-location' && (city || state || country)) return false;
-        if (mode === 'missing-directory' && dirUrl) return false;
+          if (mode === 'missing-construction' && construction) return false;
+          if (mode === 'missing-franchise' && franchise) return false;
+          if (mode === 'missing-location' && (city || state || country)) return false;
+          if (mode === 'missing-directory' && dirUrl) return false;
 
-        if (q) {
-          const hay = `${i + 2} ${title} ${franchise} ${city} ${state} ${country}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+          if (q) {
+            const hay = `${originalIdx + 2} ${title} ${franchise} ${city} ${state} ${country}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
 
-      document.getElementById('auditTableBody').innerHTML = list.slice(0, 200).map((r, idx) => {
+      document.getElementById('auditTableBody').innerHTML = list.slice(0, 200).map(({ r, originalIdx }) => {
         const loc = [r['City'], r['State'], r['Country']].map(x => (x || '').trim()).filter(Boolean).join(', ');
         const imgSrc = normalizeImageUrl(r['Image URL'] || '');
         return `
           <tr class="hover:bg-vault-800/60">
-            <td class="py-2.5 px-4 font-mono text-xs text-slate-400">#${idx + 2}</td>
+            <td class="py-2.5 px-4 font-mono text-xs text-slate-400">#${originalIdx + 2}</td>
             <td class="py-2.5 px-4">
               <img src="${escapeHtml(imgSrc)}" alt="" loading="lazy" class="w-11 h-11 object-contain rounded bg-vault-950 p-1 border border-vault-700" />
             </td>
@@ -313,6 +386,14 @@
             </td>
             <td class="py-2.5 px-4 text-xs text-slate-300">${escapeHtml(loc || '—')}</td>
             <td class="py-2.5 px-4 text-xs">${r['Construction'] ? `<span class="text-slate-300">${escapeHtml(r['Construction'])}</span>` : '<span class="px-2 py-0.5 rounded bg-hazard-400/15 text-hazard-400 font-mono text-[10px]">Missing</span>'}</td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" onclick="openRowIntake(${originalIdx}, 'update')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-mono text-[11px] font-semibold">
+                Submit an Update
+              </button>
+              <button type="button" onclick="openRowIntake(${originalIdx}, 'trade')" class="px-2.5 py-1 rounded-lg bg-hazard-400/15 hover:bg-hazard-400/25 border border-hazard-400/40 text-hazard-300 font-mono text-[11px] font-semibold">
+                Request a Trade
+              </button>
+            </td>
           </tr>
         `;
       }).join('');
@@ -363,6 +444,32 @@
         e.target.reset();
       } catch (err) {
         msg.textContent = 'Upload error: ' + err.message;
+      }
+    });
+
+    document.getElementById('studioIntakeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const st = document.getElementById('studioIntakeStatus');
+      st.textContent = 'Sending to curators...';
+      const payload = {
+        action: document.getElementById('studioIntakeType').value,
+        patchTitle: document.getElementById('studioIntakePatch').value.trim(),
+        contact: document.getElementById('studioIntakeContact').value.trim(),
+        notes: document.getElementById('studioIntakeNotes').value.trim(),
+        recipients: ['david@maghostbusters.com', 'josh@maghostbusters.com']
+      };
+      try {
+        await fetch(SCRIPT_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        st.textContent = 'Sent to david@maghostbusters.com & josh@maghostbusters.com.';
+        document.getElementById('studioIntakeContact').value = '';
+        document.getElementById('studioIntakeNotes').value = '';
+      } catch (err) {
+        st.textContent = 'Error: ' + err.message;
       }
     });
 

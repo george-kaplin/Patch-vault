@@ -115,7 +115,7 @@
           </div>
         </div>
 
-        <!-- Navigation Tabs (Strictly Read-Only Public Views) -->
+        <!-- Navigation Tabs -->
         <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
           <button onclick="setActivePage('spotlight')" data-nav="spotlight" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Spotlight</button>
           <button onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Catalog Vault</button>
@@ -130,7 +130,7 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-    <!-- HERO INTRO BANNER (READ-ONLY PUBLIC GALLERY) -->
+    <!-- HERO INTRO BANNER -->
     <section class="mb-8 rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ecto-500/10 border border-ecto-500/30 text-ecto-400 text-[11px] font-mono uppercase tracking-wider mb-4">
         <span>&#9670;</span>
@@ -171,7 +171,7 @@
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-ecto-400 animate-ping"></span>
         <span id="statusText">Connecting to MAGB Live Verified Patch Catalog...</span>
       </div>
-      <span class="font-mono text-xs text-slate-500">READ-ONLY FEED</span>
+      <span class="font-mono text-xs text-slate-500">LIVE CSV FEED</span>
     </div>
 
     <!-- VIEW 1: SPOTLIGHT -->
@@ -395,20 +395,31 @@
 
   </main>
 
-  <!-- Specimen Inspection Modal -->
+  <!-- Specimen Inspection Modal (With Submit an Update & Request a Trade) -->
   <div id="inspectModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
         <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
         <button onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[82vh] overflow-y-auto">
-        <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
-          <img id="modalImage" src="" alt="" class="max-h-96 sm:max-h-[420px] w-full object-contain rounded-lg cursor-zoom-in" onclick="this.classList.toggle('max-h-96');this.classList.toggle('sm:max-h-[420px]');this.classList.toggle('max-h-[75vh]')" title="Click image to toggle full height" />
-          <button id="modalHeartBtn" onclick="" class="mt-4 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
-            <span>&hearts;</span> <span id="modalHeartLabel">Heart Specimen</span>
-          </button>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[84vh] overflow-y-auto">
+        <div class="md:col-span-5 flex flex-col items-center justify-between bg-vault-950 rounded-xl border border-vault-800 p-4">
+          <img id="modalImage" src="" alt="" class="max-h-80 sm:max-h-96 w-full object-contain rounded-lg cursor-zoom-in" onclick="this.classList.toggle('max-h-80');this.classList.toggle('sm:max-h-96');this.classList.toggle('max-h-[75vh]')" title="Click image to toggle full height" />
+          <div class="w-full space-y-2 mt-4">
+            <button id="modalHeartBtn" onclick="" class="w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
+              <span>&hearts;</span> <span id="modalHeartLabel">Heart Specimen</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectModalSubmissionType('update')" class="py-2 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-mono text-[11px] font-bold uppercase transition">
+                Submit an Update
+              </button>
+              <button type="button" onclick="selectModalSubmissionType('trade')" class="py-2 px-2.5 rounded-xl bg-hazard-400/15 hover:bg-hazard-400/25 border border-hazard-400/40 text-hazard-300 font-mono text-[11px] font-bold uppercase transition">
+                Request a Trade
+              </button>
+            </div>
+          </div>
         </div>
+
         <div class="md:col-span-7 space-y-4">
           <div>
             <h3 id="modalTitle" class="text-xl font-extrabold text-white leading-snug"></h3>
@@ -434,7 +445,33 @@
             </div>
           </div>
           <div id="modalKeywordsWrap" class="flex flex-wrap gap-1.5"></div>
-          <div id="modalDirectoryWrap" class="pt-2"></div>
+          <div id="modalDirectoryWrap" class="pt-1"></div>
+
+          <!-- Submit an Update / Request a Trade Form -->
+          <div id="modalSubmissionBox" class="border-t border-vault-800 pt-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-hazard-400 font-bold">
+                Curator Intake &bull; Update or Trade
+              </span>
+              <span class="text-[11px] font-mono text-slate-500">Alerts: david@maghostbusters.com, josh@maghostbusters.com</span>
+            </div>
+            <form id="modalIntakeForm" class="space-y-2.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <select id="intakeActionSelect" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="update">Submit an Update</option>
+                  <option value="trade">Request a Trade</option>
+                </select>
+                <input id="intakeContactInput" type="text" required placeholder="Your Name &amp; Email" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-ecto-500" />
+              </div>
+              <textarea id="intakeNotesInput" rows="2" required placeholder="Describe metadata correction, missing info, or trade offer..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-ecto-500"></textarea>
+              <div class="flex items-center justify-between gap-3">
+                <span id="intakeStatusText" class="text-xs font-mono text-slate-400"></span>
+                <button type="submit" id="intakeSubmitBtn" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs uppercase tracking-wider transition">
+                  Send to Curators
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -444,7 +481,7 @@
   <footer class="border-t border-vault-800 bg-vault-950 py-6 mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <div>&copy; Massachusetts Ghostbusters (Est. 2015) &bull; Official Patch Containment Vault</div>
-      <div class="font-mono">Public Read-Only Edition</div>
+      <div class="font-mono">Workspace Connected</div>
     </div>
   </footer>
 
@@ -574,6 +611,7 @@
     let heartLimit = 10;
     let mapInstance = null;
     let mapMarkersLayer = null;
+    let currentModalPatch = null;
 
     function getHearts() {
       try {
@@ -1078,9 +1116,17 @@
       toggleHeart(p.id);
     }
 
+    function selectModalSubmissionType(type) {
+      const sel = document.getElementById('intakeActionSelect');
+      if (sel) sel.value = type;
+      const contact = document.getElementById('intakeContactInput');
+      if (contact) contact.focus();
+    }
+
     function openInspectModal(id) {
       const p = allPatches.find(item => item.id === id) || allPatches[Number(id)];
       if (!p) return;
+      currentModalPatch = p;
       const hearts = getHearts()[p.id] || 0;
 
       document.getElementById('modalCategoryBadge').textContent = p.category;
@@ -1094,6 +1140,7 @@
       document.getElementById('modalYear').textContent = p.year || '—';
       document.getElementById('modalDimensions').textContent = p.dimensions || '—';
       document.getElementById('modalConstruction').textContent = p.construction || 'Pending Inspection';
+      document.getElementById('intakeStatusText').textContent = '';
 
       const heartBtn = document.getElementById('modalHeartBtn');
       heartBtn.onclick = () => {
@@ -1124,6 +1171,33 @@
         modalEl.style.display = 'none';
       }
     }
+
+    document.getElementById('modalIntakeForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const statusEl = document.getElementById('intakeStatusText');
+      statusEl.textContent = 'Sending...';
+      const payload = {
+        action: document.getElementById('intakeActionSelect').value,
+        patchTitle: currentModalPatch ? currentModalPatch.title : '',
+        franchise: currentModalPatch ? currentModalPatch.franchise : '',
+        contact: document.getElementById('intakeContactInput').value.trim(),
+        notes: document.getElementById('intakeNotesInput').value.trim(),
+        recipients: ['david@maghostbusters.com', 'josh@maghostbusters.com']
+      };
+      try {
+        await fetch(SCRIPT_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        statusEl.textContent = 'Sent to MAGB curators.';
+        document.getElementById('intakeContactInput').value = '';
+        document.getElementById('intakeNotesInput').value = '';
+      } catch (err) {
+        statusEl.textContent = 'Error: ' + err.message;
+      }
+    });
 
     function renderAll() {
       updateStats();
