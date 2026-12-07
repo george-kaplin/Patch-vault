@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGB Curator Studio — Patch Containment Vault</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div class="flex items-center gap-3">
+        <img
+          src="images/MassGhostbusters_BlackGlow.jpg"
+          onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}"
+          alt="Massachusetts Ghostbusters"
+          class="h-10 w-auto rounded object-contain border border-emerald-500/30"
+        />
+        <div>
+          <p class="text-xs uppercase tracking-widest text-emerald-400">Curator &amp; Upload Console</p>
+          <h1 class="text-xl font-bold text-white">MAGB Patch Curator Studio</h1>
+        </div>
+      </div>
+      <a href="index.html" class="text-xs px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300">
+        View Public Vault
+      </a>
+    </header>
+
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-300">Workspace Feed &amp; Script Endpoints</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label for="cfg-csv-url" class="block text-slate-400 mb-1">Published CSV Feed URL</label>
+          <input id="cfg-csv-url" type="text" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200" />
+        </div>
+        <div>
+          <label for="cfg-script-url" class="block text-slate-400 mb-1">Apps Script Web App (/exec) URL</label>
+          <input id="cfg-script-url" type="text" value="https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-xs text-slate-400">Alerts route to david@maghostbusters.com &amp; josh@maghostbusters.com • Upload target: patch_images</span>
+        <button id="save-cfg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs">
+          Save Local Endpoints
+        </button>
+      </div>
+    </section>
+
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+      <h2 class="text-base font-semibold text-white">Add Patch Specimen (Uploads Photo to patch_images)</h2>
+      <form id="upload-patch-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <input name="title" type="text" required placeholder="Patch Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <input name="franchise" type="text" placeholder="Franchise / Group" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <input name="city" type="text" placeholder="City" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <input name="state" type="text" placeholder="State / Region" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <input name="category" type="text" placeholder="Category" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <input name="year" type="text" placeholder="Year" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white" />
+        <div class="sm:col-span-2">
+          <label for="patch-file-input" class="block text-xs text-slate-400 mb-1">Specimen Photo (saved into patch_images folder)</label>
+          <input id="patch-file-input" name="imageFile" type="file" accept="image/*" required class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-500/20 file:text-emerald-200 hover:file:bg-emerald-500/30" />
+        </div>
+        <div class="sm:col-span-2">
+          <textarea name="description" rows="2" placeholder="Notes / Description" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"></textarea>
+        </div>
+        <div class="sm:col-span-2 flex items-center justify-between gap-3">
+          <span id="upload-status" class="text-xs text-slate-400"></span>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm">
+            Upload &amp; Append to Sheet
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+
+    const csvInput = document.getElementById('cfg-csv-url');
+    const scriptInput = document.getElementById('cfg-script-url');
+
+    csvInput.value = localStorage.getItem('magb_csv_url') || DEFAULT_CSV_URL;
+    scriptInput.value = localStorage.getItem('magb_script_url') || DEFAULT_SCRIPT_URL;
+
+    document.getElementById('save-cfg-btn').addEventListener('click', () => {
+      localStorage.setItem('magb_csv_url', csvInput.value.trim());
+      localStorage.setItem('magb_script_url', scriptInput.value.trim());
+      document.getElementById('upload-status').textContent = 'Saved CSV and Apps Script URLs in browser storage.';
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('upload-patch-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const status = document.getElementById('upload-status');
+      const endpoint = scriptInput.value.trim();
+      if (!endpoint) {
+        status.textContent = 'Enter your Apps Script /exec URL first.';
+        return;
+      }
+      const form = e.target;
+      const file = document.getElementById('patch-file-input').files[0];
+      if (!file) return;
+
+      status.textContent = 'Encoding image and uploading...';
+      try {
+        const base64Data = await fileToBase64(file);
+        const payload = {
+          action: 'uploadPatch',
+          targetFolder: 'patch_images',
+          title: form.title.value.trim(),
+          franchise: form.franchise.value.trim(),
+          city: form.city.value.trim(),
+          state: form.state.value.trim(),
+          category: form.category.value.trim(),
+          year: form.year.value.trim(),
+          description: form.description.value.trim(),
+          fileName: file.name,
+          mimeType: file.type || 'image/jpeg',
+          base64Data,
+          recipients: ['david@maghostbusters.com', 'josh@maghostbusters.com']
+        };
+
+        await fetch(endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        status.textContent = 'Upload sent to Apps Script (patch_images). Verify sheet & gallery shortly.';
+        form.reset();
+      } catch (err) {
+        status.textContent = 'Upload failed: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
