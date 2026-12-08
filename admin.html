@@ -20,6 +20,7 @@
       }
     };
   </script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 </head>
 <body class="bg-vault-950 text-slate-100 min-h-screen antialiased">
@@ -33,8 +34,8 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openCuratorSignIn()" id="curatorLoginBtn" class="px-3.5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Curator Sign In</button>
-        <button type="button" onclick="signOutCurator()" id="curatorLogoutBtn" class="hidden px-3 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300">Sign Out</button>
+        <div id="gsiButtonSlot"></div>
+        <button type="button" onclick="signOutCurator()" id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300">Sign Out</button>
         <button type="button" onclick="switchTab('editor')" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Edit Rows</button>
         <button type="button" onclick="switchTab('reviews')" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Review Queue</button>
         <button type="button" onclick="switchTab('upload')" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">+ Upload Patch</button>
@@ -43,59 +44,62 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <div id="signInPanel" class="rounded-2xl bg-vault-850 border border-vault-700 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <h2 class="text-sm font-extrabold uppercase tracking-wider text-ecto-400">Free Curator Access (No Cloud OAuth Setup Needed)</h2>
-        <p class="text-xs sm:text-sm text-slate-300">Select or enter an authorized curator address (<strong>david@maghostbusters.com</strong> or <strong>josh@maghostbusters.com</strong>) to load pending submissions/trades, edit rows, and upload patches through your free Google Apps Script backend.</p>
+    <div id="authNoticeCard" class="rounded-2xl bg-vault-850 border border-vault-700 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-xs text-slate-300">
+        <strong>Curator Google Sign-In Active:</strong> Restricted to <strong>david@maghostbusters.com</strong> and <strong>josh@maghostbusters.com</strong>.
       </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <select id="curatorEmailSelect" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-xs text-white">
-          <option value="david@maghostbusters.com">david@maghostbusters.com</option>
-          <option value="josh@maghostbusters.com">josh@maghostbusters.com</option>
-        </select>
-        <button type="button" onclick="activateCuratorAccount()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Activate Session</button>
-      </div>
+      <span id="authStatusPill" class="text-xs font-mono px-2.5 py-1 rounded bg-vault-950 border border-vault-700 text-amber-300 shrink-0">Ready for Google Sign-In</span>
     </div>
+    <div id="authFeedback" class="text-xs font-mono text-slate-400"></div>
 
-    <section id="panel-editor" class="rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ecto-400">Catalog Rows</h2>
-        <input id="adminSearch" type="text" oninput="renderRows()" placeholder="Filter rows..." class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs text-white" />
-      </div>
-      <div id="catalogRowsList" class="divide-y divide-vault-800 text-xs"></div>
-    </section>
-
-    <section id="panel-reviews" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-hazard-400">Pending Submissions &amp; Trades</h2>
-        <button type="button" onclick="loadQueue()" class="px-3 py-1.5 rounded-lg bg-vault-900 border border-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
-      </div>
-      <div id="queueOutput" class="text-xs font-mono text-slate-300">Activate curator session with david@maghostbusters.com or josh@maghostbusters.com to view queue.</div>
-    </section>
-
-    <section id="panel-upload" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-6 max-w-2xl space-y-4">
-      <h2 class="text-lg font-extrabold text-white">Upload New Patch</h2>
-      <form id="uploadForm" onsubmit="submitUpload(event)" class="space-y-3 text-sm">
-        <input id="upFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
-        <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-        <input id="upFranchise" type="text" placeholder="Franchise / Division" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="upCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-          <input id="upState" type="text" placeholder="State" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-          <input id="upCountry" type="text" value="United States" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+    <div id="studioWorkspace" class="opacity-50 pointer-events-none select-none space-y-6 transition-opacity">
+      <section id="panel-editor" class="rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-ecto-400">Catalog Rows</h2>
+          <input id="adminSearch" type="text" oninput="renderRows()" placeholder="Filter rows..." class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs text-white" />
         </div>
-        <div id="uploadStatus" class="text-xs font-mono text-ecto-400"></div>
-        <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Upload &amp; Append Row</button>
-      </form>
-    </section>
+        <div id="catalogRowsList" class="divide-y divide-vault-800 text-xs"></div>
+      </section>
+
+      <section id="panel-reviews" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-hazard-400">Pending Submissions &amp; Trades</h2>
+          <button type="button" onclick="loadQueue()" class="px-3 py-1.5 rounded-lg bg-vault-900 border border-vault-700 text-xs font-mono text-ecto-400">Refresh Queue</button>
+        </div>
+        <pre id="queueOutput" class="text-xs font-mono text-slate-300 bg-vault-950 p-3.5 rounded-xl border border-vault-800 overflow-x-auto whitespace-pre-wrap">Sign in with an authorized Google account to load queue.</pre>
+      </section>
+
+      <section id="panel-upload" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-6 max-w-2xl space-y-4">
+        <h2 class="text-lg font-extrabold text-white">Upload New Patch</h2>
+        <form id="uploadForm" onsubmit="submitUpload(event)" class="space-y-3 text-sm">
+          <input id="upFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
+          <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          <input id="upFranchise" type="text" placeholder="Franchise / Division" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="upCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+            <input id="upState" type="text" placeholder="State" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+            <input id="upCountry" type="text" value="United States" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+          <div id="uploadStatus" class="text-xs font-mono text-ecto-400"></div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Upload &amp; Append Row</button>
+        </form>
+      </section>
+    </div>
   </main>
 
   <script>
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
     const ALLOWED_CURATORS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
+    const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
 
-    let curatorEmail = (sessionStorage.getItem('magb_curator_email') || '').trim().toLowerCase();
+    let curatorSession = null;
+    try {
+      curatorSession = JSON.parse(sessionStorage.getItem('magb_curator_google_session') || 'null');
+    } catch (e) {
+      curatorSession = null;
+    }
+
     let allRows = [];
 
     function escapeHtml(s) {
@@ -106,42 +110,95 @@
         .replace(/"/g, '&quot;');
     }
 
-    function updateSessionUI() {
-      const valid = curatorEmail && ALLOWED_CURATORS.indexOf(curatorEmail) !== -1;
-      document.getElementById('curatorSessionLabel').textContent = valid
-        ? 'Active curator: ' + curatorEmail
-        : 'Not signed in (david@maghostbusters.com or josh@maghostbusters.com)';
-      document.getElementById('curatorLogoutBtn').classList.toggle('hidden', !valid);
-      if (valid) {
-        document.getElementById('curatorEmailSelect').value = curatorEmail;
+    function decodeJwtPayload(jwt) {
+      const parts = String(jwt || '').split('.');
+      if (parts.length < 2) throw new Error('Invalid token');
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+      return JSON.parse(atob(padded));
+    }
+
+    function handleGoogleCredential(response) {
+      try {
+        const claims = decodeJwtPayload(response.credential);
+        const email = String(claims.email || '').trim().toLowerCase();
+        if (ALLOWED_CURATORS.indexOf(email) === -1) {
+          alert('Access denied: ' + email + ' is not in the authorized curator list.');
+          signOutCurator();
+          return;
+        }
+        curatorSession = {
+          email: email,
+          name: claims.name || email,
+          idToken: response.credential
+        };
+        sessionStorage.setItem('magb_curator_google_session', JSON.stringify(curatorSession));
+        updateUI();
+        loadQueue();
+      } catch (err) {
+        alert('Could not verify Google sign-in token.');
       }
     }
 
-    function openCuratorSignIn() {
-      document.getElementById('signInPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      document.getElementById('curatorEmailSelect').focus();
-    }
-
-    function activateCuratorAccount() {
-      const chosen = String(document.getElementById('curatorEmailSelect').value || '').trim().toLowerCase();
-      if (ALLOWED_CURATORS.indexOf(chosen) === -1) {
-        alert('Only david@maghostbusters.com and josh@maghostbusters.com are allowed.');
+    function renderGoogleButton() {
+      const fb = document.getElementById('authFeedback');
+      if (!(window.google && google.accounts && google.accounts.id)) {
+        fb.textContent = 'Loading Google Sign-In button...';
         return;
       }
-      curatorEmail = chosen;
-      sessionStorage.setItem('magb_curator_email', curatorEmail);
-      updateSessionUI();
-      loadQueue();
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredential
+      });
+      const slot = document.getElementById('gsiButtonSlot');
+      slot.innerHTML = '';
+      google.accounts.id.renderButton(slot, {
+        theme: 'filled_green',
+        size: 'medium',
+        text: 'signin_with'
+      });
+      fb.textContent = '';
     }
 
     function signOutCurator() {
-      curatorEmail = '';
-      sessionStorage.removeItem('magb_curator_email');
-      updateSessionUI();
-      document.getElementById('queueOutput').textContent = 'Signed out. Activate session with david@maghostbusters.com or josh@maghostbusters.com to view queue.';
+      curatorSession = null;
+      sessionStorage.removeItem('magb_curator_google_session');
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.disableAutoSelect();
+      }
+      updateUI();
+    }
+
+    function updateUI() {
+      const authed = curatorSession && curatorSession.email && ALLOWED_CURATORS.indexOf(String(curatorSession.email).toLowerCase()) !== -1;
+      const ws = document.getElementById('studioWorkspace');
+      const pill = document.getElementById('authStatusPill');
+      const label = document.getElementById('curatorSessionLabel');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (authed) {
+        ws.classList.remove('opacity-50', 'pointer-events-none', 'select-none');
+        pill.textContent = 'Signed In: ' + curatorSession.email;
+        pill.className = 'text-xs font-mono px-2.5 py-1 rounded bg-ecto-500/15 border border-ecto-500/40 text-ecto-400 shrink-0';
+        label.textContent = 'Curator: ' + curatorSession.email;
+        label.className = 'text-xs font-mono text-ecto-400';
+        logoutBtn.classList.remove('hidden');
+      } else {
+        ws.classList.add('opacity-50', 'pointer-events-none', 'select-none');
+        pill.textContent = 'Ready for Google Sign-In';
+        pill.className = 'text-xs font-mono px-2.5 py-1 rounded bg-vault-950 border border-vault-700 text-amber-300 shrink-0';
+        label.textContent = 'Not signed in';
+        label.className = 'text-xs font-mono text-amber-300';
+        logoutBtn.classList.add('hidden');
+      }
     }
 
     function switchTab(tab) {
+      const authed = curatorSession && curatorSession.email && ALLOWED_CURATORS.indexOf(String(curatorSession.email).toLowerCase()) !== -1;
+      if (!authed) {
+        document.getElementById('authFeedback').textContent = 'Sign in with Google using david@maghostbusters.com or josh@maghostbusters.com first.';
+        return;
+      }
       ['editor', 'reviews', 'upload'].forEach(function(t) {
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
       });
@@ -164,19 +221,28 @@
     }
 
     async function loadQueue() {
-      updateSessionUI();
-      if (!curatorEmail) return;
+      const authed = curatorSession && curatorSession.email && ALLOWED_CURATORS.indexOf(String(curatorSession.email).toLowerCase()) !== -1;
+      if (!authed) return;
       const out = document.getElementById('queueOutput');
       out.textContent = 'Loading queue...';
       try {
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'getQueue', curatorEmail: curatorEmail })
+          body: JSON.stringify({
+            action: 'getQueue',
+            curatorEmail: curatorSession.email,
+            idToken: curatorSession.idToken || ''
+          })
         });
         const data = await res.json();
         out.textContent = data.ok
-          ? 'Pending Updates: ' + (data.suggestions || []).length + ' | Pending Trades: ' + (data.trades || []).length
+          ? JSON.stringify({
+              pendingUpdates: (data.suggestions || []).length,
+              pendingTrades: (data.trades || []).length,
+              suggestions: data.suggestions || [],
+              trades: data.trades || []
+            }, null, 2)
           : ('Error: ' + (data.error || 'Unauthorized'));
       } catch (err) {
         out.textContent = 'Unable to reach Apps Script endpoint.';
@@ -185,10 +251,8 @@
 
     async function submitUpload(e) {
       e.preventDefault();
-      if (!curatorEmail) {
-        activateCuratorAccount();
-        if (!curatorEmail) return;
-      }
+      const authed = curatorSession && curatorSession.email && ALLOWED_CURATORS.indexOf(String(curatorSession.email).toLowerCase()) !== -1;
+      if (!authed) return;
       const file = document.getElementById('upFile').files[0];
       if (!file) return;
       const status = document.getElementById('uploadStatus');
@@ -203,7 +267,8 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'uploadPatch',
-              curatorEmail: curatorEmail,
+              curatorEmail: curatorSession.email,
+              idToken: curatorSession.idToken || '',
               fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
               mimeType: file.type || 'image/jpeg',
               base64Data: base64Data,
@@ -235,8 +300,12 @@
       }
     });
 
-    updateSessionUI();
-    if (curatorEmail) loadQueue();
+    updateUI();
+    window.addEventListener('load', function() {
+      renderGoogleButton();
+      setTimeout(renderGoogleButton, 400);
+    });
+    if (curatorSession && curatorSession.email) loadQueue();
   </script>
 </body>
 </html>
