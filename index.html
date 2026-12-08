@@ -69,52 +69,50 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
   <div class="h-1.5 w-full hazard-bar"></div>
 
-  <!-- Main Header & Primary Navigation -->
-  <header class="sticky top-0 z-40 bg-black border-b border-vault-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-4">
-        <div class="flex flex-col items-start">
-          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-10 sm:h-12 w-auto object-contain" />
-          <div class="mt-1.5 flex flex-wrap items-center gap-2">
-            <span class="text-xs sm:text-sm font-mono font-bold uppercase tracking-widest text-slate-200">PATCH CONTAINMENT VAULT</span>
-            <span class="text-[11px] font-mono uppercase tracking-wider text-ecto-400">&bull; EST. 2015</span>
-            <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-900 text-slate-300 border border-vault-700">Loading...</span>
+  <!-- Sleek Sticky Header with Right-Aligned Main Nav + Right-Aligned Sub-Nav -->
+  <header class="sticky top-0 z-40 bg-black/95 backdrop-blur border-b border-vault-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-11 w-auto object-contain shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white">PATCH CONTAINMENT VAULT</span>
+            <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vault-900 text-ecto-400 border border-vault-700">Loading...</span>
           </div>
+          <div class="text-[11px] font-mono text-slate-400 mt-0.5">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
         </div>
-
-        <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
-          <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Patch Vault</button>
-          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Hearted</button>
-          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Global Map</button>
-          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Curator &amp; Lore</button>
-        </nav>
       </div>
-    </div>
 
-    <!-- Fixed Sub-Nav Bar (Login, Trade, Suggest Update + Curator Actions without shifting) -->
-    <div class="bg-vault-950/95 border-t border-vault-800/90">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 min-h-[44px]">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs shadow transition flex items-center gap-1.5 shrink-0">
-            <span>&#8644;</span><span>Trade</span>
-          </button>
-          <button type="button" onclick="openSuggestModal()" class="px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 hover:text-yellow-300 font-semibold text-xs transition flex items-center gap-1.5 shrink-0">
-            <span>&#9998;</span><span>Suggest Update</span>
-          </button>
-          <span id="curatorSubActions" class="hidden items-center gap-2 pl-2 border-l border-vault-700">
-            <button type="button" onclick="openUploadModal()" class="px-3 py-1.5 rounded-lg bg-ecto-500/20 hover:bg-ecto-500 hover:text-black border border-ecto-500/50 text-ecto-300 font-bold text-xs transition shrink-0">
-              + Upload Patch
+      <!-- Right-Aligned Navigation Stack: Main Nav on top, Sub-Nav right underneath -->
+      <div class="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+        <nav class="flex items-center justify-end gap-1 bg-vault-950/90 p-1 rounded-xl border border-vault-800" aria-label="Archive Sections">
+          <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Patch Vault</button>
+          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Hearted</button>
+          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Global Map</button>
+          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Curator &amp; Lore</button>
+        </nav>
+
+        <div class="flex items-center justify-end flex-wrap gap-1.5 min-h-[30px]" aria-label="Archive Actions & Curator Sign-In">
+          <span id="curatorSubActions" class="hidden items-center gap-1.5 mr-1 pr-1.5 border-r border-vault-800">
+            <button type="button" onclick="openUploadModal()" class="px-2.5 py-1 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black border border-ecto-500/40 text-ecto-300 font-bold text-[11px] transition whitespace-nowrap">
+              + Upload
             </button>
-            <button type="button" onclick="openReviewQueueModal()" class="px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 font-bold text-xs transition shrink-0">
+            <button type="button" onclick="openReviewQueueModal()" class="px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/40 text-hazard-400 font-bold text-[11px] transition whitespace-nowrap">
               Queue (<span id="queueCountPill" class="font-mono">0</span>)
             </button>
           </span>
-        </div>
 
-        <div class="flex items-center gap-2 shrink-0 min-h-[32px]">
-          <span id="curatorSessionBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-ecto-500/15 text-ecto-300 border border-ecto-500/30"></span>
-          <div id="curatorGsiSlot" class="flex items-center min-h-[32px]"></div>
-          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition shrink-0">Sign Out</button>
+          <button type="button" onclick="openTradeModal()" class="px-2.5 py-1 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
+            <span>&#8644;</span><span>Trade</span>
+          </button>
+          <button type="button" onclick="openSuggestModal()" class="px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
+            <span>&#9998;</span><span>Suggest Update</span>
+          </button>
+
+          <span id="curatorSessionBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-lg bg-ecto-500/15 text-ecto-300 border border-ecto-500/30 whitespace-nowrap"></span>
+          <div id="curatorGsiSlot" class="flex items-center h-[28px]"></div>
+          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-[11px] font-semibold transition whitespace-nowrap">Sign Out</button>
         </div>
       </div>
     </div>
@@ -781,8 +779,8 @@
       document.querySelectorAll('.nav-btn').forEach(function(btn) {
         const active = btn.dataset.nav === page;
         btn.className = active
-          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-ecto-500 text-black shadow'
-          : 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800 transition';
+          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-ecto-500 text-black shadow-sm transition whitespace-nowrap'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
       });
 
       if (page === 'map') {
@@ -1162,6 +1160,16 @@
       }
     }
 
+    function jumpToAndEditPatch(patchId) {
+      const p = allPatches.find(function(item) { return item.id === patchId; });
+      if (!p) return;
+      closeReviewQueueModal();
+      setActivePage('vault');
+      document.getElementById('searchInput').value = p.title;
+      applyFilters();
+      openEditPatchModal(p.id);
+    }
+
     function openEditPatchModal(id) {
       if (!isCuratorSignedIn()) return;
       const p = allPatches.find(function(item) { return item.id === id; });
@@ -1357,22 +1365,52 @@
       document.getElementById('queueCountPill').textContent = String(sugs.length + trades.length);
       summary.textContent = 'Pending Updates: ' + sugs.length + ' • Pending Trades: ' + trades.length;
 
-      const html = [];
-      sugs.forEach(function(s) {
-        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-          '<div class="font-bold text-hazard-400">Update • ' + escapeHtml(s.patchTitle || s.title || 'Patch') + '</div>' +
-          '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
-          '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
-        '</div>');
-      });
-      trades.forEach(function(t) {
-        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-          '<div class="font-bold text-ecto-400">Trade Request • ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
-          '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
-          (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
-        '</div>');
-      });
-      itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
+      const findMatchingPatch = function(sug) {
+          if (sug.sheetRow) {
+            const byRow = allPatches.find(function(p) { return Number(p.sheetRow) === Number(sug.sheetRow); });
+            if (byRow) return byRow;
+          }
+          const title = String(sug.patchTitle || sug.title || '').trim().toLowerCase();
+          if (!title) return null;
+          return allPatches.find(function(p) { return p.title.toLowerCase() === title; }) || null;
+        };
+
+        const html = [];
+        sugs.forEach(function(s) {
+          const matched = findMatchingPatch(s);
+          const patchLabel = s.patchTitle || s.title || (matched ? matched.title : 'Patch');
+          const proposedFields = [
+            s.proposedFranchise ? 'Franchise: ' + s.proposedFranchise : '',
+            s.proposedCategory ? 'Category: ' + s.proposedCategory : '',
+            [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : ''
+          ].filter(Boolean).join(' • ');
+
+          const actionLinkHtml = matched
+            ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Open &amp; Edit Patch &rarr;</button>'
+            : (s.sheetRow
+              ? '<span class="text-[11px] font-mono text-slate-400">Sheet Row #' + escapeHtml(String(s.sheetRow)) + '</span>'
+              : '');
+
+          html.push('<div class="p-4 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div class="space-y-1 min-w-0">' +
+              '<div class="font-bold text-hazard-400">Update &bull; ' + escapeHtml(patchLabel) +
+                (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
+              '</div>' +
+              (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
+              '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
+              '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
+            '</div>' +
+            (actionLinkHtml ? '<div class="flex items-center gap-2 shrink-0">' + actionLinkHtml + '</div>' : '') +
+          '</div>');
+        });
+        trades.forEach(function(t) {
+          html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
+            '<div class="font-bold text-ecto-400">Trade Request &bull; ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
+            '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
+            (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
+          '</div>');
+        });
+        itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
     }
 
     function openTradeModal() {
