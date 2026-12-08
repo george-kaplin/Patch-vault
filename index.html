@@ -267,6 +267,13 @@
             <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[34px]">Reset</button>
           </div>
         </div>
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-vault-800/80">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
+            <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
+            <span>&#9733; Show Only Patches Open for 1-to-1 Trade</span>
+          </label>
+          <span id="openTradeCountBadge" class="text-[11px] font-mono text-slate-400"></span>
+        </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono">
@@ -497,6 +504,13 @@
             <p id="modalFranchise" class="text-sm text-ecto-400 font-semibold mt-1"></p>
           </div>
           <p id="modalDescription" class="text-sm text-slate-300 leading-relaxed"></p>
+          <div id="modalTradeBox" class="hidden rounded-xl bg-emerald-950/35 border border-emerald-500/40 p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 text-xs font-mono uppercase font-bold text-emerald-300">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>&#9733; Open for 1-to-1 Patch Trades</span>
+            </div>
+            <div id="modalTradeContactLink" class="text-xs sm:text-sm text-white break-all"></div>
+          </div>
           <div class="grid grid-cols-2 gap-2.5 text-xs bg-vault-950 p-3.5 rounded-xl border border-vault-800">
             <div><span class="text-slate-500 font-mono block">ORIGIN</span><span id="modalOrigin" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">ARCHIVE YEAR</span><span id="modalYear" class="text-slate-200 font-medium"></span></div>
@@ -553,6 +567,16 @@
           <div>
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
             <input id="editCountry" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/30 p-3 space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-bold text-emerald-300 uppercase tracking-wide">&#9733; Open for Patch Trades Badge</span>
+            <input id="editOpenToTrade" type="checkbox" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
+          </label>
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Trade Contact (Website URL or Email)</label>
+            <input id="editTradeContact" type="text" placeholder="https://... or email@domain.com" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
         </div>
         <div>
@@ -667,6 +691,21 @@
           <input id="sugState" type="text" placeholder="State / Province" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="sugCountry" type="text" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
+        <div class="rounded-xl bg-emerald-950/25 border border-emerald-500/30 p-3 space-y-2.5">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <div>
+              <span class="text-xs font-bold text-emerald-300 uppercase tracking-wide flex items-center gap-1.5">
+                <span>&#9733;</span><span>Open for Patch Trades?</span>
+              </span>
+              <span class="block text-[11px] text-slate-400">Turn on if your franchise or maker has extras available for 1-to-1 patch swaps.</span>
+            </div>
+            <input id="sugOpenToTrade" type="checkbox" onchange="toggleSugTradeContactVisibility()" class="w-5 h-5 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer shrink-0" />
+          </label>
+          <div id="sugTradeContactWrap" class="hidden space-y-1">
+            <label class="block text-[10px] font-mono uppercase text-emerald-300">Trade Contact (Website URL, Social Link, or Email) *</label>
+            <input id="sugTradeContact" type="text" placeholder="e.g. https://yourfranchise.com or captain@franchise.org" class="w-full rounded-xl bg-vault-950 border border-emerald-500/40 px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+          </div>
+        </div>
         <textarea id="sugNotes" rows="2" required placeholder="Correction or provenance notes *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         <input id="sugSubmitterName" type="text" placeholder="Your Name (Optional)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         <div id="suggestStatusMsg" class="text-xs font-mono text-hazard-400"></div>
@@ -683,7 +722,7 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
-    const ALLOWED_CURATORS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
+    const ALLOWED_CURATOR_DOMAIN = '@maghostbusters.com';
     const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
 
@@ -743,8 +782,13 @@
       curatorSession = null;
     }
 
+    function isAllowedCuratorEmail(email) {
+      const clean = String(email || '').trim().toLowerCase();
+      return clean.endsWith(ALLOWED_CURATOR_DOMAIN) && clean.length > ALLOWED_CURATOR_DOMAIN.length;
+    }
+
     function isCuratorSignedIn() {
-      return Boolean(curatorSession && curatorSession.email && ALLOWED_CURATORS.indexOf(String(curatorSession.email).toLowerCase()) !== -1);
+      return Boolean(curatorSession && isAllowedCuratorEmail(curatorSession.email));
     }
 
     function escapeHtml(str) {
@@ -789,8 +833,8 @@
       try {
         const claims = decodeJwtPayload(response.credential);
         const email = String(claims.email || '').trim().toLowerCase();
-        if (ALLOWED_CURATORS.indexOf(email) === -1) {
-          alert('Access denied: ' + email + ' is not an authorized MAGB curator.');
+        if (!isAllowedCuratorEmail(email)) {
+          alert('Access denied: please sign in with an @maghostbusters.com Google account.');
           signOutCurator();
           return;
         }
@@ -925,6 +969,25 @@
       const key = 'row_' + p.sheetRow;
       if (typeof globalHearts[key] === 'number') return globalHearts[key];
       return Math.max(p.csvHearts || 0, isPatchHearted(p.id) ? 1 : 0);
+    }
+
+    function isPatchOpenForTrade(p) {
+      return Boolean(p && p.openToTrade && String(p.tradeContact || '').trim());
+    }
+
+    function formatTradeContactHtml(rawContact) {
+      const val = String(rawContact || '').trim();
+      if (!val) return '';
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        return '<a href="mailto:' + escapeHtml(val) + '" class="text-emerald-300 hover:text-emerald-200 underline font-semibold">' + escapeHtml(val) + '</a>';
+      }
+      if (/^https?:\/\//i.test(val)) {
+        return '<a href="' + escapeHtml(val) + '" target="_blank" rel="noopener" class="text-emerald-300 hover:text-emerald-200 underline font-semibold">' + escapeHtml(val) + '</a>';
+      }
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(val)) {
+        return '<a href="https://' + escapeHtml(val) + '" target="_blank" rel="noopener" class="text-emerald-300 hover:text-emerald-200 underline font-semibold">' + escapeHtml(val) + '</a>';
+      }
+      return '<span class="text-emerald-200 font-semibold">' + escapeHtml(val) + '</span>';
     }
 
     async function syncLiveHearts() {
@@ -1062,7 +1125,9 @@
                 fallbackUrl: getFallbackImageUrl(rawImg),
                 description: (r['Description'] || '').trim(),
                 keywords: (r['Keywords'] || '').trim(),
-                directoryUrl: (r['Directory URL'] || '').trim()
+                directoryUrl: (r['Directory URL'] || '').trim(),
+                openToTrade: /^(yes|true|1|open)$/i.test(String(r['Open to Trade'] || r['Open for Trade'] || '').trim()),
+                tradeContact: String(r['Trade Contact'] || r['Contact'] || '').trim()
               };
             });
 
@@ -1114,6 +1179,9 @@
       document.getElementById('heroStatFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
       document.getElementById('heroStatRegions').textContent = new Set(allPatches.map(function(p) { return (p.state || p.country || '').trim(); }).filter(Boolean)).size;
       document.getElementById('heroStatHearts').textContent = totalHeartsCount;
+      const openTradeTotal = allPatches.filter(isPatchOpenForTrade).length;
+      const badgeEl = document.getElementById('openTradeCountBadge');
+      if (badgeEl) badgeEl.textContent = openTradeTotal + ' open for trade';
     }
 
     function getSpotlightItems() {
@@ -1144,6 +1212,7 @@
         '<div class="lg:col-span-8 space-y-2.5">' +
           '<div class="flex flex-wrap items-center gap-2">' +
             '<span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">' + escapeHtml(item.category) + '</span>' +
+            (isPatchOpenForTrade(item) ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Open for Trades</span>' : '') +
             '<span class="text-xs font-mono text-slate-400">' + escapeHtml(origin) + '</span>' +
           '</div>' +
           '<h3 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">' + escapeHtml(item.title) + '</h3>' +
@@ -1175,8 +1244,11 @@
       const country = document.getElementById('countryFilter').value;
       const city = document.getElementById('cityFilter').value;
       const sort = document.getElementById('sortSelect').value;
+      const tradeOnlyEl = document.getElementById('openTradeOnlyFilter');
+      const tradeOnly = Boolean(tradeOnlyEl && tradeOnlyEl.checked);
 
       filteredPatches = allPatches.filter(function(p) {
+        if (tradeOnly && !isPatchOpenForTrade(p)) return false;
         if (cat && p.category !== cat) return false;
         if (fran && p.franchise !== fran) return false;
         if (country && p.country !== country) return false;
@@ -1205,6 +1277,8 @@
       document.getElementById('countryFilter').value = '';
       document.getElementById('cityFilter').value = '';
       document.getElementById('sortSelect').value = 'default';
+      const tradeOnlyEl = document.getElementById('openTradeOnlyFilter');
+      if (tradeOnlyEl) tradeOnlyEl.checked = false;
       applyFilters();
     }
 
@@ -1217,6 +1291,7 @@
         '<div class="relative bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
           '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
           '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700">' + escapeHtml(p.category) + '</span>' +
+          (isPatchOpenForTrade(p) ? '<span title="Open for 1-to-1 Patch Trades" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-950/95 text-emerald-300 border border-emerald-400/60 shadow-[0_0_12px_rgba(52,211,153,0.45)] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Trade</span>' : '') +
           '<span class="absolute bottom-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
         '</div>' +
         '<div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">' +
@@ -1432,6 +1507,15 @@
       document.getElementById('modalTitle').textContent = p.title;
       document.getElementById('modalFranchise').textContent = p.franchise || 'Unassigned';
       document.getElementById('modalDescription').textContent = p.description || 'No archival notes recorded.';
+      const tradeBox = document.getElementById('modalTradeBox');
+      const tradeLink = document.getElementById('modalTradeContactLink');
+      if (isPatchOpenForTrade(p)) {
+        tradeBox.classList.remove('hidden');
+        tradeLink.innerHTML = 'Contact for 1-to-1 Swap: ' + formatTradeContactHtml(p.tradeContact);
+      } else {
+        tradeBox.classList.add('hidden');
+        tradeLink.innerHTML = '';
+      }
       document.getElementById('modalOrigin').textContent = [p.city, p.state, p.country].filter(Boolean).join(', ') || 'Unspecified';
       document.getElementById('modalYear').textContent = p.year || '—';
       document.getElementById('modalDimensions').textContent = p.dimensions || '—';
@@ -1491,6 +1575,11 @@
       document.getElementById('editCity').value = (sug && sug.proposedCity) ? sug.proposedCity : (p.city || '');
       document.getElementById('editState').value = (sug && sug.proposedState) ? sug.proposedState : (p.state || '');
       document.getElementById('editCountry').value = (sug && sug.proposedCountry) ? sug.proposedCountry : (p.country || '');
+      const sugOpen = (sug && typeof sug.openToTrade !== 'undefined' && sug.openToTrade !== '')
+        ? /^(yes|true|1|open)$/i.test(String(sug.openToTrade).trim())
+        : Boolean(p.openToTrade);
+      document.getElementById('editOpenToTrade').checked = sugOpen;
+      document.getElementById('editTradeContact').value = (sug && sug.tradeContact) ? sug.tradeContact : (p.tradeContact || '');
       document.getElementById('editDescription').value = (sug && sug.proposedDescription) ? sug.proposedDescription : (p.description || '');
       document.getElementById('editPatchStatus').textContent = sug
         ? 'Pre-filled suggested update from ' + (sug.submitterName || 'Visitor') + '. Review & click Save Changes.'
@@ -1556,6 +1645,8 @@
         City: document.getElementById('editCity').value.trim(),
         State: document.getElementById('editState').value.trim(),
         Country: document.getElementById('editCountry').value.trim(),
+        'Open to Trade': document.getElementById('editOpenToTrade').checked ? 'Yes' : 'No',
+        'Trade Contact': document.getElementById('editTradeContact').value.trim(),
         Description: document.getElementById('editDescription').value.trim()
       };
       const file = document.getElementById('editImageFile').files[0];
@@ -1687,7 +1778,8 @@
         const proposedFields = [
           s.proposedFranchise ? 'Franchise: ' + s.proposedFranchise : '',
           s.proposedCategory ? 'Category: ' + s.proposedCategory : '',
-          [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : ''
+          [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : '',
+          /^(yes|true|1|open)$/i.test(String(s.openToTrade || '').trim()) ? ('★ Open for Trade: ' + (s.tradeContact || 'Yes')) : ''
         ].filter(Boolean).join(' • ');
 
         const actionLinkHtml = matched
@@ -1764,6 +1856,14 @@
       });
     }
 
+    function toggleSugTradeContactVisibility() {
+      const checked = document.getElementById('sugOpenToTrade').checked;
+      const wrap = document.getElementById('sugTradeContactWrap');
+      const input = document.getElementById('sugTradeContact');
+      wrap.classList.toggle('hidden', !checked);
+      input.required = checked;
+    }
+
     function onSuggestPatchChange() {
       const val = document.getElementById('suggestPatchSelect').value;
       const p = allPatches[Number(val)];
@@ -1781,10 +1881,16 @@
       document.getElementById('sugCity').value = p.city || '';
       document.getElementById('sugState').value = p.state || '';
       document.getElementById('sugCountry').value = p.country || '';
+      document.getElementById('sugOpenToTrade').checked = Boolean(p.openToTrade);
+      document.getElementById('sugTradeContact').value = p.tradeContact || '';
+      toggleSugTradeContactVisibility();
     }
 
     function openSuggestModal() {
       document.getElementById('suggestStatusMsg').textContent = '';
+      document.getElementById('sugOpenToTrade').checked = false;
+      document.getElementById('sugTradeContact').value = '';
+      toggleSugTradeContactVisibility();
       populateSuggestPatchDropdown('');
       const el = document.getElementById('suggestModal');
       el.classList.remove('hidden');
@@ -1804,7 +1910,13 @@
       const val = document.getElementById('suggestPatchSelect').value;
       const p = allPatches[Number(val)];
       if (!p) return;
+      const openToTrade = document.getElementById('sugOpenToTrade').checked;
+      const tradeContact = document.getElementById('sugTradeContact').value.trim();
       const status = document.getElementById('suggestStatusMsg');
+      if (openToTrade && !tradeContact) {
+        status.textContent = 'Please enter a website URL or email address for patch trades.';
+        return;
+      }
       status.textContent = 'Submitting update...';
       const result = await postToAppsScript({
         action: 'submitSuggestion',
@@ -1820,6 +1932,8 @@
           proposedCity: document.getElementById('sugCity').value.trim(),
           proposedState: document.getElementById('sugState').value.trim(),
           proposedCountry: document.getElementById('sugCountry').value.trim(),
+          openToTrade: openToTrade ? 'Yes' : 'No',
+          tradeContact: tradeContact,
           notes: document.getElementById('sugNotes').value.trim(),
           submitterName: document.getElementById('sugSubmitterName').value.trim() || 'Visitor'
         }
