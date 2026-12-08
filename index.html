@@ -34,11 +34,18 @@
     body {
       background-color: #07090d;
       color: #f1f5f9;
+      padding-top: 6px;
       background-image:
         radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.07), transparent 35%),
         radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.05), transparent 35%);
     }
-    .hazard-bar {
+    .hazard-bar-fixed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      z-index: 60;
       background: repeating-linear-gradient(
         -45deg,
         #eab308,
@@ -47,16 +54,19 @@
         #111827 20px
       );
     }
+    .sticky-top-header {
+      top: 6px;
+    }
     .patch-card {
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .patch-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       border-color: rgba(34, 197, 94, 0.45);
-      box-shadow: 0 12px 28px -8px rgba(34, 197, 94, 0.2);
+      box-shadow: 0 10px 24px -8px rgba(34, 197, 94, 0.2);
     }
     .leaflet-container {
-      background: #090d14 !important;
+      background: #070b12 !important;
       font-family: 'Inter', sans-serif !important;
     }
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
@@ -64,36 +74,58 @@
       color: #f1f5f9 !important;
       border: 1px solid #283344;
     }
+    #curatorGsiSlot {
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 0.5rem;
+    }
+    #curatorGsiSlot iframe,
+    #curatorGsiSlot > div {
+      height: 28px !important;
+      min-height: 28px !important;
+      max-height: 28px !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
-  <div class="h-1.5 w-full hazard-bar"></div>
+  <!-- Pinned Caution Tape Always Visible at Top of Viewport -->
+  <div class="hazard-bar-fixed" aria-hidden="true"></div>
 
-  <!-- Sleek Sticky Header with Right-Aligned Main Nav + Right-Aligned Sub-Nav -->
-  <header class="sticky top-0 z-40 bg-black/95 backdrop-blur border-b border-vault-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3.5 min-w-0">
-        <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-11 w-auto object-contain shrink-0" />
+  <!-- Sticky Header with Right-Aligned Main Nav + Right-Aligned Sub-Nav -->
+  <header class="sticky sticky-top-header z-40 bg-black/95 backdrop-blur border-b border-vault-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <!-- Brand Identity (Logo 20% larger + clickable to home + highlighted specimen count w/ blinking icon) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="goHomeVault()" class="shrink-0 focus:outline-none group" title="Return to Patch Vault Home">
+          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-[53px] w-auto object-contain transition-transform group-hover:scale-[1.02]" />
+        </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white">PATCH CONTAINMENT VAULT</span>
-            <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-vault-900 text-ecto-400 border border-vault-700">Loading...</span>
+            <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 transition text-left">
+              PATCH CONTAINMENT VAULT
+            </button>
           </div>
-          <div class="text-[11px] font-mono text-slate-400 mt-0.5">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
+          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
+          <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold">
+            <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse"></span>
+            <span id="specimenHighlightText">313 SPECIMENS</span>
+          </div>
         </div>
       </div>
 
       <!-- Right-Aligned Navigation Stack: Main Nav on top, Sub-Nav right underneath -->
-      <div class="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+      <div class="flex flex-col items-stretch sm:items-end gap-1 shrink-0">
         <nav class="flex items-center justify-end gap-1 bg-vault-950/90 p-1 rounded-xl border border-vault-800" aria-label="Archive Sections">
-          <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Patch Vault</button>
-          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Hearted</button>
-          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Global Map</button>
-          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition whitespace-nowrap">Curator &amp; Lore</button>
+          <button type="button" onclick="jumpToPatchVaultSearch()" data-nav="vault" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Patch Vault</button>
+          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Hearted</button>
+          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Global Map</button>
+          <button type="button" onclick="setActivePage('trade-guide')" data-nav="trade-guide" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">How Trading Works</button>
+          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Lore</button>
         </nav>
 
-        <div class="flex items-center justify-end flex-wrap gap-1.5 min-h-[30px]" aria-label="Archive Actions & Curator Sign-In">
+        <div class="flex items-center justify-end flex-wrap gap-1.5 min-h-[28px]" aria-label="Archive Actions & Curator Sign-In">
           <span id="curatorSubActions" class="hidden items-center gap-1.5 mr-1 pr-1.5 border-r border-vault-800">
             <button type="button" onclick="openUploadModal()" class="px-2.5 py-1 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black border border-ecto-500/40 text-ecto-300 font-bold text-[11px] transition whitespace-nowrap">
               + Upload
@@ -103,8 +135,8 @@
             </button>
           </span>
 
-          <button type="button" onclick="openTradeModal()" class="px-2.5 py-1 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
-            <span>&#8644;</span><span>Trade</span>
+          <button type="button" onclick="setActivePage('trade-guide')" class="px-2.5 py-1 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
+            <span>&#8644;</span><span>Request Trade</span>
           </button>
           <button type="button" onclick="openSuggestModal()" class="px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
             <span>&#9998;</span><span>Suggest Update</span>
@@ -118,125 +150,107 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <section class="mb-8 rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ecto-500/10 border border-ecto-500/30 text-ecto-400 text-[11px] font-mono uppercase tracking-wider mb-4">
-        <span>&#9670;</span>
-        <span>Curated by Josh Himelrick</span>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5">
+    <!-- Compact Collapsible Archive Intro Bar (doesn't force endless scrolling past big text) -->
+    <section class="mb-5 rounded-xl bg-vault-900/90 border border-vault-800 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
+        <span class="font-bold text-white">Global Ghostbusters Patch Archive</span>
+        <span class="text-slate-500">&bull;</span>
+        <span>Specimens: <strong id="heroStatSpecimens" class="text-white font-mono">313</strong></span>
+        <span>Franchises: <strong id="heroStatFranchises" class="text-ecto-400 font-mono">—</strong></span>
+        <span>Regions: <strong id="heroStatRegions" class="text-sky-400 font-mono">—</strong></span>
+        <span>Hearted: <strong id="heroStatHearts" class="text-rose-400 font-mono">0</strong></span>
       </div>
-
-      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1] max-w-4xl">
-        Tangible Embroidery from the <span class="text-ecto-400">Global Ghostbusters</span> Franchise Network.
-      </h2>
-
-      <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Click any patch photo to view a large image.
-      </p>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-vault-800">
-        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Specimens</div>
-          <div id="heroStatSpecimens" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">—</div>
-        </div>
-        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Franchises</div>
-          <div id="heroStatFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">—</div>
-        </div>
-        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Regions / Nations</div>
-          <div id="heroStatRegions" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">—</div>
-        </div>
-        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Your Hearted Patches</div>
-          <div id="heroStatHearts" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">0</div>
-        </div>
+      <button type="button" onclick="toggleArchiveIntro()" id="introToggleBtn" class="text-[11px] font-mono text-ecto-400 hover:text-ecto-300 self-start md:self-auto shrink-0">
+        About Archive &#9662;
+      </button>
+      <div id="archiveIntroDetails" class="hidden w-full pt-2.5 mt-1 border-t border-vault-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Every specimen is photographed from the physical vault. Click any patch photo to view a large image.
       </div>
     </section>
 
-    <div id="statusBanner" class="mb-6 rounded-xl border border-vault-700 bg-vault-850 p-4 flex items-center justify-between text-sm text-slate-300">
-      <div class="flex items-center gap-3">
-        <span class="inline-block w-2.5 h-2.5 rounded-full bg-ecto-400 animate-ping"></span>
+    <div id="statusBanner" class="mb-4 rounded-xl border border-vault-700 bg-vault-850 px-4 py-2.5 flex items-center justify-between text-xs text-slate-300">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-ping"></span>
         <span id="statusText">Connecting to MAGB Live Verified Patch Catalog...</span>
       </div>
-      <span class="font-mono text-xs text-slate-500">PUBLIC ARCHIVE</span>
+      <span class="font-mono text-[11px] text-slate-500">LIVE CSV</span>
     </div>
 
-    <section id="view-vault" class="view-section space-y-8">
-      <div class="rounded-2xl bg-gradient-to-br from-vault-850 via-vault-900 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <!-- Main Patch Vault View -->
+    <section id="view-vault" class="view-section space-y-5">
+      <div class="rounded-2xl bg-gradient-to-br from-vault-850 via-vault-900 to-vault-950 border border-vault-700/90 p-4 sm:p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
           <div>
-            <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Featured Containment Specimens</h2>
-            <p class="text-slate-400 text-sm mt-1 max-w-2xl">
-              Click any patch image to open a large full-screen view.
-            </p>
+            <span class="text-[11px] font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Featured Containment Specimens</h2>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="stepSpotlight(-1)" class="px-3.5 py-2 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold text-slate-200 transition">&larr; Prev</button>
-            <button type="button" onclick="stepSpotlight(1)" class="px-3.5 py-2 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold text-slate-200 transition">Next &rarr;</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="stepSpotlight(-1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">&larr; Prev</button>
+            <button type="button" onclick="stepSpotlight(1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next &rarr;</button>
           </div>
         </div>
 
-        <div id="spotlightHero" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-vault-950/80 border border-vault-700/70 rounded-2xl p-5 sm:p-6"></div>
-        <div id="spotlightStrip" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5 mt-6"></div>
+        <div id="spotlightHero" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-vault-950/80 border border-vault-700/70 rounded-xl p-4"></div>
+        <div id="spotlightStrip" class="grid grid-cols-5 lg:grid-cols-10 gap-2 mt-3.5"></div>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
-          <div class="text-xs font-mono uppercase text-slate-400">Total Specimens</div>
-          <div id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Total Specimens</div>
+          <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">313</div>
         </div>
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
-          <div class="text-xs font-mono uppercase text-slate-400">Verified Franchises</div>
-          <div id="statFranchises" class="text-2xl sm:text-3xl font-extrabold text-ecto-400 mt-1">—</div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Verified Franchises</div>
+          <div id="statFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">—</div>
         </div>
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
-          <div class="text-xs font-mono uppercase text-slate-400">Countries Represented</div>
-          <div id="statCountries" class="text-2xl sm:text-3xl font-extrabold text-hazard-400 mt-1">—</div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Countries Represented</div>
+          <div id="statCountries" class="text-xl sm:text-2xl font-extrabold text-hazard-400 mt-0.5">—</div>
         </div>
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
-          <div class="text-xs font-mono uppercase text-slate-400">Mapped Cities</div>
-          <div id="statCities" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">—</div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
+          <div class="text-[11px] font-mono uppercase text-slate-400">Mapped Locations</div>
+          <div id="statCities" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">—</div>
         </div>
       </div>
 
-      <!-- Shared Search & Filter Controls -->
-      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+      <!-- Search & Filter Bar (target for Patch Vault nav jump) -->
+      <div id="vaultSearchBar" class="scroll-mt-32 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div class="md:col-span-5">
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
-            <input id="searchInput" type="text" placeholder="Search title, franchise, city, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
+            <input id="searchInput" type="text" placeholder="Search title, franchise, city, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
           </div>
           <div class="md:col-span-3">
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Category</label>
-            <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Categories</option>
             </select>
           </div>
           <div class="md:col-span-4">
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
-            <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Franchises</option>
             </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-3 pt-1 items-end">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2.5 items-end">
           <div class="lg:col-span-3">
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Country</label>
-            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Countries</option>
             </select>
           </div>
           <div class="lg:col-span-3">
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">City</label>
-            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Cities</option>
             </select>
           </div>
           <div class="lg:col-span-3">
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
-            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
+            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="default">Catalog Order</option>
               <option value="title-asc">Title (A &rarr; Z)</option>
               <option value="title-desc">Title (Z &rarr; A)</option>
@@ -247,76 +261,119 @@
           </div>
           <div class="lg:col-span-3 flex items-center justify-between gap-2">
             <div class="flex-1">
-              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
-              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
+              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
                 <option value="10">10</option>
                 <option value="25" selected>25</option>
                 <option value="50">50</option>
                 <option value="all">All</option>
               </select>
             </div>
-            <button type="button" onclick="resetFilters()" class="px-3 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[38px]">Reset</button>
+            <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[34px]">Reset</button>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 font-mono">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono">
         <div id="vaultResultCount">Showing 0 specimens</div>
         <div id="paginationTop" class="flex items-center gap-1.5"></div>
       </div>
 
-      <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-      <div id="paginationBottom" class="flex justify-center items-center gap-1.5 pt-4"></div>
+      <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      <div id="paginationBottom" class="flex justify-center items-center gap-1.5 pt-3"></div>
     </section>
 
-    <section id="view-hearted" class="view-section hidden space-y-6">
-      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- Hearted View -->
+    <section id="view-hearted" class="view-section hidden space-y-5">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Your Favorites</span>
-          <h2 class="text-2xl font-extrabold text-white mt-1">Hearted Specimens</h2>
-          <p class="text-slate-400 text-sm mt-1">Click a heart button once to favorite a patch, or click again to unheart it.</p>
+          <h2 class="text-2xl font-extrabold text-white mt-0.5">Hearted Specimens</h2>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1">Click a heart button once to favorite a patch, or click again to unheart it.</p>
         </div>
         <div class="inline-flex rounded-xl bg-vault-950 p-1 border border-vault-700">
-          <button type="button" onclick="setHeartLimit(5)" id="heartBtn5" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 5</button>
-          <button type="button" onclick="setHeartLimit(10)" id="heartBtn10" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 10</button>
+          <button type="button" onclick="setHeartLimit(5)" id="heartBtn5" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Top 5</button>
+          <button type="button" onclick="setHeartLimit(10)" id="heartBtn10" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Top 10</button>
         </div>
       </div>
-      <div id="heartedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="heartedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <section id="view-map" class="view-section hidden space-y-5">
-      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <!-- Global Map View (with World Outlines + Full Patch Coverage) -->
+    <section id="view-map" class="view-section hidden space-y-4">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Worldwide Franchise Network</span>
-          <h2 class="text-2xl font-extrabold text-white mt-1">Global Patch Origin Map</h2>
-          <p class="text-slate-400 text-sm mt-1">Click any city pin to inspect franchises and filter the archive by location.</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Global Patch Origin Map</h2>
+          <p class="text-slate-400 text-xs mt-0.5">Click any pin or location to filter the archive to that location.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="setMapRegion('world')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">World</button>
-          <button type="button" onclick="setMapRegion('na')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">North America</button>
-          <button type="button" onclick="setMapRegion('eu')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Europe</button>
-          <button type="button" onclick="setMapRegion('apac')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Asia-Pacific</button>
-          <div id="mapSummaryBadge" class="text-xs font-mono px-3 py-1.5 rounded-xl bg-vault-950 border border-vault-700 text-slate-300">0 Mapped Locations</div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="setMapRegion('world')" class="px-2.5 py-1 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">World</button>
+          <button type="button" onclick="setMapRegion('na')" class="px-2.5 py-1 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">North America</button>
+          <button type="button" onclick="setMapRegion('eu')" class="px-2.5 py-1 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Europe</button>
+          <button type="button" onclick="setMapRegion('apac')" class="px-2.5 py-1 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Asia-Pacific</button>
+          <div id="mapSummaryBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-vault-950 border border-vault-700 text-slate-300">Loading map...</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-8 rounded-2xl overflow-hidden border border-vault-700/90 shadow-2xl">
-          <div id="patchMap" class="w-full h-[540px]"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 rounded-2xl overflow-hidden border border-vault-700/90 shadow-xl">
+          <div id="patchMap" class="w-full h-[500px]"></div>
         </div>
-        <div class="lg:col-span-4 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 flex flex-col max-h-[540px]">
-          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 pb-3 border-b border-vault-800">Mapped Locations</div>
-          <div id="mapCityList" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1"></div>
+        <div class="lg:col-span-4 rounded-2xl bg-vault-850 border border-vault-700/80 p-3.5 flex flex-col max-h-[500px]">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 pb-2.5 border-b border-vault-800">Mapped Patch Locations</div>
+          <div id="mapCityList" class="mt-2.5 space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
         </div>
       </div>
     </section>
 
+    <!-- How Trading Works View -->
+    <section id="view-trade-guide" class="view-section hidden space-y-5">
+      <div class="rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-ecto-400">Community Patch Swap</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">How Patch Trading Works</h2>
+          </div>
+          <button type="button" onclick="openTradeModal()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs shadow transition self-start sm:self-auto">
+            &#8644; Open Request Trade Form
+          </button>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl">
+          Patch trading in the Ghostbusters community is all about <strong class="text-ecto-400">1-to-1 swaps with no money changing hands</strong>. It connects franchise members and collectors across cities and countries, builds friendships between sister divisions, and turns every embroidered patch into a tangible story from conventions, charity walks, and community outreach.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
+            <div class="text-xs font-mono uppercase text-ecto-400 font-bold">1. No Money • 1-to-1 Swap</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Trades are strictly patch-for-patch exchanges—never bought or sold. Both sides agree on a fair 1-to-1 swap of official franchise or event patches.
+            </p>
+          </div>
+          <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
+            <div class="text-xs font-mono uppercase text-hazard-400 font-bold">2. Reaching Out Across Franchises</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Swaps bridge local chapters and international Ghostbusters franchises, helping teams recognize one another at cons, parades, and charity events.
+            </p>
+          </div>
+          <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
+            <div class="text-xs font-mono uppercase text-sky-400 font-bold">3. Building the Community</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Every patch traded strengthens camaraderie across the global fan-charity network and helps preserve division history in the archive.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lore View -->
     <section id="view-lore" class="view-section hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div class="lg:col-span-7 space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
           <div class="text-xs font-mono uppercase tracking-widest text-rose-400 font-semibold">Curator Notes &amp; Archival Philosophy</div>
-          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">Josh Himelrick &amp; The Art of Physical Scutelliphily</h2>
-          <div class="space-y-4 text-slate-300 leading-relaxed text-sm sm:text-base">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">Josh Himelrick &amp; The Art of Physical Scutelliphily</h2>
+          <div class="space-y-3.5 text-slate-300 leading-relaxed text-sm sm:text-base">
             <p>
               Founded in 2015, the <a href="https://maghostbusters.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">Massachusetts Ghostbusters</a> began with a clear mission: bring screen-accurate Ghostbusters prop craftsmanship and community charity fundraising together across New England. As the franchise grew—appearing at children's hospitals, charity walks, comic conventions, and film premieres—a parallel tradition emerged: <strong class="text-amber-300 font-semibold">the franchise patch swap</strong>.
             </p>
@@ -325,8 +382,8 @@
             </p>
           </div>
         </div>
-        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-6 sm:p-7 shadow-xl space-y-4">
-          <h3 class="text-lg font-extrabold text-white tracking-tight border-b border-vault-800 pb-3.5">Why Physical Specimens Matter</h3>
+        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-5 shadow-xl space-y-3">
+          <h3 class="text-base font-extrabold text-white tracking-tight border-b border-vault-800 pb-2.5">Why Physical Specimens Matter</h3>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             100% embroidered twill, satin-stitch borders, and custom dye lots capture physical depth and provenance. Explore franchise directories at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
           </p>
@@ -338,7 +395,7 @@
   <!-- Large Photo Lightbox Modal -->
   <div id="photoLightboxModal" style="display: none;" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4" onclick="closePhotoLightbox(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950 gap-3">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-vault-700 bg-vault-950 gap-3">
         <div class="min-w-0">
           <h3 id="lightboxTitle" class="text-base sm:text-lg font-extrabold text-white truncate"></h3>
           <p id="lightboxSubtitle" class="text-xs font-mono text-ecto-400 truncate"></p>
@@ -348,7 +405,7 @@
           <button type="button" onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-lg font-bold leading-none">&times;</button>
         </div>
       </div>
-      <div class="flex-1 bg-vault-950 p-4 sm:p-8 flex items-center justify-center overflow-auto">
+      <div class="flex-1 bg-vault-950 p-4 sm:p-6 flex items-center justify-center overflow-auto">
         <img id="lightboxImage" src="" alt="" class="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-xl shadow-lg" />
       </div>
     </div>
@@ -357,27 +414,27 @@
   <!-- Specimen Details Modal -->
   <div id="inspectModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
         <div class="flex items-center gap-2">
           <button type="button" id="modalCuratorEditBtn" class="hidden px-3 py-1 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs">Edit Patch</button>
           <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[82vh] overflow-y-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 p-5 max-h-[82vh] overflow-y-auto">
         <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
           <img id="modalImage" src="" alt="" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
-          <button type="button" id="modalHeartBtn" class="mt-4 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <button type="button" id="modalHeartBtn" class="mt-3.5 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
             <span>&hearts;</span> <span id="modalHeartLabel">Heart Patch</span>
           </button>
         </div>
-        <div class="md:col-span-7 space-y-4">
+        <div class="md:col-span-7 space-y-3.5">
           <div>
             <h3 id="modalTitle" class="text-xl font-extrabold text-white leading-snug"></h3>
             <p id="modalFranchise" class="text-sm text-ecto-400 font-semibold mt-1"></p>
           </div>
           <p id="modalDescription" class="text-sm text-slate-300 leading-relaxed"></p>
-          <div class="grid grid-cols-2 gap-3 text-xs bg-vault-950 p-4 rounded-xl border border-vault-800">
+          <div class="grid grid-cols-2 gap-2.5 text-xs bg-vault-950 p-3.5 rounded-xl border border-vault-800">
             <div><span class="text-slate-500 font-mono block">ORIGIN</span><span id="modalOrigin" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">ARCHIVE YEAR</span><span id="modalYear" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">DIMENSIONS</span><span id="modalDimensions" class="text-slate-200 font-medium"></span></div>
@@ -391,58 +448,58 @@
   <!-- Curator Edit Patch Modal (with Image Replacement Upload) -->
   <div id="editPatchModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeEditPatchModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Edit • Sheet Row <span id="editSheetRowLabel"></span></span>
         <button type="button" onclick="closeEditPatchModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-6 space-y-3.5 text-sm max-h-[82vh] overflow-y-auto">
+      <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <input id="editRowNumber" type="hidden" />
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-vault-950 p-3.5 rounded-xl border border-vault-800">
-          <div class="sm:col-span-4 flex items-center justify-center bg-black/50 rounded-lg p-2 h-28">
-            <img id="editPreviewImage" src="" alt="" class="max-h-24 w-auto object-contain" />
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center bg-vault-950 p-3 rounded-xl border border-vault-800">
+          <div class="sm:col-span-4 flex items-center justify-center bg-black/50 rounded-lg p-2 h-24">
+            <img id="editPreviewImage" src="" alt="" class="max-h-20 w-auto object-contain" />
           </div>
-          <div class="sm:col-span-8 space-y-2">
+          <div class="sm:col-span-8 space-y-1.5">
             <label class="block text-[11px] font-mono uppercase text-hazard-400 font-bold">Upload Replacement Patch Image (Optional)</label>
-            <input id="editImageFile" type="file" accept="image/*" onchange="previewEditImageFile()" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-2 text-xs text-slate-300" />
-            <p class="text-[11px] text-slate-400">Choose a new photo to replace the wrong patch image on this row without starting over.</p>
+            <input id="editImageFile" type="file" accept="image/*" onchange="previewEditImageFile()" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-1.5 text-xs text-slate-300" />
+            <p class="text-[11px] text-slate-400">Replace a mismatched patch image directly without deleting or recreating the row.</p>
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Title</label>
-          <input id="editTitle" type="text" required class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Title</label>
+          <input id="editTitle" type="text" required class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
-            <input id="editFranchise" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <input id="editFranchise" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Category</label>
-            <input id="editCategory" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <input id="editCategory" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
             <input id="editCity" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
             <input id="editState" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
             <input id="editCountry" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
         </div>
         <div>
-          <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Description / Notes</label>
-          <textarea id="editDescription" rows="2" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white"></textarea>
+          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Description / Notes</label>
+          <textarea id="editDescription" rows="2" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         </div>
         <div id="editPatchStatus" class="text-xs font-mono text-ecto-400"></div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeEditPatchModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Save Changes</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Save Changes</button>
         </div>
       </form>
     </div>
@@ -451,17 +508,17 @@
   <!-- Curator Upload New Patch Modal -->
   <div id="uploadModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeUploadModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Curator Vault Upload</span>
         <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="uploadForm" onsubmit="submitPatchUpload(event)" class="p-6 space-y-3 text-sm">
+      <form id="uploadForm" onsubmit="submitPatchUpload(event)" class="p-5 space-y-3 text-sm">
         <h3 class="text-xl font-extrabold text-white">Upload New Patch</h3>
         <input id="upFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
-        <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="upFranchise" type="text" placeholder="Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-          <input id="upCategory" type="text" value="Commemorative" placeholder="Category" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="upFranchise" type="text" placeholder="Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upCategory" type="text" value="Commemorative" placeholder="Category" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input id="upCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -469,9 +526,9 @@
           <input id="upCountry" type="text" value="United States" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
         <div id="uploadStatus" class="text-xs font-mono text-ecto-400"></div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Close</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Upload Patch</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Upload Patch</button>
         </div>
       </form>
     </div>
@@ -480,43 +537,44 @@
   <!-- Curator Review Queue Modal -->
   <div id="reviewQueueModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeReviewQueueModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Review Queue</span>
         <div class="flex items-center gap-2">
           <button type="button" onclick="loadReviewQueue()" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
           <button type="button" onclick="closeReviewQueueModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
-      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <div class="p-5 space-y-3 max-h-[82vh] overflow-y-auto">
         <div id="reviewQueueSummary" class="text-xs font-mono text-slate-300">Loading queue...</div>
-        <div id="reviewQueueItems" class="space-y-3 text-xs"></div>
+        <div id="reviewQueueItems" class="space-y-2.5 text-xs"></div>
       </div>
     </div>
   </div>
 
-  <!-- Public Trade Modal -->
+  <!-- Public Request Trade Modal -->
   <div id="tradeModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeTradeModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
-        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Franchise Patch Swap</span>
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">1-to-1 Community Swap • No Money</span>
         <button type="button" onclick="closeTradeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-6 space-y-3.5 text-sm">
+      <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-5 space-y-3 text-sm">
         <h3 class="text-xl font-extrabold text-white">Request a Patch Trade</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="tradeName" type="text" required placeholder="Your Name *" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-          <input id="tradeEmail" type="email" required placeholder="Email Address *" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <p class="text-xs text-slate-400">1-to-1 patch swaps only—no money involved. Share what franchise or patch you'd like to swap.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="tradeName" type="text" required placeholder="Your Name *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="tradeEmail" type="email" required placeholder="Email Address *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <input id="tradeFranchise" type="text" placeholder="Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-          <input id="tradeLocation" type="text" required placeholder="City, State / Country *" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="tradeFranchise" type="text" placeholder="Your Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="tradeLocation" type="text" required placeholder="City, State / Country *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
-        <input id="tradePatchOffered" type="text" required placeholder="Patch You're Offering to Trade *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
-        <textarea id="tradeNotes" rows="2" placeholder="Notes / Shipping Address (Optional)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white"></textarea>
+        <input id="tradePatchOffered" type="text" required placeholder="Patch You're Offering for 1-to-1 Swap *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        <textarea id="tradeNotes" rows="2" placeholder="Notes / Which patch you're interested in swapping for" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         <div id="tradeStatusMsg" class="text-xs font-mono text-ecto-400"></div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Send Trade Request</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Send Trade Request</button>
         </div>
       </form>
     </div>
@@ -525,21 +583,21 @@
   <!-- Public Suggest Update Modal -->
   <div id="suggestModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeSuggestModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Community Archive Verification</span>
         <button type="button" onclick="closeSuggestModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-6 space-y-3.5 text-sm max-h-[82vh] overflow-y-auto">
+      <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <h3 class="text-xl font-extrabold text-white">Submit an Update or Fix an Error</h3>
         <input id="suggestPatchSearch" type="text" oninput="populateSuggestPatchDropdown(this.value)" placeholder="Filter patch list..." class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-1.5 text-xs text-white" />
         <select id="suggestPatchSelect" required onchange="onSuggestPatchChange()" class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-2 text-sm text-white">
           <option value="">-- Choose a Patch from the Archive --</option>
         </select>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="sugFranchise" type="text" placeholder="Franchise / Maker Name" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="sugCategory" type="text" placeholder="Category" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input id="sugCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="sugState" type="text" placeholder="State / Province" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="sugCountry" type="text" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -547,9 +605,9 @@
         <textarea id="sugNotes" rows="2" required placeholder="Correction or provenance notes *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         <input id="sugSubmitterName" type="text" placeholder="Your Name (Optional)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         <div id="suggestStatusMsg" class="text-xs font-mono text-hazard-400"></div>
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeSuggestModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs">Submit for Curator Review</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs">Submit for Curator Review</button>
         </div>
       </form>
     </div>
@@ -558,6 +616,7 @@
   <script>
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+    const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
     const ALLOWED_CURATORS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
     const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
@@ -566,10 +625,39 @@
     const CITY_COORDINATES = {
       'boston, united states': [42.3601, -71.0589],
       'worcester, united states': [42.2626, -71.8023],
+      'auburn, united states': [42.1965, -71.8359],
       'new york, united states': [40.7128, -74.006],
       'chicago, united states': [41.8781, -87.6298],
+      'rosemont, united states': [41.9837, -87.8629],
       'london, united kingdom': [51.5072, -0.1276],
-      'toronto, canada': [43.6532, -79.3832]
+      'toronto, canada': [43.6532, -79.3832],
+      'montreal, canada': [45.5017, -73.5673],
+      'barcelona, spain': [41.3874, 2.1686],
+      'reykjavik, iceland': [64.1466, -21.9426],
+      'san francisco, united states': [37.7749, -122.4194]
+    };
+
+    const COUNTRY_COORDINATES = {
+      'united states': [39.8283, -98.5795],
+      'usa': [39.8283, -98.5795],
+      'us': [39.8283, -98.5795],
+      'canada': [56.1304, -106.3468],
+      'united kingdom': [55.3781, -3.4360],
+      'uk': [55.3781, -3.4360],
+      'australia': [-25.2744, 133.7751],
+      'germany': [51.1657, 10.4515],
+      'france': [46.2276, 2.2137],
+      'spain': [40.4637, -3.7492],
+      'italy': [41.8719, 12.5674],
+      'japan': [36.2048, 138.2529],
+      'new zealand': [-40.9006, 174.8860],
+      'mexico': [23.6345, -102.5528],
+      'brazil': [-14.2350, -51.9253],
+      'iceland': [64.9631, -19.0208],
+      'ireland': [53.1424, -7.6921],
+      'netherlands': [52.1326, 5.2913],
+      'sweden': [60.1282, 18.6435],
+      'norway': [60.4720, 8.4689]
     };
 
     let allPatches = [];
@@ -580,6 +668,7 @@
     let currentInspectId = null;
     let mapInstance = null;
     let mapMarkersLayer = null;
+    let worldGeoJsonLayer = null;
 
     let curatorSession = null;
     try {
@@ -598,6 +687,28 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function toggleArchiveIntro() {
+      const box = document.getElementById('archiveIntroDetails');
+      const btn = document.getElementById('introToggleBtn');
+      const hidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !hidden);
+      btn.innerHTML = hidden ? 'Hide About &#9652;' : 'About Archive &#9662;';
+    }
+
+    function goHomeVault() {
+      resetFilters();
+      setActivePage('vault');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToPatchVaultSearch() {
+      setActivePage('vault');
+      setTimeout(function() {
+        const el = document.getElementById('vaultSearchBar');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 40);
     }
 
     function decodeJwtPayload(jwt) {
@@ -648,6 +759,7 @@
         google.accounts.id.renderButton(slot, {
           theme: 'outline',
           size: 'medium',
+          height: 28,
           text: 'signin'
         });
       } else if (!slot.innerHTML) {
@@ -684,7 +796,6 @@
       }
     }
 
-    // Sends JSON to Apps Script and tolerates opaque/redirect responses when Apps Script executes successfully
     async function postToAppsScript(payloadObj) {
       const bodyStr = JSON.stringify(payloadObj);
       try {
@@ -779,8 +890,8 @@
       document.querySelectorAll('.nav-btn').forEach(function(btn) {
         const active = btn.dataset.nav === page;
         btn.className = active
-          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-ecto-500 text-black shadow-sm transition whitespace-nowrap'
-          : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
+          ? 'nav-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-ecto-500 text-black shadow-sm transition whitespace-nowrap'
+          : 'nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
       });
 
       if (page === 'map') {
@@ -827,7 +938,8 @@
               };
             });
 
-          document.getElementById('headerCountBadge').textContent = allPatches.length + ' Specimens';
+          const count = allPatches.length || 313;
+          document.getElementById('specimenHighlightText').textContent = count + ' SPECIMENS';
           document.getElementById('statusBanner').classList.add('hidden');
           populateFilterDropdowns();
           populateSuggestPatchDropdown('');
@@ -862,11 +974,12 @@
     function updateStats() {
       const heartsMap = getHeartedMap();
       const heartedCount = Object.keys(heartsMap).length;
-      document.getElementById('statTotal').textContent = allPatches.length;
+      const totalSpecimens = allPatches.length;
+      document.getElementById('statTotal').textContent = totalSpecimens;
       document.getElementById('statFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
       document.getElementById('statCountries').textContent = new Set(allPatches.map(function(p) { return p.country; }).filter(Boolean)).size;
       document.getElementById('statCities').textContent = new Set(allPatches.map(function(p) { return p.city; }).filter(Boolean)).size;
-      document.getElementById('heroStatSpecimens').textContent = allPatches.length;
+      document.getElementById('heroStatSpecimens').textContent = totalSpecimens;
       document.getElementById('heroStatFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
       document.getElementById('heroStatRegions').textContent = new Set(allPatches.map(function(p) { return (p.state || p.country || '').trim(); }).filter(Boolean)).size;
       document.getElementById('heroStatHearts').textContent = heartedCount;
@@ -893,22 +1006,22 @@
       const origin = [item.city, item.state, item.country].filter(Boolean).join(', ') || 'Archive Specimen';
 
       document.getElementById('spotlightHero').innerHTML =
-        '<div class="lg:col-span-5 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-6 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" title="Click to view large photo">' +
-          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(item.fallbackUrl) + '\')this.src=\'' + escapeHtml(item.fallbackUrl) + '\'" alt="' + escapeHtml(item.title) + '" class="max-h-72 w-auto object-contain transition-transform group-hover:scale-105" />' +
+        '<div class="lg:col-span-4 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-4 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" title="Click to view large photo">' +
+          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(item.fallbackUrl) + '\')this.src=\'' + escapeHtml(item.fallbackUrl) + '\'" alt="' + escapeHtml(item.title) + '" class="max-h-52 w-auto object-contain transition-transform group-hover:scale-105" />' +
         '</div>' +
-        '<div class="lg:col-span-7 space-y-4">' +
+        '<div class="lg:col-span-8 space-y-2.5">' +
           '<div class="flex flex-wrap items-center gap-2">' +
-            '<span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">' + escapeHtml(item.category) + '</span>' +
+            '<span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">' + escapeHtml(item.category) + '</span>' +
             '<span class="text-xs font-mono text-slate-400">' + escapeHtml(origin) + '</span>' +
           '</div>' +
-          '<h3 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">' + escapeHtml(item.title) + '</h3>' +
-          '<div class="text-sm font-semibold text-hazard-400">' + escapeHtml(item.franchise || 'Unassigned') + '</div>' +
-          '<p class="text-slate-300 text-sm sm:text-base leading-relaxed">' + escapeHtml(item.description || 'Verified physical specimen in the MAGB vault.') + '</p>' +
-          '<div class="flex flex-wrap items-center gap-3 pt-2">' +
-            '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">View Large Photo</button>' +
-            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">Details</button>' +
-            (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-sm transition">Edit</button>' : '') +
-            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl border text-sm font-semibold transition ' +
+          '<h3 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">' + escapeHtml(item.title) + '</h3>' +
+          '<div class="text-xs sm:text-sm font-semibold text-hazard-400">' + escapeHtml(item.franchise || 'Unassigned') + '</div>' +
+          '<p class="text-slate-300 text-xs sm:text-sm leading-relaxed line-clamp-2">' + escapeHtml(item.description || 'Verified physical specimen in the MAGB vault.') + '</p>' +
+          '<div class="flex flex-wrap items-center gap-2 pt-1">' +
+            '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" class="px-3.5 py-1.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs transition">View Large Photo</button>' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-3.5 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-xs transition">Details</button>' +
+            (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(item.id) + '\')" class="px-3.5 py-1.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition">Edit</button>' : '') +
+            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-800 hover:bg-vault-700 border-vault-700 text-white') + '">' +
               (hearted ? '&hearts; Hearted' : '&#9825; Heart') +
             '</button>' +
@@ -916,9 +1029,9 @@
         '</div>';
 
       document.getElementById('spotlightStrip').innerHTML = items.map(function(p, i) {
-        return '<button type="button" onclick="spotlightIndex=' + i + ';renderSpotlight()" class="rounded-xl p-1.5 border transition bg-vault-900 ' +
+        return '<button type="button" onclick="spotlightIndex=' + i + ';renderSpotlight()" class="rounded-xl p-1 border transition bg-vault-900 ' +
           (i === spotlightIndex ? 'border-ecto-400 ring-2 ring-ecto-500/30' : 'border-vault-800 opacity-70 hover:opacity-100') + '">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" alt="' + escapeHtml(p.title) + '" class="w-full h-14 object-contain" loading="lazy" />' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" alt="' + escapeHtml(p.title) + '" class="w-full h-11 object-contain" loading="lazy" />' +
         '</button>';
       }).join('');
     }
@@ -969,18 +1082,18 @@
       const signedIn = isCuratorSignedIn();
       const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
-        '<div class="relative bg-vault-950 h-52 flex items-center justify-center p-4 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-44 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
-          '<span class="absolute top-3 left-3 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700">' + escapeHtml(p.category) + '</span>' +
-          '<span class="absolute bottom-2.5 right-2.5 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
+        '<div class="relative bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
+          '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700">' + escapeHtml(p.category) + '</span>' +
+          '<span class="absolute bottom-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
         '</div>' +
-        '<div class="p-4 flex-1 flex flex-col justify-between space-y-3">' +
+        '<div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">' +
           '<div>' +
             '<h3 onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="font-bold text-white text-sm leading-snug hover:text-ecto-400 cursor-pointer line-clamp-2">' + escapeHtml(p.title) + '</h3>' +
-            (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-1 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
+            (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-0.5 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
             (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
           '</div>' +
-          '<div class="pt-2.5 border-t border-vault-800 flex items-center justify-between gap-1.5">' +
+          '<div class="pt-2 border-t border-vault-800 flex items-center justify-between gap-1.5">' +
             '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
             (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(p.id) + '\')" class="py-1.5 px-2.5 rounded-lg bg-hazard-500/20 hover:bg-hazard-500 hover:text-black text-hazard-300 border border-hazard-500/40 text-xs font-bold transition">Edit</button>' : '') +
             '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
@@ -1007,7 +1120,7 @@
 
       document.getElementById('vaultGrid').innerHTML = slice.length
         ? slice.map(renderPatchCard).join('')
-        : '<div class="col-span-full text-center py-16 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No patches match your current filter criteria.</div>';
+        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No patches match your current filter criteria.</div>';
 
       const pagerHtml = totalPages <= 1 ? '' :
         '<button type="button" ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="currentPage--;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Prev</button>' +
@@ -1028,8 +1141,8 @@
         const btn = document.getElementById('heartBtn' + n);
         if (!btn) return;
         btn.className = heartLimit === n
-          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white'
-          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+          ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500 text-white'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
       });
       const hearts = getHeartedMap();
       const ranked = allPatches
@@ -1038,13 +1151,13 @@
 
       document.getElementById('heartedGrid').innerHTML = ranked.length
         ? ranked.map(renderPatchCard).join('')
-        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearted patches yet.</div>';
+        : '<div class="col-span-full text-center py-12 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearted patches yet.</div>';
     }
 
     function setMapRegion(region) {
       if (!mapInstance) return;
       const views = {
-        world: { center: [24, -15], zoom: 2 },
+        world: { center: [22, -10], zoom: 2 },
         na: { center: [39, -96], zoom: 4 },
         eu: { center: [49, 10], zoom: 4 },
         apac: { center: [25, 118], zoom: 3 }
@@ -1053,40 +1166,97 @@
       mapInstance.setView(v.center, v.zoom, { animate: true });
     }
 
+    function resolvePatchCoords(p, idx) {
+      const cityKey = ((p.city || '') + ', ' + (p.country || '')).trim().toLowerCase();
+      if (CITY_COORDINATES[cityKey]) return CITY_COORDINATES[cityKey];
+
+      const countryKey = (p.country || '').trim().toLowerCase();
+      if (COUNTRY_COORDINATES[countryKey]) {
+        const base = COUNTRY_COORDINATES[countryKey];
+        // Slight deterministic spread around country centroid so multi-patch countries don't overlap identically
+        const angle = (idx * 2.39996) % (Math.PI * 2);
+        const radius = 0.35 + ((idx % 7) * 0.18);
+        return [base[0] + Math.sin(angle) * radius, base[1] + Math.cos(angle) * radius];
+      }
+
+      // Fallback coordinate for rows without mapped city/country so every patch in catalog is still plotted
+      const lat = -35 + ((idx * 19) % 90);
+      const lng = -140 + ((idx * 37) % 280);
+      return [lat, lng];
+    }
+
+    function filterVaultByLocation(label) {
+      setActivePage('vault');
+      document.getElementById('searchInput').value = label;
+      applyFilters();
+    }
+
     function initOrUpdateMap() {
       if (typeof L === 'undefined') return;
       if (!mapInstance) {
-        mapInstance = L.map('patchMap', { worldCopyJump: true, minZoom: 1, maxZoom: 12 }).setView([24, -15], 2);
+        mapInstance = L.map('patchMap', { worldCopyJump: true, minZoom: 1, maxZoom: 12 }).setView([22, -10], 2);
         mapMarkersLayer = L.layerGroup().addTo(mapInstance);
+
+        fetch(WORLD_GEOJSON_URL)
+          .then(function(r) { return r.json(); })
+          .then(function(geoData) {
+            if (!mapInstance || worldGeoJsonLayer) return;
+            worldGeoJsonLayer = L.geoJSON(geoData, {
+              style: function() {
+                return {
+                  color: '#334155',
+                  weight: 1,
+                  opacity: 0.9,
+                  fillColor: '#111827',
+                  fillOpacity: 0.85
+                };
+              }
+            }).addTo(mapInstance);
+          })
+          .catch(function() {
+            // Keep marker layer working even if GeoJSON fetch is offline
+          });
       }
+
       mapMarkersLayer.clearLayers();
       const groups = {};
-      allPatches.forEach(function(p) {
-        if (!p.city || !p.country) return;
-        const key = (p.city + ', ' + p.country).toLowerCase();
-        const coords = CITY_COORDINATES[key];
-        if (!coords) return;
-        if (!groups[key]) groups[key] = { city: p.city, state: p.state, country: p.country, coords: coords, patches: [] };
+      allPatches.forEach(function(p, idx) {
+        const label = [p.city, p.state || p.country].filter(Boolean).join(', ') || ('Specimen #' + p.sheetRow);
+        const key = label.toLowerCase();
+        const coords = resolvePatchCoords(p, idx);
+        if (!groups[key]) {
+          groups[key] = { label: label, coords: coords, patches: [] };
+        }
         groups[key].patches.push(p);
       });
-      const keys = Object.keys(groups);
-      document.getElementById('mapSummaryBadge').textContent = keys.length + ' Mapped Locations';
-      keys.forEach(function(k) {
-        const g = groups[k];
+
+      const groupList = Object.values(groups).sort(function(a, b) { return b.patches.length - a.patches.length; });
+      const totalPlottedPatches = groupList.reduce(function(sum, g) { return sum + g.patches.length; }, 0);
+      document.getElementById('mapSummaryBadge').textContent =
+        totalPlottedPatches + ' Patches • ' + groupList.length + ' Locations';
+
+      groupList.forEach(function(g) {
         L.circleMarker(g.coords, {
-          radius: Math.min(6 + g.patches.length * 1.4, 18),
+          radius: Math.min(5 + g.patches.length * 1.1, 16),
           fillColor: '#22c55e',
           color: '#eab308',
           weight: 1.5,
           opacity: 0.95,
-          fillOpacity: 0.78
-        }).bindPopup('<strong>' + escapeHtml(g.city) + '</strong><br/>' + g.patches.length + ' Specimen(s)').addTo(mapMarkersLayer);
+          fillOpacity: 0.8
+        })
+          .bindPopup(
+            '<strong>' + escapeHtml(g.label) + '</strong><br/>' +
+            g.patches.length + ' Specimen(s)<br/>' +
+            '<button type="button" onclick="filterVaultByLocation(\'' + escapeHtml(g.label) + '\')" style="margin-top:6px;padding:3px 8px;border-radius:6px;background:#22c55e;color:#000;font-weight:700;font-size:11px;cursor:pointer;">Filter Vault</button>'
+          )
+          .addTo(mapMarkersLayer);
       });
-      document.getElementById('mapCityList').innerHTML = Object.values(groups).map(function(g) {
-        return '<div class="px-3 py-2 rounded-xl bg-vault-950 border border-vault-800 flex items-center justify-between text-xs">' +
-          '<span class="font-bold text-white">' + escapeHtml([g.city, g.country].filter(Boolean).join(', ')) + '</span>' +
-          '<span class="font-mono text-ecto-400">' + g.patches.length + '</span>' +
-        '</div>';
+
+      document.getElementById('mapCityList').innerHTML = groupList.map(function(g) {
+        return '<button type="button" onclick="filterVaultByLocation(\'' + escapeHtml(g.label) + '\')" class="w-full text-left px-3 py-2 rounded-xl bg-vault-950 hover:bg-vault-900 border border-vault-800 flex items-center justify-between text-xs transition">' +
+          '<span class="font-bold text-white truncate pr-2">' + escapeHtml(g.label) + '</span>' +
+          '<span class="font-mono text-ecto-400 shrink-0">' + g.patches.length + '</span>' +
+        '</button>';
       }).join('');
     }
 
@@ -1160,17 +1330,20 @@
       }
     }
 
-    function jumpToAndEditPatch(patchId) {
+    function jumpToAndEditPatch(patchId, suggestionIdx) {
       const p = allPatches.find(function(item) { return item.id === patchId; });
       if (!p) return;
+      const sug = (typeof suggestionIdx === 'number' && window.__magbPendingSuggestions)
+        ? window.__magbPendingSuggestions[suggestionIdx] || null
+        : null;
       closeReviewQueueModal();
       setActivePage('vault');
       document.getElementById('searchInput').value = p.title;
       applyFilters();
-      openEditPatchModal(p.id);
+      openEditPatchModal(p.id, sug);
     }
 
-    function openEditPatchModal(id) {
+    function openEditPatchModal(id, sug) {
       if (!isCuratorSignedIn()) return;
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
@@ -1183,14 +1356,16 @@
       preview.onerror = function() {
         if (p.fallbackUrl && preview.src !== p.fallbackUrl) preview.src = p.fallbackUrl;
       };
-      document.getElementById('editTitle').value = p.title || '';
-      document.getElementById('editFranchise').value = p.franchise || '';
-      document.getElementById('editCategory').value = p.category || '';
-      document.getElementById('editCity').value = p.city || '';
-      document.getElementById('editState').value = p.state || '';
-      document.getElementById('editCountry').value = p.country || '';
-      document.getElementById('editDescription').value = p.description || '';
-      document.getElementById('editPatchStatus').textContent = '';
+      document.getElementById('editTitle').value = (sug && sug.proposedTitle) ? sug.proposedTitle : (p.title || '');
+      document.getElementById('editFranchise').value = (sug && sug.proposedFranchise) ? sug.proposedFranchise : (p.franchise || '');
+      document.getElementById('editCategory').value = (sug && sug.proposedCategory) ? sug.proposedCategory : (p.category || '');
+      document.getElementById('editCity').value = (sug && sug.proposedCity) ? sug.proposedCity : (p.city || '');
+      document.getElementById('editState').value = (sug && sug.proposedState) ? sug.proposedState : (p.state || '');
+      document.getElementById('editCountry').value = (sug && sug.proposedCountry) ? sug.proposedCountry : (p.country || '');
+      document.getElementById('editDescription').value = (sug && sug.proposedDescription) ? sug.proposedDescription : (p.description || '');
+      document.getElementById('editPatchStatus').textContent = sug
+        ? 'Pre-filled suggested update from ' + (sug.submitterName || 'Visitor') + '. Review & click Save Changes.'
+        : '';
       const el = document.getElementById('editPatchModal');
       el.classList.remove('hidden');
       el.style.display = 'flex';
@@ -1366,51 +1541,52 @@
       summary.textContent = 'Pending Updates: ' + sugs.length + ' • Pending Trades: ' + trades.length;
 
       const findMatchingPatch = function(sug) {
-          if (sug.sheetRow) {
-            const byRow = allPatches.find(function(p) { return Number(p.sheetRow) === Number(sug.sheetRow); });
-            if (byRow) return byRow;
-          }
-          const title = String(sug.patchTitle || sug.title || '').trim().toLowerCase();
-          if (!title) return null;
-          return allPatches.find(function(p) { return p.title.toLowerCase() === title; }) || null;
-        };
+        if (sug.sheetRow) {
+          const byRow = allPatches.find(function(p) { return Number(p.sheetRow) === Number(sug.sheetRow); });
+          if (byRow) return byRow;
+        }
+        const title = String(sug.patchTitle || sug.title || '').trim().toLowerCase();
+        if (!title) return null;
+        return allPatches.find(function(p) { return p.title.toLowerCase() === title; }) || null;
+      };
 
-        const html = [];
-        sugs.forEach(function(s) {
-          const matched = findMatchingPatch(s);
-          const patchLabel = s.patchTitle || s.title || (matched ? matched.title : 'Patch');
-          const proposedFields = [
-            s.proposedFranchise ? 'Franchise: ' + s.proposedFranchise : '',
-            s.proposedCategory ? 'Category: ' + s.proposedCategory : '',
-            [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : ''
-          ].filter(Boolean).join(' • ');
+      window.__magbPendingSuggestions = sugs.slice();
+      const html = [];
+      sugs.forEach(function(s, idx) {
+        const matched = findMatchingPatch(s);
+        const patchLabel = s.patchTitle || s.title || (matched ? matched.title : 'Patch');
+        const proposedFields = [
+          s.proposedFranchise ? 'Franchise: ' + s.proposedFranchise : '',
+          s.proposedCategory ? 'Category: ' + s.proposedCategory : '',
+          [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : ''
+        ].filter(Boolean).join(' • ');
 
-          const actionLinkHtml = matched
-            ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Open &amp; Edit Patch &rarr;</button>'
-            : (s.sheetRow
-              ? '<span class="text-[11px] font-mono text-slate-400">Sheet Row #' + escapeHtml(String(s.sheetRow)) + '</span>'
-              : '');
+        const actionLinkHtml = matched
+          ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\', ' + idx + ')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Apply &amp; Edit Patch &rarr;</button>'
+          : (s.sheetRow
+            ? '<span class="text-[11px] font-mono text-slate-400">Sheet Row #' + escapeHtml(String(s.sheetRow)) + '</span>'
+            : '');
 
-          html.push('<div class="p-4 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-            '<div class="space-y-1 min-w-0">' +
-              '<div class="font-bold text-hazard-400">Update &bull; ' + escapeHtml(patchLabel) +
-                (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
-              '</div>' +
-              (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
-              '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
-              '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
+        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+          '<div class="space-y-1 min-w-0">' +
+            '<div class="font-bold text-hazard-400">Update &bull; ' + escapeHtml(patchLabel) +
+              (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
             '</div>' +
-            (actionLinkHtml ? '<div class="flex items-center gap-2 shrink-0">' + actionLinkHtml + '</div>' : '') +
-          '</div>');
-        });
-        trades.forEach(function(t) {
-          html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-            '<div class="font-bold text-ecto-400">Trade Request &bull; ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
-            '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
-            (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
-          '</div>');
-        });
-        itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
+            (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
+            '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
+            '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
+          '</div>' +
+          (actionLinkHtml ? '<div class="flex items-center gap-2 shrink-0">' + actionLinkHtml + '</div>' : '') +
+        '</div>');
+      });
+      trades.forEach(function(t) {
+        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
+          '<div class="font-bold text-ecto-400">Trade Request &bull; ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
+          '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
+          (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
+        '</div>');
+      });
+      itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
     }
 
     function openTradeModal() {
