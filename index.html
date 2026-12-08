@@ -1783,6 +1783,72 @@
       el.style.display = 'flex';
     }
 
+    function compressPatchImageFile(file, maxDim, quality) {
+      maxDim = maxDim || 1400;
+      quality = quality || 0.85;
+      return new Promise(function(resolve, reject) {
+        if (!file) {
+          reject(new Error('No file selected'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = function() {
+          reject(new Error('Could not read image file from device'));
+        };
+        reader.onload = function(ev) {
+          const dataUrl = String(ev.target.result || '');
+          const img = new Image();
+          img.onerror = function() {
+            // Fallback to original file if browser cannot decode format (e.g., uncommon RAW)
+            const parts = dataUrl.split(',');
+            resolve({
+              base64Data: parts[1] || '',
+              mimeType: file.type || 'image/jpeg',
+              dataUrl: dataUrl,
+              width: 0,
+              height: 0
+            });
+          };
+          img.onload = function() {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round(h * (maxDim / w));
+                w = maxDim;
+              } else {
+                w = Math.round(w * (maxDim / h));
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            // Preserve transparency if PNG/WebP, otherwise export clean high-detail JPEG
+            const isTransparentType = /^image\/(png|webp)$/i.test(file.type || '');
+            const outMime = isTransparentType ? 'image/webp' : 'image/jpeg';
+            if (!isTransparentType) {
+              ctx.fillStyle = '#000000';
+              ctx.fillRect(0, 0, w, h);
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedUrl = canvas.toDataURL(outMime, quality);
+            const base64Data = compressedUrl.split(',')[1] || '';
+            resolve({
+              base64Data: base64Data,
+              mimeType: outMime,
+              dataUrl: compressedUrl,
+              width: w,
+              height: h
+            });
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
     function previewEditImageFile() {
       const file = document.getElementById('editImageFile').files[0];
       if (!file) return;
@@ -1869,17 +1935,22 @@
         sendRowUpdatePayload(rowNum, updates, null);
         return;
       }
-      document.getElementById('editPatchStatus').textContent = 'Reading replacement image...';
-      const reader = new FileReader();
-      reader.onload = function() {
-        const base64Data = String(reader.result || '').split(',')[1] || '';
-        sendRowUpdatePayload(rowNum, updates, {
-          fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
-          mimeType: file.type || 'image/jpeg',
-          base64Data: base64Data
+      document.getElementById('editPatchStatus').textContent = 'Optimizing image for upload...';
+      compressPatchImageFile(file, 1400, 0.85)
+        .then(function(compressed) {
+          const ext = compressed.mimeType === 'image/webp' ? '.webp' : '.jpg';
+          const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+          const kb = Math.round((compressed.base64Data.length * 0.75) / 1024);
+          document.getElementById('editPatchStatus').textContent = 'Uploading optimized image (' + kb + ' KB)...';
+          sendRowUpdatePayload(rowNum, updates, {
+            fileName: Date.now() + '_' + baseName + ext,
+            mimeType: compressed.mimeType,
+            base64Data: compressed.base64Data
+          });
+        })
+        .catch(function(err) {
+          document.getElementById('editPatchStatus').textContent = 'Error: ' + (err && err.message ? err.message : 'Image optimization failed');
         });
-      };
-      reader.readAsDataURL(file);
     }
 
     function openUploadModal() {
@@ -1904,18 +1975,22 @@
       const file = document.getElementById('upFile').files[0];
       if (!file) return;
       const status = document.getElementById('uploadStatus');
-      status.textContent = 'Reading image...';
-      const reader = new FileReader();
-      reader.onload = async function() {
-        const base64Data = String(reader.result || '').split(',')[1] || '';
-        status.textContent = 'Uploading to Drive & Sheet...';
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        status.textContent = 'Resizing & optimizing phone photo...';
+        const compressed = await compressPatchImageFile(file, 1400, 0.85);
+        const ext = compressed.mimeType === 'image/webp' ? '.webp' : '.jpg';
+        const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const kb = Math.round((compressed.base64Data.length * 0.75) / 1024);
+        status.textContent = 'Uploading (' + kb + ' KB' + (compressed.width ? ', ' + compressed.width + 'x' + compressed.height : '') + ') to Drive & Sheet...';
         const result = await postToAppsScript({
           action: 'uploadPatch',
           curatorEmail: curatorSession.email,
           idToken: curatorSession.idToken || '',
-          fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
-          mimeType: file.type || 'image/jpeg',
-          base64Data: base64Data,
+          fileName: Date.now() + '_' + baseName + ext,
+          mimeType: compressed.mimeType,
+          base64Data: compressed.base64Data,
           row: {
             Title: document.getElementById('upTitle').value.trim(),
             Franchise: document.getElementById('upFranchise').value.trim(),
@@ -1928,12 +2003,18 @@
         if (result.ok) {
           status.textContent = 'Uploaded! Added to catalog.';
           document.getElementById('uploadForm').reset();
-          loadCatalog();
+          await loadCatalog(false);
+          setTimeout(function() {
+            closeUploadModal();
+          }, 700);
         } else {
           status.textContent = 'Error: ' + (result.error || 'Upload failed');
         }
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        status.textContent = 'Error: ' + (err && err.message ? err.message : 'Upload failed');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     }
 
     function openReviewQueueModal() {
