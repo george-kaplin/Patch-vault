@@ -718,7 +718,8 @@
   </div>
 
   <script>
-    const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
+    const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
+    const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
@@ -1089,61 +1090,86 @@
       }
     }
 
-    function loadCatalog() {
+    function ingestCatalogRows(rows) {
+      allPatches = (rows || [])
+        .filter(function(r) { return r['Title'] && r['Image URL']; })
+        .map(function(r, idx) {
+          const rawImg = (r['Image URL'] || '').trim();
+          const sheetRow = Number(r['__sheetRow']) || (idx + 2);
+          const csvHearts = parseInt(r['Hearts'] || '0', 10) || 0;
+          globalHearts['row_' + sheetRow] = csvHearts;
+          return {
+            id: 'patch_' + idx + '_' + (r['Title'] || '').slice(0, 18).replace(/[^a-zA-Z0-9_]/g, '_'),
+            index: idx,
+            sheetRow: sheetRow,
+            csvHearts: csvHearts,
+            title: (r['Title'] || '').trim(),
+            franchise: (r['Franchise'] || '').trim(),
+            city: (r['City'] || '').trim(),
+            state: (r['State'] || '').trim(),
+            country: (r['Country'] || '').trim(),
+            category: (r['Category'] || 'Commemorative').trim(),
+            year: (r['Year'] || '').trim(),
+            dimensions: (r['Dimensions'] || '').trim(),
+            construction: (r['Construction'] || '').trim(),
+            imageUrl: normalizeImageUrl(rawImg),
+            fallbackUrl: getFallbackImageUrl(rawImg),
+            description: (r['Description'] || '').trim(),
+            keywords: (r['Keywords'] || '').trim(),
+            directoryUrl: (r['Directory URL'] || '').trim(),
+            openToTrade: /^(yes|true|1|open)$/i.test(String(r['Open to Trade'] || r['Open for Trade'] || '').trim()),
+            tradeContact: String(r['Trade Contact'] || r['Contact'] || '').trim()
+          };
+        });
+
+      const count = allPatches.length || 314;
+      document.getElementById('specimenHighlightText').textContent = count + ' SPECIMENS';
+      document.getElementById('statusBanner').classList.add('hidden');
+      populateFilterDropdowns();
+      populateSuggestPatchDropdown('');
+      renderAll();
+    }
+
+    function loadCatalogFromCsv(csvUrl, allowFallback) {
       if (typeof Papa === 'undefined') {
         document.getElementById('statusText').textContent = 'CSV parser failed to load.';
         return;
       }
-      Papa.parse(LIVE_CSV_URL + '&t=' + Date.now(), {
+      Papa.parse(csvUrl + '&t=' + Date.now(), {
         download: true,
         header: true,
         skipEmptyLines: true,
         complete: function(results) {
-          const rows = results.data || [];
-          allPatches = rows
-            .filter(function(r) { return r['Title'] && r['Image URL']; })
-            .map(function(r, idx) {
-              const rawImg = (r['Image URL'] || '').trim();
-              const sheetRow = idx + 2;
-              const csvHearts = parseInt(r['Hearts'] || '0', 10) || 0;
-              globalHearts['row_' + sheetRow] = csvHearts;
-              return {
-                id: 'patch_' + idx + '_' + (r['Title'] || '').slice(0, 18).replace(/[^a-zA-Z0-9_]/g, '_'),
-                index: idx,
-                sheetRow: sheetRow,
-                csvHearts: csvHearts,
-                title: (r['Title'] || '').trim(),
-                franchise: (r['Franchise'] || '').trim(),
-                city: (r['City'] || '').trim(),
-                state: (r['State'] || '').trim(),
-                country: (r['Country'] || '').trim(),
-                category: (r['Category'] || 'Commemorative').trim(),
-                year: (r['Year'] || '').trim(),
-                dimensions: (r['Dimensions'] || '').trim(),
-                construction: (r['Construction'] || '').trim(),
-                imageUrl: normalizeImageUrl(rawImg),
-                fallbackUrl: getFallbackImageUrl(rawImg),
-                description: (r['Description'] || '').trim(),
-                keywords: (r['Keywords'] || '').trim(),
-                directoryUrl: (r['Directory URL'] || '').trim(),
-                openToTrade: /^(yes|true|1|open)$/i.test(String(r['Open to Trade'] || r['Open for Trade'] || '').trim()),
-                tradeContact: String(r['Trade Contact'] || r['Contact'] || '').trim()
-              };
-            });
-
-          const count = allPatches.length || 314;
-          document.getElementById('specimenHighlightText').textContent = count + ' SPECIMENS';
-          document.getElementById('statusBanner').classList.add('hidden');
-          populateFilterDropdowns();
-          populateSuggestPatchDropdown('');
-          renderAll();
+          ingestCatalogRows(results.data || []);
           syncLiveHearts();
         },
         error: function(err) {
-          document.getElementById('statusText').textContent = 'Unable to reach the live Google Sheet CSV feed.';
-          console.error(err);
+          if (allowFallback && FALLBACK_CSV_URL && csvUrl !== FALLBACK_CSV_URL) {
+            loadCatalogFromCsv(FALLBACK_CSV_URL, false);
+          } else {
+            document.getElementById('statusText').textContent = 'Unable to reach the live Google Sheet CSV feed.';
+            console.error(err);
+          }
         }
       });
+    }
+
+    async function loadCatalog(silent) {
+      try {
+        const res = await fetch(SCRIPT_URL + '?action=getCatalog&t=' + Date.now(), { redirect: 'follow' });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.ok && Array.isArray(json.rows) && json.rows.length > 0) {
+            ingestCatalogRows(json.rows);
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to published CSV if getCatalog endpoint is not yet deployed
+      }
+      if (!silent) {
+        loadCatalogFromCsv(LIVE_CSV_URL, true);
+      }
     }
 
     function populateFilterDropdowns() {
@@ -1624,11 +1650,32 @@
       statusEl.textContent = replacementFile ? 'Uploading new image & saving changes...' : 'Saving changes...';
       const result = await postToAppsScript(payload);
       if (result.ok) {
-        statusEl.textContent = 'Saved! Reloading catalog...';
+        const targetPatch = allPatches.find(function(item) { return Number(item.sheetRow) === Number(rowNum); });
+        if (targetPatch) {
+          if (typeof updates.Title !== 'undefined') targetPatch.title = updates.Title;
+          if (typeof updates.Franchise !== 'undefined') targetPatch.franchise = updates.Franchise;
+          if (typeof updates.Category !== 'undefined') targetPatch.category = updates.Category;
+          if (typeof updates.City !== 'undefined') targetPatch.city = updates.City;
+          if (typeof updates.State !== 'undefined') targetPatch.state = updates.State;
+          if (typeof updates.Country !== 'undefined') targetPatch.country = updates.Country;
+          if (typeof updates.Description !== 'undefined') targetPatch.description = updates.Description;
+          if (typeof updates['Open to Trade'] !== 'undefined') {
+            targetPatch.openToTrade = /^(yes|true|1|open)$/i.test(String(updates['Open to Trade']).trim());
+          }
+          if (typeof updates['Trade Contact'] !== 'undefined') {
+            targetPatch.tradeContact = String(updates['Trade Contact']).trim();
+          }
+          if (result.data && result.data.imageUrl) {
+            targetPatch.imageUrl = normalizeImageUrl(result.data.imageUrl);
+            targetPatch.fallbackUrl = getFallbackImageUrl(result.data.imageUrl);
+          }
+        }
+        renderAll();
+        statusEl.textContent = 'Saved!';
         setTimeout(function() {
           closeEditPatchModal();
-          loadCatalog();
-        }, 500);
+          loadCatalog(true);
+        }, 400);
       } else {
         statusEl.textContent = 'Error: ' + (result.error || 'Could not save');
       }
@@ -1881,8 +1928,15 @@
       document.getElementById('sugCity').value = p.city || '';
       document.getElementById('sugState').value = p.state || '';
       document.getElementById('sugCountry').value = p.country || '';
-      document.getElementById('sugOpenToTrade').checked = Boolean(p.openToTrade);
-      document.getElementById('sugTradeContact').value = p.tradeContact || '';
+
+      const openEl = document.getElementById('sugOpenToTrade');
+      const contactEl = document.getElementById('sugTradeContact');
+      if (p.openToTrade) {
+        openEl.checked = true;
+      }
+      if (!contactEl.value.trim() && p.tradeContact) {
+        contactEl.value = p.tradeContact;
+      }
       toggleSugTradeContactVisibility();
     }
 
