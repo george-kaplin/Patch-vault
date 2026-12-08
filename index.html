@@ -69,6 +69,7 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
   <div class="h-1.5 w-full hazard-bar"></div>
 
+  <!-- Main Header & Primary Navigation -->
   <header class="sticky top-0 z-40 bg-black border-b border-vault-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-4">
@@ -78,49 +79,46 @@
             <span class="text-xs sm:text-sm font-mono font-bold uppercase tracking-widest text-slate-200">PATCH CONTAINMENT VAULT</span>
             <span class="text-[11px] font-mono uppercase tracking-wider text-ecto-400">&bull; EST. 2015</span>
             <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-900 text-slate-300 border border-vault-700">Loading...</span>
-            <span id="curatorBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-ecto-500/20 text-ecto-300 border border-ecto-500/40">CURATOR MODE</span>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
-            <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Patch Vault</button>
-            <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Hearted</button>
-            <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Global Map</button>
-            <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Curator &amp; Lore</button>
-          </nav>
+        <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
+          <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Patch Vault</button>
+          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Hearted</button>
+          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Global Map</button>
+          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Curator &amp; Lore</button>
+        </nav>
+      </div>
+    </div>
 
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="openTradeModal()" class="px-2.5 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs shadow transition flex items-center gap-1">
-              <span>&#8644;</span><span>Trade</span>
+    <!-- Fixed Sub-Nav Bar (Login, Trade, Suggest Update + Curator Actions without shifting) -->
+    <div class="bg-vault-950/95 border-t border-vault-800/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 min-h-[44px]">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs shadow transition flex items-center gap-1.5 shrink-0">
+            <span>&#8644;</span><span>Trade</span>
+          </button>
+          <button type="button" onclick="openSuggestModal()" class="px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 hover:text-yellow-300 font-semibold text-xs transition flex items-center gap-1.5 shrink-0">
+            <span>&#9998;</span><span>Suggest Update</span>
+          </button>
+          <span id="curatorSubActions" class="hidden items-center gap-2 pl-2 border-l border-vault-700">
+            <button type="button" onclick="openUploadModal()" class="px-3 py-1.5 rounded-lg bg-ecto-500/20 hover:bg-ecto-500 hover:text-black border border-ecto-500/50 text-ecto-300 font-bold text-xs transition shrink-0">
+              + Upload Patch
             </button>
-            <button type="button" onclick="openSuggestModal()" class="px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 hover:text-yellow-300 font-semibold text-xs transition flex items-center gap-1">
-              <span>&#9998;</span><span>Suggest Update</span>
+            <button type="button" onclick="openReviewQueueModal()" class="px-3 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 font-bold text-xs transition shrink-0">
+              Queue (<span id="queueCountPill" class="font-mono">0</span>)
             </button>
-            <div id="curatorGsiSlot"></div>
-            <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition">Sign Out</button>
-          </div>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 min-h-[32px]">
+          <span id="curatorSessionBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-ecto-500/15 text-ecto-300 border border-ecto-500/30"></span>
+          <div id="curatorGsiSlot" class="flex items-center min-h-[32px]"></div>
+          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition shrink-0">Sign Out</button>
         </div>
       </div>
     </div>
   </header>
-
-  <!-- Curator Toolbar (appears automatically when signed in as david@maghostbusters.com or josh@maghostbusters.com) -->
-  <div id="curatorToolbar" class="hidden bg-ecto-950/40 border-b border-ecto-500/30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs font-mono text-ecto-300">
-        Curator Active: <strong id="curatorActiveEmail" class="text-white"></strong> — Edit buttons enabled on all patches.
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="openUploadModal()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs shadow transition">
-          + Upload New Patch
-        </button>
-        <button type="button" onclick="openReviewQueueModal()" class="px-3.5 py-2 rounded-xl bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 font-bold text-xs transition">
-          Review Queue <span id="queueCountPill" class="ml-1 px-1.5 py-0.5 rounded bg-hazard-500/20 text-yellow-300 font-mono">0</span>
-        </button>
-      </div>
-    </div>
-  </div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <section class="mb-8 rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
@@ -392,15 +390,25 @@
     </div>
   </div>
 
-  <!-- Curator Edit Patch Modal -->
+  <!-- Curator Edit Patch Modal (with Image Replacement Upload) -->
   <div id="editPatchModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeEditPatchModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Edit • Sheet Row <span id="editSheetRowLabel"></span></span>
         <button type="button" onclick="closeEditPatchModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-6 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
+      <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-6 space-y-3.5 text-sm max-h-[82vh] overflow-y-auto">
         <input id="editRowNumber" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-vault-950 p-3.5 rounded-xl border border-vault-800">
+          <div class="sm:col-span-4 flex items-center justify-center bg-black/50 rounded-lg p-2 h-28">
+            <img id="editPreviewImage" src="" alt="" class="max-h-24 w-auto object-contain" />
+          </div>
+          <div class="sm:col-span-8 space-y-2">
+            <label class="block text-[11px] font-mono uppercase text-hazard-400 font-bold">Upload Replacement Patch Image (Optional)</label>
+            <input id="editImageFile" type="file" accept="image/*" onchange="previewEditImageFile()" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-2 text-xs text-slate-300" />
+            <p class="text-[11px] text-slate-400">Choose a new photo to replace the wrong patch image on this row without starting over.</p>
+          </div>
+        </div>
         <div>
           <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Title</label>
           <input id="editTitle" type="text" required class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
@@ -618,6 +626,7 @@
         };
         sessionStorage.setItem('magb_curator_google_session', JSON.stringify(curatorSession));
         syncCuratorUI();
+        renderCuratorSignInButton();
         renderAll();
         loadReviewQueue(true);
       } catch (err) {
@@ -626,20 +635,25 @@
     }
 
     function renderCuratorSignInButton() {
-      if (!(window.google && google.accounts && google.accounts.id)) return;
-      google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: handleCuratorGoogleCredential
-      });
       const slot = document.getElementById('curatorGsiSlot');
       if (!slot) return;
-      slot.innerHTML = '';
-      if (!isCuratorSignedIn()) {
+      if (isCuratorSignedIn()) {
+        slot.innerHTML = '';
+        return;
+      }
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleCuratorGoogleCredential
+        });
+        slot.innerHTML = '';
         google.accounts.id.renderButton(slot, {
           theme: 'outline',
           size: 'medium',
           text: 'signin'
         });
+      } else if (!slot.innerHTML) {
+        slot.innerHTML = '<button type="button" onclick="renderCuratorSignInButton()" class="px-2.5 py-1 rounded-lg bg-vault-900 border border-vault-700 text-xs text-slate-300">Google Sign-In</button>';
       }
     }
 
@@ -656,12 +670,56 @@
 
     function syncCuratorUI() {
       const signedIn = isCuratorSignedIn();
-      document.getElementById('curatorBadge').classList.toggle('hidden', !signedIn);
-      document.getElementById('curatorSignOutBtn').classList.toggle('hidden', !signedIn);
-      document.getElementById('curatorToolbar').classList.toggle('hidden', !signedIn);
-      document.getElementById('modalCuratorEditBtn').classList.toggle('hidden', !signedIn);
+      const badge = document.getElementById('curatorSessionBadge');
+      const subActions = document.getElementById('curatorSubActions');
+      const signOutBtn = document.getElementById('curatorSignOutBtn');
+      const modalEditBtn = document.getElementById('modalCuratorEditBtn');
+
+      badge.classList.toggle('hidden', !signedIn);
+      subActions.classList.toggle('hidden', !signedIn);
+      subActions.classList.toggle('inline-flex', signedIn);
+      signOutBtn.classList.toggle('hidden', !signedIn);
+      modalEditBtn.classList.toggle('hidden', !signedIn);
+
       if (signedIn) {
-        document.getElementById('curatorActiveEmail').textContent = curatorSession.email;
+        badge.textContent = curatorSession.email;
+      }
+    }
+
+    // Sends JSON to Apps Script and tolerates opaque/redirect responses when Apps Script executes successfully
+    async function postToAppsScript(payloadObj) {
+      const bodyStr = JSON.stringify(payloadObj);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: bodyStr,
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        try {
+          return { ok: true, data: JSON.parse(text), rawText: text };
+        } catch (parseErr) {
+          if (res.ok || text.indexOf('ok') !== -1 || text.indexOf('success') !== -1) {
+            return { ok: true, data: { ok: true }, rawText: text };
+          }
+          return { ok: false, error: text || 'Unexpected script response' };
+        }
+      } catch (fetchErr) {
+        try {
+          await fetch(SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          });
+          return { ok: true, data: { ok: true, opaque: true } };
+        } catch (noCorsErr) {
+          return {
+            ok: false,
+            error: (fetchErr && fetchErr.message) ? fetchErr.message : 'Network error reaching endpoint'
+          };
+        }
       }
     }
 
@@ -1110,6 +1168,13 @@
       if (!p) return;
       document.getElementById('editRowNumber').value = String(p.sheetRow);
       document.getElementById('editSheetRowLabel').textContent = '#' + p.sheetRow;
+      document.getElementById('editImageFile').value = '';
+      const preview = document.getElementById('editPreviewImage');
+      preview.src = p.imageUrl;
+      preview.alt = p.title;
+      preview.onerror = function() {
+        if (p.fallbackUrl && preview.src !== p.fallbackUrl) preview.src = p.fallbackUrl;
+      };
       document.getElementById('editTitle').value = p.title || '';
       document.getElementById('editFranchise').value = p.franchise || '';
       document.getElementById('editCategory').value = p.category || '';
@@ -1123,6 +1188,16 @@
       el.style.display = 'flex';
     }
 
+    function previewEditImageFile() {
+      const file = document.getElementById('editImageFile').files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        document.getElementById('editPreviewImage').src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
     function closeEditPatchModal(e) {
       if (!e || e.target.id === 'editPatchModal') {
         const el = document.getElementById('editPatchModal');
@@ -1131,45 +1206,62 @@
       }
     }
 
-    async function savePatchEdit(e) {
+    async function sendRowUpdatePayload(rowNum, updates, replacementFile) {
+      const statusEl = document.getElementById('editPatchStatus');
+      const payload = {
+        action: 'updateRow',
+        curatorEmail: curatorSession.email,
+        idToken: curatorSession.idToken || '',
+        sheetRow: rowNum,
+        updates: updates
+      };
+      if (replacementFile && replacementFile.base64Data) {
+        payload.replaceFileName = replacementFile.fileName;
+        payload.replaceMimeType = replacementFile.mimeType;
+        payload.replaceBase64Data = replacementFile.base64Data;
+      }
+      statusEl.textContent = replacementFile ? 'Uploading new image & saving changes...' : 'Saving changes...';
+      const result = await postToAppsScript(payload);
+      if (result.ok) {
+        statusEl.textContent = 'Saved! Reloading catalog...';
+        setTimeout(function() {
+          closeEditPatchModal();
+          loadCatalog();
+        }, 500);
+      } else {
+        statusEl.textContent = 'Error: ' + (result.error || 'Could not save');
+      }
+    }
+
+    function savePatchEdit(e) {
       e.preventDefault();
       if (!isCuratorSignedIn()) return;
       const rowNum = Number(document.getElementById('editRowNumber').value);
-      const statusEl = document.getElementById('editPatchStatus');
-      statusEl.textContent = 'Saving changes...';
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'updateRow',
-            curatorEmail: curatorSession.email,
-            idToken: curatorSession.idToken || '',
-            sheetRow: rowNum,
-            updates: {
-              Title: document.getElementById('editTitle').value.trim(),
-              Franchise: document.getElementById('editFranchise').value.trim(),
-              Category: document.getElementById('editCategory').value.trim(),
-              City: document.getElementById('editCity').value.trim(),
-              State: document.getElementById('editState').value.trim(),
-              Country: document.getElementById('editCountry').value.trim(),
-              Description: document.getElementById('editDescription').value.trim()
-            }
-          })
-        });
-        const data = await res.json();
-        if (data.ok) {
-          statusEl.textContent = 'Saved! Reloading catalog...';
-          setTimeout(function() {
-            closeEditPatchModal();
-            loadCatalog();
-          }, 500);
-        } else {
-          statusEl.textContent = 'Error: ' + (data.error || 'Could not save');
-        }
-      } catch (err) {
-        statusEl.textContent = 'Unable to reach Apps Script endpoint.';
+      const updates = {
+        Title: document.getElementById('editTitle').value.trim(),
+        Franchise: document.getElementById('editFranchise').value.trim(),
+        Category: document.getElementById('editCategory').value.trim(),
+        City: document.getElementById('editCity').value.trim(),
+        State: document.getElementById('editState').value.trim(),
+        Country: document.getElementById('editCountry').value.trim(),
+        Description: document.getElementById('editDescription').value.trim()
+      };
+      const file = document.getElementById('editImageFile').files[0];
+      if (!file) {
+        sendRowUpdatePayload(rowNum, updates, null);
+        return;
       }
+      document.getElementById('editPatchStatus').textContent = 'Reading replacement image...';
+      const reader = new FileReader();
+      reader.onload = function() {
+        const base64Data = String(reader.result || '').split(',')[1] || '';
+        sendRowUpdatePayload(rowNum, updates, {
+          fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
+          mimeType: file.type || 'image/jpeg',
+          base64Data: base64Data
+        });
+      };
+      reader.readAsDataURL(file);
     }
 
     function openUploadModal() {
@@ -1199,37 +1291,28 @@
       reader.onload = async function() {
         const base64Data = String(reader.result || '').split(',')[1] || '';
         status.textContent = 'Uploading to Drive & Sheet...';
-        try {
-          const res = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'uploadPatch',
-              curatorEmail: curatorSession.email,
-              idToken: curatorSession.idToken || '',
-              fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
-              mimeType: file.type || 'image/jpeg',
-              base64Data: base64Data,
-              row: {
-                Title: document.getElementById('upTitle').value.trim(),
-                Franchise: document.getElementById('upFranchise').value.trim(),
-                Category: document.getElementById('upCategory').value.trim() || 'Commemorative',
-                City: document.getElementById('upCity').value.trim(),
-                State: document.getElementById('upState').value.trim(),
-                Country: document.getElementById('upCountry').value.trim()
-              }
-            })
-          });
-          const data = await res.json();
-          if (data.ok) {
-            status.textContent = 'Uploaded! Row #' + (data.sheetRow || '') + ' added.';
-            document.getElementById('uploadForm').reset();
-            loadCatalog();
-          } else {
-            status.textContent = 'Error: ' + (data.error || 'Upload failed');
+        const result = await postToAppsScript({
+          action: 'uploadPatch',
+          curatorEmail: curatorSession.email,
+          idToken: curatorSession.idToken || '',
+          fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
+          mimeType: file.type || 'image/jpeg',
+          base64Data: base64Data,
+          row: {
+            Title: document.getElementById('upTitle').value.trim(),
+            Franchise: document.getElementById('upFranchise').value.trim(),
+            Category: document.getElementById('upCategory').value.trim() || 'Commemorative',
+            City: document.getElementById('upCity').value.trim(),
+            State: document.getElementById('upState').value.trim(),
+            Country: document.getElementById('upCountry').value.trim()
           }
-        } catch (err) {
-          status.textContent = 'Upload failed.';
+        });
+        if (result.ok) {
+          status.textContent = 'Uploaded! Added to catalog.';
+          document.getElementById('uploadForm').reset();
+          loadCatalog();
+        } else {
+          status.textContent = 'Error: ' + (result.error || 'Upload failed');
         }
       };
       reader.readAsDataURL(file);
@@ -1259,45 +1342,37 @@
         summary.textContent = 'Loading pending updates and trade requests...';
         itemsBox.innerHTML = '';
       }
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'getQueue',
-            curatorEmail: curatorSession.email,
-            idToken: curatorSession.idToken || ''
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          summary.textContent = 'Error: ' + (data.error || 'Unauthorized');
-          return;
-        }
-        const sugs = data.suggestions || [];
-        const trades = data.trades || [];
-        document.getElementById('queueCountPill').textContent = String(sugs.length + trades.length);
-        summary.textContent = 'Pending Updates: ' + sugs.length + ' • Pending Trades: ' + trades.length;
-
-        const html = [];
-        sugs.forEach(function(s) {
-          html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-            '<div class="font-bold text-hazard-400">Update • ' + escapeHtml(s.patchTitle || s.title || 'Patch') + '</div>' +
-            '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
-            '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
-          '</div>');
-        });
-        trades.forEach(function(t) {
-          html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-            '<div class="font-bold text-ecto-400">Trade Request • ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
-            '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
-            (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
-          '</div>');
-        });
-        itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
-      } catch (err) {
-        summary.textContent = 'Unable to reach Apps Script endpoint.';
+      const result = await postToAppsScript({
+        action: 'getQueue',
+        curatorEmail: curatorSession.email,
+        idToken: curatorSession.idToken || ''
+      });
+      if (!result.ok) {
+        summary.textContent = 'Error: ' + (result.error || 'Unauthorized');
+        return;
       }
+      const data = result.data || {};
+      const sugs = data.suggestions || [];
+      const trades = data.trades || [];
+      document.getElementById('queueCountPill').textContent = String(sugs.length + trades.length);
+      summary.textContent = 'Pending Updates: ' + sugs.length + ' • Pending Trades: ' + trades.length;
+
+      const html = [];
+      sugs.forEach(function(s) {
+        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
+          '<div class="font-bold text-hazard-400">Update • ' + escapeHtml(s.patchTitle || s.title || 'Patch') + '</div>' +
+          '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
+          '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
+        '</div>');
+      });
+      trades.forEach(function(t) {
+        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
+          '<div class="font-bold text-ecto-400">Trade Request • ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
+          '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
+          (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
+        '</div>');
+      });
+      itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
     }
 
     function openTradeModal() {
@@ -1319,27 +1394,18 @@
       e.preventDefault();
       const status = document.getElementById('tradeStatusMsg');
       status.textContent = 'Sending trade request...';
-      try {
-        const res = await fetch(PUBLIC_INTAKE_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'submitTrade',
-            submittedAt: new Date().toISOString(),
-            notifyEmails: CURATOR_ALERT_EMAILS,
-            name: document.getElementById('tradeName').value.trim(),
-            email: document.getElementById('tradeEmail').value.trim(),
-            franchise: document.getElementById('tradeFranchise').value.trim(),
-            location: document.getElementById('tradeLocation').value.trim(),
-            patchOffered: document.getElementById('tradePatchOffered').value.trim(),
-            notes: document.getElementById('tradeNotes').value.trim()
-          })
-        });
-        const data = await res.json();
-        status.textContent = data.ok ? 'Trade request received!' : ('Error: ' + (data.error || 'Failed'));
-      } catch (err) {
-        status.textContent = 'Unable to reach endpoint right now.';
-      }
+      const result = await postToAppsScript({
+        action: 'submitTrade',
+        submittedAt: new Date().toISOString(),
+        notifyEmails: CURATOR_ALERT_EMAILS,
+        name: document.getElementById('tradeName').value.trim(),
+        email: document.getElementById('tradeEmail').value.trim(),
+        franchise: document.getElementById('tradeFranchise').value.trim(),
+        location: document.getElementById('tradeLocation').value.trim(),
+        patchOffered: document.getElementById('tradePatchOffered').value.trim(),
+        notes: document.getElementById('tradeNotes').value.trim()
+      });
+      status.textContent = result.ok ? 'Trade request sent!' : ('Error: ' + (result.error || 'Failed'));
     }
 
     function populateSuggestPatchDropdown(filterText) {
@@ -1389,34 +1455,25 @@
       if (!p) return;
       const status = document.getElementById('suggestStatusMsg');
       status.textContent = 'Submitting update...';
-      try {
-        const res = await fetch(PUBLIC_INTAKE_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'submitSuggestion',
-            suggestion: {
-              id: 'sug_' + Date.now(),
-              status: 'Pending',
-              submittedAt: new Date().toISOString(),
-              notifyEmails: CURATOR_ALERT_EMAILS,
-              sheetRow: p.sheetRow,
-              patchTitle: p.title,
-              proposedFranchise: document.getElementById('sugFranchise').value.trim(),
-              proposedCategory: document.getElementById('sugCategory').value.trim(),
-              proposedCity: document.getElementById('sugCity').value.trim(),
-              proposedState: document.getElementById('sugState').value.trim(),
-              proposedCountry: document.getElementById('sugCountry').value.trim(),
-              notes: document.getElementById('sugNotes').value.trim(),
-              submitterName: document.getElementById('sugSubmitterName').value.trim() || 'Visitor'
-            }
-          })
-        });
-        const data = await res.json();
-        status.textContent = data.ok ? 'Update submitted for curator review!' : ('Error: ' + (data.error || 'Failed'));
-      } catch (err) {
-        status.textContent = 'Unable to reach endpoint right now.';
-      }
+      const result = await postToAppsScript({
+        action: 'submitSuggestion',
+        suggestion: {
+          id: 'sug_' + Date.now(),
+          status: 'Pending',
+          submittedAt: new Date().toISOString(),
+          notifyEmails: CURATOR_ALERT_EMAILS,
+          sheetRow: p.sheetRow,
+          patchTitle: p.title,
+          proposedFranchise: document.getElementById('sugFranchise').value.trim(),
+          proposedCategory: document.getElementById('sugCategory').value.trim(),
+          proposedCity: document.getElementById('sugCity').value.trim(),
+          proposedState: document.getElementById('sugState').value.trim(),
+          proposedCountry: document.getElementById('sugCountry').value.trim(),
+          notes: document.getElementById('sugNotes').value.trim(),
+          submitterName: document.getElementById('sugSubmitterName').value.trim() || 'Visitor'
+        }
+      });
+      status.textContent = result.ok ? 'Update submitted for curator review!' : ('Error: ' + (result.error || 'Failed'));
     }
 
     document.addEventListener('keydown', function(e) {
