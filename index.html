@@ -75,17 +75,14 @@
       border: 1px solid #283344;
     }
     #curatorGsiSlot {
-      height: 28px;
+      min-height: 40px;
       display: inline-flex;
       align-items: center;
-      overflow: hidden;
       border-radius: 0.5rem;
     }
     #curatorGsiSlot iframe,
     #curatorGsiSlot > div {
-      height: 28px !important;
-      min-height: 28px !important;
-      max-height: 28px !important;
+      min-height: 40px !important;
     }
   </style>
 </head>
@@ -96,10 +93,10 @@
   <!-- Sticky Header with Right-Aligned Main Nav + Right-Aligned Sub-Nav -->
   <header class="sticky sticky-top-header z-40 bg-black/95 backdrop-blur border-b border-vault-800">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <!-- Brand Identity (Logo 20% larger + clickable to home + highlighted specimen count w/ blinking icon) -->
+      <!-- Brand Identity -->
       <div class="flex items-center gap-3 min-w-0">
         <button type="button" onclick="goHomeVault()" class="shrink-0 focus:outline-none group" title="Return to Patch Vault Home">
-          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-[53px] w-auto object-contain transition-transform group-hover:scale-[1.02]" />
+          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-[66px] w-auto object-contain transition-transform group-hover:scale-[1.02]" />
         </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
@@ -107,10 +104,10 @@
               PATCH CONTAINMENT VAULT
             </button>
           </div>
-          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5">EST. 2015 • CURATED BY JOSH HIMELRICK</div>
+          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
           <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold">
             <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse"></span>
-            <span id="specimenHighlightText">313 SPECIMENS</span>
+            <span id="specimenHighlightText">314 SPECIMENS</span>
           </div>
         </div>
       </div>
@@ -122,29 +119,29 @@
           <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Hearted</button>
           <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Global Map</button>
           <button type="button" onclick="setActivePage('trade-guide')" data-nav="trade-guide" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">How Trading Works</button>
-          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Lore</button>
+          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">About the Vault</button>
         </nav>
 
-        <div class="flex items-center justify-end flex-wrap gap-1.5 min-h-[28px]" aria-label="Archive Actions & Curator Sign-In">
-          <span id="curatorSubActions" class="hidden items-center gap-1.5 mr-1 pr-1.5 border-r border-vault-800">
-            <button type="button" onclick="openUploadModal()" class="px-2.5 py-1 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black border border-ecto-500/40 text-ecto-300 font-bold text-[11px] transition whitespace-nowrap">
+        <div class="flex items-center justify-end flex-wrap gap-2 min-h-[40px]" aria-label="Archive Actions & Curator Sign-In">
+          <span id="curatorSubActions" class="hidden items-center gap-2 mr-1 pr-2 border-r border-vault-800">
+            <button type="button" onclick="openUploadModal()" class="h-10 px-3.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black border border-ecto-500/40 text-ecto-300 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
               + Upload
             </button>
-            <button type="button" onclick="openReviewQueueModal()" class="px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/40 text-hazard-400 font-bold text-[11px] transition whitespace-nowrap">
+            <button type="button" onclick="openReviewQueueModal()" class="h-10 px-3.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/40 text-hazard-400 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
               Queue (<span id="queueCountPill" class="font-mono">0</span>)
             </button>
           </span>
 
-          <button type="button" onclick="setActivePage('trade-guide')" class="px-2.5 py-1 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
-            <span>⇄</span><span>Request Trade</span>
+          <button type="button" onclick="setActivePage('trade-guide')" class="h-10 px-4 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span>&#8644;</span><span>Request Trade</span>
           </button>
-          <button type="button" onclick="openSuggestModal()" class="px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-[11px] transition flex items-center gap-1 whitespace-nowrap">
-            <span>✎</span><span>Suggest Update</span>
+          <button type="button" onclick="setActivePage('suggest-guide')" data-nav="suggest-guide" class="nav-btn h-10 px-4 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+            <span>&#9998;</span><span>Suggest Update</span>
           </button>
 
-          <span id="curatorSessionBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-lg bg-ecto-500/15 text-ecto-300 border border-ecto-500/30 whitespace-nowrap"></span>
-          <div id="curatorGsiSlot" class="flex items-center h-[28px]"></div>
-          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden px-2.5 py-1 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-[11px] font-semibold transition whitespace-nowrap">Sign Out</button>
+          <span id="curatorSessionBadge" class="hidden h-10 text-xs font-mono px-3 rounded-lg bg-ecto-500/15 text-ecto-300 border border-ecto-500/30 inline-flex items-center whitespace-nowrap"></span>
+          <div id="curatorGsiSlot" class="inline-flex items-center min-h-[40px]"></div>
+          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden h-10 px-3.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition inline-flex items-center whitespace-nowrap">Sign Out</button>
         </div>
       </div>
     </div>
@@ -155,14 +152,14 @@
     <section class="mb-5 rounded-xl bg-vault-900/90 border border-vault-800 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
         <span class="font-bold text-white">Global Ghostbusters Patch Archive</span>
-        <span class="text-slate-500">•</span>
-        <span>Specimens: <strong id="heroStatSpecimens" class="text-white font-mono">313</strong></span>
+        <span class="text-slate-500">&bull;</span>
+        <span>Specimens: <strong id="heroStatSpecimens" class="text-white font-mono">314</strong></span>
         <span>Franchises: <strong id="heroStatFranchises" class="text-ecto-400 font-mono">—</strong></span>
         <span>Regions: <strong id="heroStatRegions" class="text-sky-400 font-mono">—</strong></span>
         <span>Hearted: <strong id="heroStatHearts" class="text-rose-400 font-mono">0</strong></span>
       </div>
       <button type="button" onclick="toggleArchiveIntro()" id="introToggleBtn" class="text-[11px] font-mono text-ecto-400 hover:text-ecto-300 self-start md:self-auto shrink-0">
-        About Archive ▾
+        About Archive &#9662;
       </button>
       <div id="archiveIntroDetails" class="hidden w-full pt-2.5 mt-1 border-t border-vault-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
         Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Every specimen is photographed from the physical vault. Click any patch photo to view a large image.
@@ -186,8 +183,8 @@
             <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Featured Containment Specimens</h2>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepSpotlight(-1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">← Prev</button>
-            <button type="button" onclick="stepSpotlight(1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next →</button>
+            <button type="button" onclick="stepSpotlight(-1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">&larr; Prev</button>
+            <button type="button" onclick="stepSpotlight(1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next &rarr;</button>
           </div>
         </div>
 
@@ -198,7 +195,7 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
           <div class="text-[11px] font-mono uppercase text-slate-400">Total Specimens</div>
-          <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">313</div>
+          <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">314</div>
         </div>
         <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
           <div class="text-[11px] font-mono uppercase text-slate-400">Verified Franchises</div>
@@ -252,8 +249,8 @@
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
             <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="default">Catalog Order</option>
-              <option value="title-asc">Title (A → Z)</option>
-              <option value="title-desc">Title (Z → A)</option>
+              <option value="title-asc">Title (A &rarr; Z)</option>
+              <option value="title-desc">Title (Z &rarr; A)</option>
               <option value="year-desc">Year (Newest First)</option>
               <option value="year-asc">Year (Oldest First)</option>
               <option value="hearted-first">Most Hearted</option>
@@ -287,7 +284,7 @@
     <section id="view-hearted" class="view-section hidden space-y-5">
       <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Community & Personal Favorites</span>
+          <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Community &amp; Personal Favorites</span>
           <h2 class="text-2xl font-extrabold text-white mt-0.5">Hearted Specimens</h2>
           <p class="text-slate-400 text-xs sm:text-sm mt-1">Ranked by live vault hearts. Click any heart button to add or remove your heart.</p>
         </div>
@@ -336,7 +333,7 @@
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">How Patch Trading Works</h2>
           </div>
           <button type="button" onclick="openTradeModal()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs shadow transition self-start sm:self-auto">
-            ⇄ Open Request Trade Form
+            &#8644; Open Request Trade Form
           </button>
         </div>
 
@@ -367,25 +364,71 @@
       </div>
     </section>
 
-    <!-- Lore View -->
-    <section id="view-lore" class="view-section hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 space-y-4">
-          <div class="text-xs font-mono uppercase tracking-widest text-rose-400 font-semibold">Curator Notes & Archival Philosophy</div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">Josh Himelrick & The Art of Physical Scutelliphily</h2>
-          <div class="space-y-3.5 text-slate-300 leading-relaxed text-sm sm:text-base">
-            <p>
-              Founded in 2015, the <a href="https://maghostbusters.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">Massachusetts Ghostbusters</a> began with a clear mission: bring screen-accurate Ghostbusters prop craftsmanship and community charity fundraising together across New England. As the franchise grew—appearing at children's hospitals, charity walks, comic conventions, and film premieres—a parallel tradition emerged: <strong class="text-amber-300 font-semibold">the franchise patch swap</strong>.
+    <!-- Community Crowdsourcing & Suggest Update Guide View -->
+    <section id="view-suggest-guide" class="view-section hidden space-y-5">
+      <div class="rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Crowdsourced Archive Verification</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Help Complete the Patch Vault Records</h2>
+          </div>
+          <button type="button" onclick="openSuggestModal()" class="px-4 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs shadow transition self-start sm:self-auto">
+            &#9998; Open Suggest Update Form
+          </button>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl">
+          With more than 300 physical patches collected across a decade of conventions, charity runs, and international swaps, some specimens in the Containment Vault still have missing origin cities, uncredited franchise makers, or incomplete event history. <strong class="text-hazard-400">We rely on community crowdsourcing</strong> from franchise captains, patch artists, and fellow collectors to help fill in those missing details and keep the catalog accurate.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
+            <div class="text-xs font-mono uppercase text-hazard-400 font-bold">1. Spot a Missing Detail</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Notice a patch labeled without its home franchise, city, state, country, or event background? Grab its title or row number from the gallery.
             </p>
-            <p>
-              Every specimen in this archive represents an in-person handshake at a convention floor, a cross-country charity wager, or an international parcel exchanged between sister divisions.
+          </div>
+          <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
+            <div class="text-xs font-mono uppercase text-ecto-400 font-bold">2. Submit Provenance Notes</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Use the Suggest Update form to propose the correct franchise name, category, geographic origin, or release story behind the design.
+            </p>
+          </div>
+          <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
+            <div class="text-xs font-mono uppercase text-sky-400 font-bold">3. Curator Verification</div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Every submission enters the Curator Review Queue where Josh Himelrick and the MAGB archive team verify the details and publish the update to the live catalog.
             </p>
           </div>
         </div>
-        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-5 shadow-xl space-y-3">
+      </div>
+    </section>
+
+    <!-- About the Vault (Lore) View -->
+    <section id="view-lore" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="text-xs font-mono uppercase tracking-widest text-rose-400 font-semibold">About the Vault &bull; Archival Philosophy</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">Josh Himelrick &amp; The Art of Physical Scutelliphily</h2>
+          <div class="space-y-3.5 text-slate-300 leading-relaxed text-sm sm:text-base">
+            <p>
+              Founded in 2015, the <a href="https://maghostbusters.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">Massachusetts Ghostbusters</a> is a registered 501(c)(3) charity organization built on a simple mission: combine screen-accurate Ghostbusters prop craftsmanship with hands-on community fundraising across New England. As the franchise grew—appearing at children's hospitals, charity walks, comic conventions, and film premieres—a parallel tradition emerged: <strong class="text-amber-300 font-semibold">the franchise patch swap</strong>.
+            </p>
+            <p>
+              Every specimen in this archive represents an in-person handshake on a convention floor, a cross-country charity challenge, or an international parcel exchanged between sister divisions. Rather than buying or selling patches, divisions trade 1-to-1 as a mark of mutual respect, shared service, and camaraderie across the global Ghostbusters community.
+            </p>
+            <p>
+              Curated by co-founder <strong class="text-white font-semibold">Josh Himelrick</strong>, the Patch Containment Vault preserves these physical artifacts so future members and sister franchises can trace the designs, charities, and regional chapters that shaped our first decade and beyond.
+            </p>
+          </div>
+        </div>
+        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-5 shadow-xl space-y-3.5">
           <h3 class="text-base font-extrabold text-white tracking-tight border-b border-vault-800 pb-2.5">Why Physical Specimens Matter</h3>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            100% embroidered twill, satin-stitch borders, and custom dye lots capture physical depth and provenance. Explore franchise directories at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
+            100% embroidered twill, merrowed and satin-stitch borders, metallic threads, and custom dye lots capture physical depth and provenance that digital graphics alone can never replicate.
+          </p>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Each patch tells the story of a local charity drive, a regional fan milestone, or an international convention meetup. Explore recognized Ghostbusters franchises worldwide at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
           </p>
         </div>
       </div>
@@ -402,7 +445,7 @@
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" id="lightboxOpenDetailsBtn" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Specimen Details</button>
-          <button type="button" onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-lg font-bold leading-none">×</button>
+          <button type="button" onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-lg font-bold leading-none">&times;</button>
         </div>
       </div>
       <div class="flex-1 bg-vault-950 p-4 sm:p-6 flex items-center justify-center overflow-auto">
@@ -418,14 +461,14 @@
         <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
         <div class="flex items-center gap-2">
           <button type="button" id="modalCuratorEditBtn" class="hidden px-3 py-1 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs">Edit Patch</button>
-          <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+          <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 p-5 max-h-[82vh] overflow-y-auto">
         <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
           <img id="modalImage" src="" alt="" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
           <button type="button" id="modalHeartBtn" class="mt-3.5 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
-            <span>♥</span> <span id="modalHeartLabel">Heart Patch</span>
+            <span>&hearts;</span> <span id="modalHeartLabel">Heart Patch</span>
           </button>
         </div>
         <div class="md:col-span-7 space-y-3.5">
@@ -445,12 +488,12 @@
     </div>
   </div>
 
-  <!-- Curator Edit Patch Modal (with Image Replacement Upload) -->
+  <!-- Curator Edit Patch Modal -->
   <div id="editPatchModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeEditPatchModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Edit • Sheet Row <span id="editSheetRowLabel"></span></span>
-        <button type="button" onclick="closeEditPatchModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+        <button type="button" onclick="closeEditPatchModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <input id="editRowNumber" type="hidden" />
@@ -510,7 +553,7 @@
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Curator Vault Upload</span>
-        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="uploadForm" onsubmit="submitPatchUpload(event)" class="p-5 space-y-3 text-sm">
         <h3 class="text-xl font-extrabold text-white">Upload New Patch</h3>
@@ -541,7 +584,7 @@
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Review Queue</span>
         <div class="flex items-center gap-2">
           <button type="button" onclick="loadReviewQueue()" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
-          <button type="button" onclick="closeReviewQueueModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+          <button type="button" onclick="closeReviewQueueModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
       <div class="p-5 space-y-3 max-h-[82vh] overflow-y-auto">
@@ -556,7 +599,7 @@
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">1-to-1 Community Swap • No Money</span>
-        <button type="button" onclick="closeTradeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+        <button type="button" onclick="closeTradeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-5 space-y-3 text-sm">
         <h3 class="text-xl font-extrabold text-white">Request a Patch Trade</h3>
@@ -585,7 +628,7 @@
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Community Archive Verification</span>
-        <button type="button" onclick="closeSuggestModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+        <button type="button" onclick="closeSuggestModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <h3 class="text-xl font-extrabold text-white">Submit an Update or Fix an Error</h3>
@@ -595,7 +638,9 @@
         </select>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="sugFranchise" type="text" placeholder="Franchise / Maker Name" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-          <input id="sugCategory" type="text" placeholder="Category" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <select id="sugCategory" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white">
+            <option value="">-- Select Category --</option>
+          </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input id="sugCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -614,7 +659,6 @@
   </div>
 
   <script>
-    // Personal Google Drive Catalog CSV & Active Apps Script Endpoint
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
@@ -685,10 +729,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function toggleArchiveIntro() {
@@ -696,7 +740,7 @@
       const btn = document.getElementById('introToggleBtn');
       const hidden = box.classList.contains('hidden');
       box.classList.toggle('hidden', !hidden);
-      btn.innerHTML = hidden ? 'Hide About ▴' : 'About Archive ▾';
+      btn.innerHTML = hidden ? 'Hide About &#9652;' : 'About Archive &#9662;';
     }
 
     function goHomeVault() {
@@ -760,8 +804,7 @@
         slot.innerHTML = '';
         google.accounts.id.renderButton(slot, {
           theme: 'outline',
-          size: 'medium',
-          height: 28,
+          size: 'large',
           text: 'signin'
         });
       } else if (!slot.innerHTML) {
@@ -869,9 +912,7 @@
           Object.assign(globalHearts, res.data.hearts);
           renderAll();
         }
-      } catch (e) {
-        // Fallback to CSV / local heart counts
-      }
+      } catch (e) {}
     }
 
     async function toggleHeart(id) {
@@ -936,9 +977,15 @@
 
       document.querySelectorAll('.nav-btn').forEach(function(btn) {
         const active = btn.dataset.nav === page;
-        btn.className = active
-          ? 'nav-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-ecto-500 text-black shadow-sm transition whitespace-nowrap'
-          : 'nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
+        if (btn.dataset.nav === 'suggest-guide') {
+          btn.className = active
+            ? 'nav-btn h-10 px-4 rounded-lg bg-hazard-500 text-black border border-hazard-400 font-bold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap'
+            : 'nav-btn h-10 px-4 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap';
+        } else {
+          btn.className = active
+            ? 'nav-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-ecto-500 text-black shadow-sm transition whitespace-nowrap'
+            : 'nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
+        }
       });
 
       if (page === 'map') {
@@ -989,7 +1036,7 @@
               };
             });
 
-          const count = allPatches.length || 313;
+          const count = allPatches.length || 314;
           document.getElementById('specimenHighlightText').textContent = count + ' SPECIMENS';
           document.getElementById('statusBanner').classList.add('hidden');
           populateFilterDropdowns();
@@ -1018,6 +1065,7 @@
         sel.value = current;
       };
       fillSelect('categoryFilter', allPatches.map(function(p) { return p.category; }), 'All Categories');
+      fillSelect('sugCategory', allPatches.map(function(p) { return p.category; }), '-- Select Category --');
       fillSelect('franchiseFilter', allPatches.map(function(p) { return p.franchise; }), 'All Franchises');
       fillSelect('countryFilter', allPatches.map(function(p) { return p.country; }), 'All Countries');
       fillSelect('cityFilter', allPatches.map(function(p) { return p.city; }), 'All Cities');
@@ -1077,7 +1125,7 @@
             (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(item.id) + '\')" class="px-3.5 py-1.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition">Edit</button>' : '') +
             '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-800 hover:bg-vault-700 border-vault-700 text-white') + '">' +
-              (hearted ? '♥ ' : '♡ ') + heartCount +
+              (hearted ? '&hearts; ' : '&#9825; ') + heartCount +
             '</button>' +
           '</div>' +
         '</div>';
@@ -1152,7 +1200,7 @@
             (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(p.id) + '\')" class="py-1.5 px-2.5 rounded-lg bg-hazard-500/20 hover:bg-hazard-500 hover:text-black text-hazard-300 border border-hazard-500/40 text-xs font-bold transition">Edit</button>' : '') +
             '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300') + '">' +
-              (hearted ? '♥ ' : '♡ ') + heartCount +
+              (hearted ? '&hearts; ' : '&#9825; ') + heartCount +
             '</button>' +
           '</div>' +
         '</div>' +
@@ -1613,14 +1661,14 @@
         ].filter(Boolean).join(' • ');
 
         const actionLinkHtml = matched
-          ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\', ' + idx + ')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Apply & Edit Patch →</button>'
+          ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\', ' + idx + ')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Apply &amp; Edit Patch &rarr;</button>'
           : (s.sheetRow
             ? '<span class="text-[11px] font-mono text-slate-400">Sheet Row #' + escapeHtml(String(s.sheetRow)) + '</span>'
             : '');
 
         html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
           '<div class="space-y-1 min-w-0">' +
-            '<div class="font-bold text-hazard-400">Update • ' + escapeHtml(patchLabel) +
+            '<div class="font-bold text-hazard-400">Update &bull; ' + escapeHtml(patchLabel) +
               (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
             '</div>' +
             (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
@@ -1632,7 +1680,7 @@
       });
       trades.forEach(function(t) {
         html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-          '<div class="font-bold text-ecto-400">Trade Request • ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
+          '<div class="font-bold text-ecto-400">Trade Request &bull; ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
           '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
           (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
         '</div>');
@@ -1691,7 +1739,15 @@
       const p = allPatches[Number(val)];
       if (!p) return;
       document.getElementById('sugFranchise').value = p.franchise || '';
-      document.getElementById('sugCategory').value = p.category || '';
+      const catSel = document.getElementById('sugCategory');
+      const catVal = p.category || '';
+      if (catVal && !Array.from(catSel.options).some(function(o) { return o.value === catVal; })) {
+        const opt = document.createElement('option');
+        opt.value = catVal;
+        opt.textContent = catVal;
+        catSel.appendChild(opt);
+      }
+      catSel.value = catVal;
       document.getElementById('sugCity').value = p.city || '';
       document.getElementById('sugState').value = p.state || '';
       document.getElementById('sugCountry').value = p.country || '';
