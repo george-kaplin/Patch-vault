@@ -75,14 +75,14 @@
       border: 1px solid #283344;
     }
     #curatorGsiSlot {
-      min-height: 40px;
+      min-height: 32px;
       display: inline-flex;
       align-items: center;
       border-radius: 0.5rem;
     }
     #curatorGsiSlot iframe,
     #curatorGsiSlot > div {
-      min-height: 40px !important;
+      min-height: 32px !important;
     }
   </style>
 </head>
@@ -112,36 +112,35 @@
         </div>
       </div>
 
-      <!-- Right-Aligned Navigation Stack: Main Nav on top, Sub-Nav right underneath -->
-      <div class="flex flex-col items-stretch sm:items-end gap-1 shrink-0">
-        <nav class="flex items-center justify-end gap-1 bg-vault-950/90 p-1 rounded-xl border border-vault-800" aria-label="Archive Sections">
-          <button type="button" onclick="jumpToPatchVaultSearch()" data-nav="vault" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Patch Vault</button>
-          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Hearted</button>
-          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">Global Map</button>
-          <button type="button" onclick="setActivePage('trade-guide')" data-nav="trade-guide" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">How Trading Works</button>
-          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">About the Vault</button>
+      <!-- Right-Aligned Navigation Stack: Slightly Larger Main Nav on top, Smaller Right-Justified Sub-Nav underneath -->
+      <div class="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
+        <nav class="flex items-center justify-end flex-wrap gap-1.5 bg-vault-950/90 p-1.5 rounded-xl border border-vault-800 shadow-inner" aria-label="Archive Sections">
+          <button type="button" onclick="jumpToPatchVaultSearch()" data-nav="vault" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">Patch Vault</button>
+          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">Hearted</button>
+          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">Global Map</button>
+          <button type="button" onclick="setActivePage('trade-guide')" data-nav="trade-guide" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">How Trading Works</button>
+          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">About the Vault</button>
         </nav>
 
-        <div class="flex items-center justify-end flex-wrap gap-2 min-h-[40px]" aria-label="Archive Actions & Curator Sign-In">
-          <span id="curatorSubActions" class="hidden items-center gap-2 mr-1 pr-2 border-r border-vault-800">
-            <button type="button" onclick="openUploadModal()" class="h-10 px-3.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black border border-ecto-500/40 text-ecto-300 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
+        <div class="flex items-center justify-end flex-wrap gap-1.5" aria-label="Archive Actions">
+          <span id="curatorSubActions" class="hidden items-center gap-1.5 mr-1 pr-1.5 border-r border-vault-800">
+            <button type="button" onclick="openUploadModal()" class="h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
               + Upload
             </button>
-            <button type="button" onclick="openReviewQueueModal()" class="h-10 px-3.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/40 text-hazard-400 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
+            <button type="button" onclick="openReviewQueueModal()" class="h-8 px-2.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
               Queue (<span id="queueCountPill" class="font-mono">0</span>)
             </button>
           </span>
 
-          <button type="button" onclick="setActivePage('trade-guide')" class="h-10 px-4 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+          <button type="button" onclick="setActivePage('trade-guide')" class="h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs shadow-sm shadow-emerald-500/20 transition inline-flex items-center gap-1 whitespace-nowrap">
             <span>&#8644;</span><span>Request Trade</span>
           </button>
-          <button type="button" onclick="setActivePage('suggest-guide')" data-nav="suggest-guide" class="nav-btn h-10 px-4 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+          <button type="button" onclick="setActivePage('suggest-guide')" data-nav="suggest-guide" class="nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
             <span>&#9998;</span><span>Suggest Update</span>
           </button>
 
-          <span id="curatorSessionBadge" class="hidden h-10 text-xs font-mono px-3 rounded-lg bg-ecto-500/15 text-ecto-300 border border-ecto-500/30 inline-flex items-center whitespace-nowrap"></span>
-          <div id="curatorGsiSlot" class="inline-flex items-center min-h-[40px]"></div>
-          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden h-10 px-3.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition inline-flex items-center whitespace-nowrap">Sign Out</button>
+          <span id="curatorSessionBadge" class="hidden h-8 text-[11px] font-mono px-2.5 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 inline-flex items-center whitespace-nowrap"></span>
+          <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden h-8 px-2.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition inline-flex items-center whitespace-nowrap">Sign Out</button>
         </div>
       </div>
     </div>
@@ -282,7 +281,7 @@
 
     <!-- Hearted View -->
     <section id="view-hearted" class="view-section hidden space-y-5">
-      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="rounded-2xl bg-gradient-to-br from-rose-950/35 via-vault-850 to-vault-900 border border-rose-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Community &amp; Personal Favorites</span>
           <h2 class="text-2xl font-extrabold text-white mt-0.5">Hearted Specimens</h2>
@@ -298,7 +297,7 @@
 
     <!-- Global Map View -->
     <section id="view-map" class="view-section hidden space-y-4">
-      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="rounded-2xl bg-gradient-to-br from-sky-950/35 via-vault-850 to-vault-900 border border-sky-500/30 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Worldwide Franchise Network</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Global Patch Origin Map</h2>
@@ -326,7 +325,7 @@
 
     <!-- How Trading Works View -->
     <section id="view-trade-guide" class="view-section hidden space-y-5">
-      <div class="rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-emerald-950/35 via-vault-850 to-vault-950 border border-emerald-500/30 p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-xs font-mono uppercase tracking-widest text-ecto-400">Community Patch Swap</span>
@@ -366,7 +365,7 @@
 
     <!-- Community Crowdsourcing & Suggest Update Guide View -->
     <section id="view-suggest-guide" class="view-section hidden space-y-5">
-      <div class="rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 space-y-4">
+      <div class="rounded-2xl bg-gradient-to-br from-amber-950/35 via-vault-850 to-vault-950 border border-amber-500/30 p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Crowdsourced Archive Verification</span>
@@ -406,7 +405,7 @@
 
     <!-- About the Vault (Lore) View -->
     <section id="view-lore" class="view-section hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="rounded-2xl bg-gradient-to-br from-indigo-950/25 via-vault-900 to-vault-950 border border-indigo-500/25 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-7 space-y-4">
           <div class="text-xs font-mono uppercase tracking-widest text-rose-400 font-semibold">About the Vault &bull; Archival Philosophy</div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">Josh Himelrick &amp; The Art of Physical Scutelliphily</h2>
@@ -434,6 +433,28 @@
       </div>
     </section>
   </main>
+
+  <!-- Site Footer with 501(c)(3) Charity Notice & Discreet Curator Access -->
+  <footer class="mt-10 border-t border-vault-800 bg-black/95 text-slate-400">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1 max-w-2xl">
+        <div class="text-xs font-mono uppercase tracking-wider text-slate-200 font-bold">
+          Massachusetts Ghostbusters, Inc. &bull; Registered 501(c)(3) Nonprofit Charity
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          All patches displayed in the Containment Vault are part of our non-commercial community archive. Patches are never bought or sold—100% of our public fundraising and charity appearances support local children's hospitals, community programs, and nonprofit causes across New England.
+        </p>
+      </div>
+
+      <div class="flex flex-col items-start md:items-end gap-1.5 shrink-0">
+        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration</span>
+        <div class="flex items-center gap-2">
+          <div id="curatorGsiSlot" class="inline-flex items-center min-h-[32px]"></div>
+          <span id="footerCuratorActiveNote" class="hidden text-[11px] font-mono text-ecto-400">Curator Mode Active</span>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <!-- Large Photo Lightbox Modal -->
   <div id="photoLightboxModal" style="display: none;" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4" onclick="closePhotoLightbox(event)">
@@ -803,8 +824,8 @@
         });
         slot.innerHTML = '';
         google.accounts.id.renderButton(slot, {
-          theme: 'outline',
-          size: 'large',
+          theme: 'filled_black',
+          size: 'medium',
           text: 'signin'
         });
       } else if (!slot.innerHTML) {
@@ -830,11 +851,13 @@
       const signOutBtn = document.getElementById('curatorSignOutBtn');
       const modalEditBtn = document.getElementById('modalCuratorEditBtn');
 
+      const footerNote = document.getElementById('footerCuratorActiveNote');
       badge.classList.toggle('hidden', !signedIn);
       subActions.classList.toggle('hidden', !signedIn);
       subActions.classList.toggle('inline-flex', signedIn);
       signOutBtn.classList.toggle('hidden', !signedIn);
       modalEditBtn.classList.toggle('hidden', !signedIn);
+      if (footerNote) footerNote.classList.toggle('hidden', !signedIn);
 
       if (signedIn) {
         badge.textContent = curatorSession.email;
@@ -975,16 +998,24 @@
       const target = document.getElementById('view-' + page);
       if (target) target.classList.remove('hidden');
 
+      const activeStyles = {
+        'vault': 'bg-ecto-500 text-black shadow-sm shadow-ecto-500/25',
+        'hearted': 'bg-rose-500 text-white shadow-sm shadow-rose-500/25',
+        'map': 'bg-sky-400 text-black shadow-sm shadow-sky-400/25',
+        'trade-guide': 'bg-teal-400 text-black shadow-sm shadow-teal-400/25',
+        'lore': 'bg-indigo-400 text-black shadow-sm shadow-indigo-400/25'
+      };
       document.querySelectorAll('.nav-btn').forEach(function(btn) {
-        const active = btn.dataset.nav === page;
-        if (btn.dataset.nav === 'suggest-guide') {
+        const navKey = btn.dataset.nav;
+        const active = navKey === page;
+        if (navKey === 'suggest-guide') {
           btn.className = active
-            ? 'nav-btn h-10 px-4 rounded-lg bg-hazard-500 text-black border border-hazard-400 font-bold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap'
-            : 'nav-btn h-10 px-4 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 hover:border-hazard-500/60 text-hazard-400 font-semibold text-xs transition inline-flex items-center gap-1.5 whitespace-nowrap';
+            ? 'nav-btn h-8 px-3 rounded-lg bg-amber-400 text-black border border-amber-300 font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap'
+            : 'nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center gap-1 whitespace-nowrap';
         } else {
           btn.className = active
-            ? 'nav-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-ecto-500 text-black shadow-sm transition whitespace-nowrap'
-            : 'nav-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
+            ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-bold transition whitespace-nowrap ' + (activeStyles[navKey] || 'bg-ecto-500 text-black')
+            : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
         }
       });
 
