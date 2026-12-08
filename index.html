@@ -14,72 +14,393 @@
             ecto: { 400: '#4ade80', 500: '#22c55e', 600: '#16a34a' },
             hazard: { 400: '#facc15', 500: '#eab308' },
             vault: { 950: '#07090d', 900: '#0d1117', 850: '#131922', 800: '#1a222e', 700: '#283344' }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
           }
         }
       }
     };
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <style>
+    body {
+      background-color: #07090d;
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.07), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.05), transparent 35%);
+    }
+    .hazard-bar {
+      background: repeating-linear-gradient(
+        -45deg,
+        #eab308,
+        #eab308 10px,
+        #111827 10px,
+        #111827 20px
+      );
+    }
+    .patch-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .patch-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 197, 94, 0.45);
+      box-shadow: 0 12px 28px -8px rgba(34, 197, 94, 0.2);
+    }
+    .leaflet-container {
+      background: #090d14 !important;
+      font-family: 'Inter', sans-serif !important;
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #131922 !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #283344;
+    }
+  </style>
 </head>
-<body class="bg-vault-950 text-slate-100 min-h-screen antialiased">
-  <header class="bg-vault-900 border-b border-vault-700 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <img src="images/MassGhostbusters_BlackGlow.jpg" alt="Massachusetts Ghostbusters" class="h-10 w-auto object-contain" />
-        <div>
-          <h1 class="text-lg font-extrabold text-white">Patch Containment Vault</h1>
-          <p class="text-xs font-mono text-ecto-400">Massachusetts Ghostbusters • Est. 2015</p>
+<body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
+  <div class="h-1.5 w-full hazard-bar"></div>
+
+  <header class="sticky top-0 z-40 bg-black border-b border-vault-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-4">
+        <div class="flex flex-col items-start">
+          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-10 sm:h-12 w-auto object-contain" />
+          <div class="mt-1.5 flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-mono font-bold uppercase tracking-widest text-slate-200">PATCH CONTAINMENT VAULT</span>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-ecto-400">&bull; EST. 2015</span>
+            <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-900 text-slate-300 border border-vault-700">Loading...</span>
+          </div>
         </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="openModal('tradeModal')" class="px-3 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Request a Trade</button>
-        <button type="button" onclick="openModal('suggestModal')" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-hazard-500/40 text-hazard-400 font-semibold text-xs">Submit an Update</button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
+            <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Patch Vault</button>
+            <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Most Hearted</button>
+            <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Global Map</button>
+            <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Curator &amp; Lore</button>
+          </nav>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openTradeModal()" class="px-2.5 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs shadow transition flex items-center gap-1">
+              <span>&#8644;</span><span>Request a Trade</span>
+            </button>
+            <button type="button" onclick="openSuggestModal()" class="px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 hover:text-yellow-300 font-semibold text-xs transition flex items-center gap-1">
+              <span>&#9998;</span><span>Submit an Update</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <div class="flex flex-col sm:flex-row gap-3">
-      <input id="searchInput" type="text" oninput="renderCatalog()" placeholder="Search patches by title, franchise, or location..." class="flex-1 rounded-xl bg-vault-900 border border-vault-700 px-4 py-2.5 text-sm text-white" />
-      <span id="catalogCount" class="px-3.5 py-2.5 rounded-xl bg-vault-900 border border-vault-700 text-xs font-mono text-slate-300 flex items-center">Loading...</span>
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <section class="mb-8 rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ecto-500/10 border border-ecto-500/30 text-ecto-400 text-[11px] font-mono uppercase tracking-wider mb-4">
+        <span>&#9670;</span>
+        <span>Curated by Josh Himelrick</span>
+      </div>
+
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.1] max-w-4xl">
+        Tangible Embroidery from the <span class="text-ecto-400">Global Ghostbusters</span> Franchise Network.
+      </h2>
+
+      <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Every specimen is photographed from the physical vault.
+      </p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-vault-800">
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Specimens</div>
+          <div id="heroStatSpecimens" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Franchises</div>
+          <div id="heroStatFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Regions / Nations</div>
+          <div id="heroStatRegions" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Community Hearts</div>
+          <div id="heroStatHearts" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">0</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="statusBanner" class="mb-6 rounded-xl border border-vault-700 bg-vault-850 p-4 flex items-center justify-between text-sm text-slate-300">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-ecto-400 animate-ping"></span>
+        <span id="statusText">Connecting to MAGB Live Verified Patch Catalog...</span>
+      </div>
+      <span class="font-mono text-xs text-slate-500">READ-ONLY FEED</span>
     </div>
-    <div id="patchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+    <section id="view-vault" class="view-section space-y-8">
+      <div class="rounded-2xl bg-gradient-to-br from-vault-850 via-vault-900 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Featured Containment Specimens</h2>
+            <p class="text-slate-400 text-sm mt-1 max-w-2xl">
+              Rotating spotlight of host division insignia, rare franchise swaps, charity issues, and international Ghostbusters emblems.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepSpotlight(-1)" class="px-3.5 py-2 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold text-slate-200 transition">&larr; Prev</button>
+            <button type="button" onclick="stepSpotlight(1)" class="px-3.5 py-2 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold text-slate-200 transition">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div id="spotlightHero" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-vault-950/80 border border-vault-700/70 rounded-2xl p-5 sm:p-6"></div>
+        <div id="spotlightStrip" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5 mt-6"></div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Total Specimens</div>
+          <div id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Verified Franchises</div>
+          <div id="statFranchises" class="text-2xl sm:text-3xl font-extrabold text-ecto-400 mt-1">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Countries Represented</div>
+          <div id="statCountries" class="text-2xl sm:text-3xl font-extrabold text-hazard-400 mt-1">—</div>
+        </div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-4">
+          <div class="text-xs font-mono uppercase text-slate-400">Mapped Cities</div>
+          <div id="statCities" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1">—</div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
+            <input id="searchInput" type="text" placeholder="Search title, franchise, city, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+          <div class="md:col-span-4">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Franchises</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-3 pt-1 items-end">
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Countries</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All Cities</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
+            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="default">Catalog Order</option>
+              <option value="title-asc">Title (A &rarr; Z)</option>
+              <option value="title-desc">Title (Z &rarr; A)</option>
+              <option value="year-desc">Year (Newest First)</option>
+              <option value="year-asc">Year (Oldest First)</option>
+              <option value="hearts-desc">Most Hearted</option>
+            </select>
+          </div>
+          <div class="lg:col-span-3 flex items-center justify-between gap-2">
+            <div class="flex-1">
+              <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
+              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+            <button type="button" onclick="resetFilters()" class="px-3 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[38px]">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 font-mono">
+        <div id="vaultResultCount">Showing 0 specimens</div>
+        <div id="paginationTop" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      <div id="paginationBottom" class="flex justify-center items-center gap-1.5 pt-4"></div>
+    </section>
+
+    <section id="view-hearted" class="view-section hidden space-y-6">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Visitor Favorites</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Most Hearted Specimens</h2>
+          <p class="text-slate-400 text-sm mt-1">Heart any patch across the archive to build your personal top-ranked leaderboard.</p>
+        </div>
+        <div class="inline-flex rounded-xl bg-vault-950 p-1 border border-vault-700">
+          <button type="button" onclick="setHeartLimit(5)" id="heartBtn5" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 5</button>
+          <button type="button" onclick="setHeartLimit(10)" id="heartBtn10" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 10</button>
+        </div>
+      </div>
+      <div id="heartedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <section id="view-map" class="view-section hidden space-y-5">
+      <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Worldwide Franchise Network</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Global Patch Origin Map</h2>
+          <p class="text-slate-400 text-sm mt-1">Click any city pin to inspect franchises and filter the archive by location.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="setMapRegion('world')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">World</button>
+          <button type="button" onclick="setMapRegion('na')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">North America</button>
+          <button type="button" onclick="setMapRegion('eu')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Europe</button>
+          <button type="button" onclick="setMapRegion('apac')" class="px-2.5 py-1.5 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">Asia-Pacific</button>
+          <div id="mapSummaryBadge" class="text-xs font-mono px-3 py-1.5 rounded-xl bg-vault-950 border border-vault-700 text-slate-300">0 Mapped Locations</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 rounded-2xl overflow-hidden border border-vault-700/90 shadow-2xl">
+          <div id="patchMap" class="w-full h-[540px]"></div>
+        </div>
+        <div class="lg:col-span-4 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 flex flex-col max-h-[540px]">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 pb-3 border-b border-vault-800">Mapped Locations</div>
+          <div id="mapCityList" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-lore" class="view-section hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="text-xs font-mono uppercase tracking-widest text-rose-400 font-semibold">Curator Notes &amp; Archival Philosophy</div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">Josh Himelrick &amp; The Art of Physical Scutelliphily</h2>
+          <div class="space-y-4 text-slate-300 leading-relaxed text-sm sm:text-base">
+            <p>
+              Founded in 2015, the <a href="https://maghostbusters.com" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">Massachusetts Ghostbusters</a> began with a clear mission: bring screen-accurate Ghostbusters prop craftsmanship and community charity fundraising together across New England. As the franchise grew—appearing at children's hospitals, charity walks, comic conventions, and film premieres—a parallel tradition emerged: <strong class="text-amber-300 font-semibold">the franchise patch swap</strong>.
+            </p>
+            <p>
+              Every specimen in this archive represents an in-person handshake at a convention floor, a cross-country charity wager, or an international parcel exchanged between sister divisions.
+            </p>
+          </div>
+        </div>
+        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-6 sm:p-7 shadow-xl space-y-4">
+          <h3 class="text-lg font-extrabold text-white tracking-tight border-b border-vault-800 pb-3.5">Why Physical Specimens Matter</h3>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            100% embroidered twill, satin-stitch borders, and custom dye lots capture physical depth and provenance. Explore franchise directories at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-white">Request a Patch Trade</h2>
-        <button type="button" onclick="closeModal('tradeModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+  <div id="inspectModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
+        <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="tradeForm" onsubmit="submitIntake(event, 'submitTrade')" class="space-y-3 text-sm">
-        <input id="tradeName" type="text" required placeholder="Your Name" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <input id="tradeEmail" type="email" required placeholder="Your Email" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <input id="tradeFranchise" type="text" placeholder="Franchise / Division" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <input id="tradeOffered" type="text" required placeholder="Patch You Are Offering" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <div id="tradeStatus" class="text-xs font-mono text-ecto-400"></div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('tradeModal')" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Close</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-ecto-500 text-black font-bold text-xs">Send Request</button>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[82vh] overflow-y-auto">
+        <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
+          <img id="modalImage" src="" alt="" class="max-h-96 w-full object-contain rounded-lg" />
+          <button type="button" id="modalHeartBtn" class="mt-4 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <span>&hearts;</span> <span id="modalHeartLabel">Heart Specimen</span>
+          </button>
+        </div>
+        <div class="md:col-span-7 space-y-4">
+          <div>
+            <h3 id="modalTitle" class="text-xl font-extrabold text-white leading-snug"></h3>
+            <p id="modalFranchise" class="text-sm text-ecto-400 font-semibold mt-1"></p>
+          </div>
+          <p id="modalDescription" class="text-sm text-slate-300 leading-relaxed"></p>
+          <div class="grid grid-cols-2 gap-3 text-xs bg-vault-950 p-4 rounded-xl border border-vault-800">
+            <div><span class="text-slate-500 font-mono block">ORIGIN</span><span id="modalOrigin" class="text-slate-200 font-medium"></span></div>
+            <div><span class="text-slate-500 font-mono block">ARCHIVE YEAR</span><span id="modalYear" class="text-slate-200 font-medium"></span></div>
+            <div><span class="text-slate-500 font-mono block">DIMENSIONS</span><span id="modalDimensions" class="text-slate-200 font-medium"></span></div>
+            <div><span class="text-slate-500 font-mono block">CONSTRUCTION</span><span id="modalConstruction" class="text-slate-200 font-medium"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tradeModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeTradeModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Franchise Patch Swap</span>
+        <button type="button" onclick="closeTradeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-6 space-y-3.5 text-sm">
+        <h3 class="text-xl font-extrabold text-white">Request a Patch Trade</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="tradeName" type="text" required placeholder="Your Name *" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          <input id="tradeEmail" type="email" required placeholder="Email Address *" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="tradeFranchise" type="text" placeholder="Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          <input id="tradeLocation" type="text" required placeholder="City, State / Country *" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        </div>
+        <input id="tradePatchOffered" type="text" required placeholder="Patch You're Offering to Trade *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <textarea id="tradeNotes" rows="2" placeholder="Notes / Shipping Address (Optional)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white"></textarea>
+        <div id="tradeStatusMsg" class="text-xs font-mono text-ecto-400"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
+          <button type="submit" id="tradeSubmitBtn" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Send Trade Request</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="suggestModal" class="fixed inset-0 z-50 hidden bg-black/80 items-center justify-center p-4">
-    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-extrabold text-white">Submit an Update</h2>
-        <button type="button" onclick="closeModal('suggestModal')" class="text-slate-400 hover:text-white text-xl">&times;</button>
+  <div id="suggestModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeSuggestModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Community Archive Verification</span>
+        <button type="button" onclick="closeSuggestModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="suggestForm" onsubmit="submitIntake(event, 'submitSuggestion')" class="space-y-3 text-sm">
-        <input id="sugTitle" type="text" required placeholder="Patch Title" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <input id="sugFranchise" type="text" placeholder="Proposed Franchise / Details" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <textarea id="sugNotes" rows="2" required placeholder="Correction or provenance notes..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
-        <div id="suggestStatus" class="text-xs font-mono text-hazard-400"></div>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('suggestModal')" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Close</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-hazard-500 text-black font-bold text-xs">Submit Update</button>
+      <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-6 space-y-3.5 text-sm max-h-[82vh] overflow-y-auto">
+        <h3 class="text-xl font-extrabold text-white">Submit an Update or Fix an Error</h3>
+        <input id="suggestPatchSearch" type="text" oninput="populateSuggestPatchDropdown(this.value)" placeholder="Filter patch list..." class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-1.5 text-xs text-white" />
+        <select id="suggestPatchSelect" required onchange="onSuggestPatchChange()" class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-2 text-sm text-white">
+          <option value="">-- Choose a Patch from the Archive --</option>
+        </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="sugFranchise" type="text" placeholder="Franchise / Maker Name" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="sugCategory" type="text" placeholder="Category" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <input id="sugCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="sugState" type="text" placeholder="State / Province" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="sugCountry" type="text" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <textarea id="sugNotes" rows="2" required placeholder="Correction or provenance notes *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
+        <input id="sugSubmitterName" type="text" placeholder="Your Name (Optional)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        <div id="suggestStatusMsg" class="text-xs font-mono text-hazard-400"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSuggestModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
+          <button type="submit" id="suggestSubmitBtn" class="px-5 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs">Submit for Curator Review</button>
         </div>
       </form>
     </div>
@@ -87,94 +408,545 @@
 
   <script>
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
-    let patches = [];
+    const PUBLIC_INTAKE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+    const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
+    const HEART_STORAGE_KEY = 'magb_patch_archive_heart_counts_v1';
 
-    function normalizeImg(url) {
-      const m = (url || '').match(/\/d\/([a-zA-Z0-9_-]+)/) || (url || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1000` : (url || '');
+    const CITY_COORDINATES = {
+      'boston, united states': [42.3601, -71.0589],
+      'worcester, united states': [42.2626, -71.8023],
+      'new york, united states': [40.7128, -74.006],
+      'chicago, united states': [41.8781, -87.6298],
+      'london, united kingdom': [51.5072, -0.1276],
+      'toronto, canada': [43.6532, -79.3832]
+    };
+
+    let allPatches = [];
+    let filteredPatches = [];
+    let currentPage = 1;
+    let spotlightIndex = 0;
+    let heartLimit = 10;
+    let mapInstance = null;
+    let mapMarkersLayer = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
+    function getHearts() {
+      try {
+        return JSON.parse(localStorage.getItem(HEART_STORAGE_KEY) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveHearts(map) {
+      localStorage.setItem(HEART_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function toggleHeart(id) {
+      const hearts = getHearts();
+      hearts[id] = (hearts[id] || 0) + 1;
+      saveHearts(hearts);
+      renderAll();
+    }
+
+    function normalizeImageUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = rawUrl.trim();
+      const idMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return 'https://lh3.googleusercontent.com/d/' + idMatch[1] + '=w1000';
+      }
+      return trimmed;
+    }
+
+    function getFallbackImageUrl(rawUrl) {
+      const idMatch = (rawUrl || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (idMatch && idMatch[1]) {
+        return 'https://drive.google.com/thumbnail?id=' + idMatch[1] + '&sz=w1000';
+      }
+      return '';
+    }
+
+    function setActivePage(page) {
+      document.querySelectorAll('.view-section').forEach(function(sec) { sec.classList.add('hidden'); });
+      const target = document.getElementById('view-' + page);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(function(btn) {
+        const active = btn.dataset.nav === page;
+        btn.className = active
+          ? 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-ecto-500 text-black shadow'
+          : 'nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800 transition';
+      });
+
+      if (page === 'map') {
+        setTimeout(function() {
+          initOrUpdateMap();
+          if (mapInstance) mapInstance.invalidateSize();
+        }, 60);
+      }
+    }
+
+    function loadCatalog() {
+      if (typeof Papa === 'undefined') {
+        document.getElementById('statusText').textContent = 'CSV parser failed to load.';
+        return;
+      }
+      Papa.parse(LIVE_CSV_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          const rows = results.data || [];
+          allPatches = rows
+            .filter(function(r) { return r['Title'] && r['Image URL']; })
+            .map(function(r, idx) {
+              const rawImg = (r['Image URL'] || '').trim();
+              return {
+                id: 'patch_' + idx + '_' + (r['Title'] || '').slice(0, 18).replace(/[^a-zA-Z0-9_]/g, '_'),
+                index: idx,
+                title: (r['Title'] || '').trim(),
+                franchise: (r['Franchise'] || '').trim(),
+                city: (r['City'] || '').trim(),
+                state: (r['State'] || '').trim(),
+                country: (r['Country'] || '').trim(),
+                category: (r['Category'] || 'Commemorative').trim(),
+                year: (r['Year'] || '').trim(),
+                dimensions: (r['Dimensions'] || '').trim(),
+                construction: (r['Construction'] || '').trim(),
+                imageUrl: normalizeImageUrl(rawImg),
+                fallbackUrl: getFallbackImageUrl(rawImg),
+                description: (r['Description'] || '').trim(),
+                keywords: (r['Keywords'] || '').trim(),
+                directoryUrl: (r['Directory URL'] || '').trim()
+              };
+            });
+
+          document.getElementById('headerCountBadge').textContent = allPatches.length + ' Specimens';
+          document.getElementById('statusBanner').classList.add('hidden');
+          populateFilterDropdowns();
+          populateSuggestPatchDropdown('');
+          renderAll();
+        },
+        error: function(err) {
+          document.getElementById('statusText').textContent = 'Unable to reach the live Google Sheet CSV feed.';
+          console.error(err);
+        }
+      });
+    }
+
+    function populateFilterDropdowns() {
+      const fillSelect = function(id, values, defaultLabel) {
+        const sel = document.getElementById(id);
+        const current = sel.value;
+        sel.innerHTML = '<option value="">' + defaultLabel + '</option>';
+        Array.from(new Set(values.filter(Boolean))).sort(function(a, b) { return a.localeCompare(b); }).forEach(function(v) {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          sel.appendChild(opt);
+        });
+        sel.value = current;
+      };
+      fillSelect('categoryFilter', allPatches.map(function(p) { return p.category; }), 'All Categories');
+      fillSelect('franchiseFilter', allPatches.map(function(p) { return p.franchise; }), 'All Franchises');
+      fillSelect('countryFilter', allPatches.map(function(p) { return p.country; }), 'All Countries');
+      fillSelect('cityFilter', allPatches.map(function(p) { return p.city; }), 'All Cities');
+    }
+
+    function updateStats() {
+      const heartsMap = getHearts();
+      const totalHearts = Object.values(heartsMap).reduce(function(acc, v) { return acc + (Number(v) || 0); }, 0);
+      document.getElementById('statTotal').textContent = allPatches.length;
+      document.getElementById('statFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
+      document.getElementById('statCountries').textContent = new Set(allPatches.map(function(p) { return p.country; }).filter(Boolean)).size;
+      document.getElementById('statCities').textContent = new Set(allPatches.map(function(p) { return p.city; }).filter(Boolean)).size;
+      document.getElementById('heroStatSpecimens').textContent = allPatches.length;
+      document.getElementById('heroStatFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
+      document.getElementById('heroStatRegions').textContent = new Set(allPatches.map(function(p) { return (p.state || p.country || '').trim(); }).filter(Boolean)).size;
+      document.getElementById('heroStatHearts').textContent = totalHearts;
+    }
+
+    function getSpotlightItems() {
+      const preferred = allPatches.filter(function(p) { return p.franchise; });
+      return (preferred.length >= 10 ? preferred : allPatches).slice(0, 10);
+    }
+
+    function stepSpotlight(delta) {
+      const items = getSpotlightItems();
+      if (!items.length) return;
+      spotlightIndex = (spotlightIndex + delta + items.length) % items.length;
+      renderSpotlight();
+    }
+
+    function renderSpotlight() {
+      const items = getSpotlightItems();
+      if (!items.length) return;
+      const item = items[spotlightIndex % items.length];
+      const hearts = getHearts()[item.id] || 0;
+      const origin = [item.city, item.state, item.country].filter(Boolean).join(', ') || 'Archive Specimen';
+
+      document.getElementById('spotlightHero').innerHTML =
+        '<div class="lg:col-span-5 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-6">' +
+          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(item.fallbackUrl) + '\')this.src=\'' + escapeHtml(item.fallbackUrl) + '\'" alt="' + escapeHtml(item.title) + '" class="max-h-72 w-auto object-contain" />' +
+        '</div>' +
+        '<div class="lg:col-span-7 space-y-4">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">' + escapeHtml(item.category) + '</span>' +
+            '<span class="text-xs font-mono text-slate-400">' + escapeHtml(origin) + '</span>' +
+          '</div>' +
+          '<h3 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">' + escapeHtml(item.title) + '</h3>' +
+          '<div class="text-sm font-semibold text-hazard-400">' + escapeHtml(item.franchise || 'Unassigned') + '</div>' +
+          '<p class="text-slate-300 text-sm sm:text-base leading-relaxed">' + escapeHtml(item.description || 'Verified physical specimen in the MAGB vault.') + '</p>' +
+          '<div class="flex flex-wrap items-center gap-3 pt-2">' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">Inspect Specimen</button>' +
+            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">&hearts; Heart (' + hearts + ')</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('spotlightStrip').innerHTML = items.map(function(p, i) {
+        return '<button type="button" onclick="spotlightIndex=' + i + ';renderSpotlight()" class="rounded-xl p-1.5 border transition bg-vault-900 ' +
+          (i === spotlightIndex ? 'border-ecto-400 ring-2 ring-ecto-500/30' : 'border-vault-800 opacity-70 hover:opacity-100') + '">' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" alt="' + escapeHtml(p.title) + '" class="w-full h-14 object-contain" loading="lazy" />' +
+        '</button>';
+      }).join('');
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const fran = document.getElementById('franchiseFilter').value;
+      const country = document.getElementById('countryFilter').value;
+      const city = document.getElementById('cityFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+      const hearts = getHearts();
+
+      filteredPatches = allPatches.filter(function(p) {
+        if (cat && p.category !== cat) return false;
+        if (fran && p.franchise !== fran) return false;
+        if (country && p.country !== country) return false;
+        if (city && p.city !== city) return false;
+        if (q) {
+          const hay = (p.title + ' ' + p.franchise + ' ' + p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'title-asc') filteredPatches.sort(function(a, b) { return a.title.localeCompare(b.title); });
+      else if (sort === 'title-desc') filteredPatches.sort(function(a, b) { return b.title.localeCompare(a.title); });
+      else if (sort === 'year-desc') filteredPatches.sort(function(a, b) { return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0); });
+      else if (sort === 'year-asc') filteredPatches.sort(function(a, b) { return (parseInt(a.year, 10) || 0) - (parseInt(b.year, 10) || 0); });
+      else if (sort === 'hearts-desc') filteredPatches.sort(function(a, b) { return (hearts[b.id] || 0) - (hearts[a.id] || 0); });
+
+      currentPage = 1;
+      renderVault();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('franchiseFilter').value = '';
+      document.getElementById('countryFilter').value = '';
+      document.getElementById('cityFilter').value = '';
+      document.getElementById('sortSelect').value = 'default';
+      applyFilters();
+    }
+
+    function renderPatchCard(p) {
+      const hearts = getHearts()[p.id] || 0;
+      const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
+      return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
+        '<div class="relative bg-vault-950 h-52 flex items-center justify-center p-4 cursor-pointer" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')">' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-44 w-auto object-contain" loading="lazy" />' +
+          '<span class="absolute top-3 left-3 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700">' + escapeHtml(p.category) + '</span>' +
+        '</div>' +
+        '<div class="p-4 flex-1 flex flex-col justify-between space-y-3">' +
+          '<div>' +
+            '<h3 onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="font-bold text-white text-sm leading-snug hover:text-ecto-400 cursor-pointer line-clamp-2">' + escapeHtml(p.title) + '</h3>' +
+            (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-1 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
+            (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
+          '</div>' +
+          '<div class="pt-2.5 border-t border-vault-800 flex items-center justify-between gap-2">' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-3 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Inspect</button>' +
+            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" class="px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-xs font-mono text-rose-400 transition">&hearts; ' + hearts + '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function renderVault() {
+      const pageSizeVal = document.getElementById('pageSizeSelect').value;
+      const total = filteredPatches.length;
+      const pageSize = pageSizeVal === 'all' ? Math.max(total, 1) : parseInt(pageSizeVal, 10);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = filteredPatches.slice(start, start + pageSize);
+
+      document.getElementById('vaultResultCount').textContent =
+        'Showing ' + (total ? start + 1 : 0) + '–' + Math.min(start + pageSize, total) + ' of ' + total + ' specimens';
+
+      document.getElementById('vaultGrid').innerHTML = slice.length
+        ? slice.map(renderPatchCard).join('')
+        : '<div class="col-span-full text-center py-16 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No patches match your current filter criteria.</div>';
+
+      const pagerHtml = totalPages <= 1 ? '' :
+        '<button type="button" ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="currentPage--;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Prev</button>' +
+        '<span class="px-2 text-slate-400">Page ' + currentPage + ' / ' + totalPages + '</span>' +
+        '<button type="button" ' + (currentPage === totalPages ? 'disabled' : '') + ' onclick="currentPage++;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Next</button>';
+
+      document.getElementById('paginationTop').innerHTML = pagerHtml;
+      document.getElementById('paginationBottom').innerHTML = pagerHtml;
+    }
+
+    function setHeartLimit(n) {
+      heartLimit = n;
+      renderHearted();
+    }
+
+    function renderHearted() {
+      [5, 10].forEach(function(n) {
+        const btn = document.getElementById('heartBtn' + n);
+        if (!btn) return;
+        btn.className = heartLimit === n
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
+      });
+      const hearts = getHearts();
+      const ranked = allPatches
+        .map(function(p) { return Object.assign({}, p, { count: hearts[p.id] || 0 }); })
+        .filter(function(p) { return p.count > 0; })
+        .sort(function(a, b) { return b.count - a.count; })
+        .slice(0, heartLimit);
+
+      document.getElementById('heartedGrid').innerHTML = ranked.length
+        ? ranked.map(renderPatchCard).join('')
+        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearts recorded yet.</div>';
+    }
+
+    function setMapRegion(region) {
+      if (!mapInstance) return;
+      const views = {
+        world: { center: [24, -15], zoom: 2 },
+        na: { center: [39, -96], zoom: 4 },
+        eu: { center: [49, 10], zoom: 4 },
+        apac: { center: [25, 118], zoom: 3 }
+      };
+      const v = views[region] || views.world;
+      mapInstance.setView(v.center, v.zoom, { animate: true });
+    }
+
+    function initOrUpdateMap() {
+      if (typeof L === 'undefined') return;
+      if (!mapInstance) {
+        mapInstance = L.map('patchMap', { worldCopyJump: true, minZoom: 1, maxZoom: 12 }).setView([24, -15], 2);
+        mapMarkersLayer = L.layerGroup().addTo(mapInstance);
+      }
+      mapMarkersLayer.clearLayers();
+      const groups = {};
+      allPatches.forEach(function(p) {
+        if (!p.city || !p.country) return;
+        const key = (p.city + ', ' + p.country).toLowerCase();
+        const coords = CITY_COORDINATES[key];
+        if (!coords) return;
+        if (!groups[key]) groups[key] = { city: p.city, state: p.state, country: p.country, coords: coords, patches: [] };
+        groups[key].patches.push(p);
+      });
+      const keys = Object.keys(groups);
+      document.getElementById('mapSummaryBadge').textContent = keys.length + ' Mapped Locations';
+      keys.forEach(function(k) {
+        const g = groups[k];
+        L.circleMarker(g.coords, {
+          radius: Math.min(6 + g.patches.length * 1.4, 18),
+          fillColor: '#22c55e',
+          color: '#eab308',
+          weight: 1.5,
+          opacity: 0.95,
+          fillOpacity: 0.78
+        }).bindPopup('<strong>' + escapeHtml(g.city) + '</strong><br/>' + g.patches.length + ' Specimen(s)').addTo(mapMarkersLayer);
+      });
+      document.getElementById('mapCityList').innerHTML = Object.values(groups).map(function(g) {
+        return '<div class="px-3 py-2 rounded-xl bg-vault-950 border border-vault-800 flex items-center justify-between text-xs">' +
+          '<span class="font-bold text-white">' + escapeHtml([g.city, g.country].filter(Boolean).join(', ')) + '</span>' +
+          '<span class="font-mono text-ecto-400">' + g.patches.length + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    function openInspectModal(id) {
+      const p = allPatches.find(function(item) { return item.id === id; });
+      if (!p) return;
+      const hearts = getHearts()[p.id] || 0;
+      document.getElementById('modalCategoryBadge').textContent = p.category;
+      document.getElementById('modalImage').src = p.imageUrl;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalFranchise').textContent = p.franchise || 'Unassigned';
+      document.getElementById('modalDescription').textContent = p.description || 'No archival notes recorded.';
+      document.getElementById('modalOrigin').textContent = [p.city, p.state, p.country].filter(Boolean).join(', ') || 'Unspecified';
+      document.getElementById('modalYear').textContent = p.year || '—';
+      document.getElementById('modalDimensions').textContent = p.dimensions || '—';
+      document.getElementById('modalConstruction').textContent = p.construction || 'Pending Inspection';
+      document.getElementById('modalHeartLabel').textContent = 'Heart Specimen (' + hearts + ')';
+      document.getElementById('modalHeartBtn').onclick = function() {
+        toggleHeart(p.id);
+        openInspectModal(p.id);
+      };
+      const el = document.getElementById('inspectModal');
       el.classList.remove('hidden');
-      el.classList.add('flex');
+      el.style.display = 'flex';
     }
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
+    function closeInspectModal(e) {
+      if (!e || e.target.id === 'inspectModal') {
+        const el = document.getElementById('inspectModal');
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
     }
 
-    async function submitIntake(e, action) {
+    function openTradeModal() {
+      document.getElementById('tradeStatusMsg').textContent = '';
+      const el = document.getElementById('tradeModal');
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+    }
+
+    function closeTradeModal(e) {
+      if (!e || e.target.id === 'tradeModal') {
+        const el = document.getElementById('tradeModal');
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
+    }
+
+    async function submitTradeRequest(e) {
       e.preventDefault();
-      const payload = action === 'submitTrade'
-        ? {
+      const status = document.getElementById('tradeStatusMsg');
+      status.textContent = 'Sending trade request...';
+      try {
+        const res = await fetch(PUBLIC_INTAKE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
             action: 'submitTrade',
+            submittedAt: new Date().toISOString(),
+            notifyEmails: CURATOR_ALERT_EMAILS,
             name: document.getElementById('tradeName').value.trim(),
             email: document.getElementById('tradeEmail').value.trim(),
             franchise: document.getElementById('tradeFranchise').value.trim(),
-            patchOffered: document.getElementById('tradeOffered').value.trim()
-          }
-        : {
-            action: 'submitSuggestion',
-            suggestion: {
-              patchTitle: document.getElementById('sugTitle').value.trim(),
-              proposedFranchise: document.getElementById('sugFranchise').value.trim(),
-              notes: document.getElementById('sugNotes').value.trim()
-            }
-          };
-
-      const statusEl = document.getElementById(action === 'submitTrade' ? 'tradeStatus' : 'suggestStatus');
-      statusEl.textContent = 'Sending...';
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+            location: document.getElementById('tradeLocation').value.trim(),
+            patchOffered: document.getElementById('tradePatchOffered').value.trim(),
+            notes: document.getElementById('tradeNotes').value.trim()
+          })
         });
         const data = await res.json();
-        statusEl.textContent = data.ok ? 'Submitted successfully.' : ('Error: ' + (data.error || 'Failed'));
+        status.textContent = data.ok ? 'Trade request received!' : ('Error: ' + (data.error || 'Failed'));
       } catch (err) {
-        statusEl.textContent = 'Submitted or queued.';
+        status.textContent = 'Unable to reach endpoint right now.';
       }
     }
 
-    function renderCatalog() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const list = patches.filter(p => !q || `${p.title} ${p.franchise} ${p.city} ${p.country}`.toLowerCase().includes(q));
-      document.getElementById('catalogCount').textContent = `${list.length} Specimens`;
-      document.getElementById('patchGrid').innerHTML = list.map(p => `
-        <article class="rounded-2xl bg-vault-850 border border-vault-700 overflow-hidden flex flex-col">
-          <div class="bg-vault-950 h-48 flex items-center justify-center p-4">
-            <img src="${p.imageUrl}" alt="${p.title}" class="max-h-40 w-auto object-contain" loading="lazy" />
-          </div>
-          <div class="p-4 space-y-1">
-            <h2 class="font-bold text-white text-sm">${p.title}</h2>
-            <p class="text-xs text-ecto-400">${p.franchise || 'Unassigned'}</p>
-            <p class="text-xs text-slate-400">${[p.city, p.state, p.country].filter(Boolean).join(', ')}</p>
-          </div>
-        </article>
-      `).join('');
+    function populateSuggestPatchDropdown(filterText) {
+      const sel = document.getElementById('suggestPatchSelect');
+      const q = (filterText || '').trim().toLowerCase();
+      sel.innerHTML = '<option value="">-- Choose a Patch from the Archive --</option>';
+      allPatches.forEach(function(p) {
+        if (q && (p.title + ' ' + p.franchise).toLowerCase().indexOf(q) === -1) return;
+        const opt = document.createElement('option');
+        opt.value = String(p.index);
+        opt.textContent = 'Row #' + (p.index + 2) + ': ' + p.title;
+        sel.appendChild(opt);
+      });
     }
 
-    Papa.parse(LIVE_CSV_URL, {
-      download: true,
-      header: true,
-      skipEmptyLines: true,
-      complete: function(res) {
-        patches = (res.data || []).filter(r => r['Title'] && r['Image URL']).map(r => ({
-          title: (r['Title'] || '').trim(),
-          franchise: (r['Franchise'] || '').trim(),
-          city: (r['City'] || '').trim(),
-          state: (r['State'] || '').trim(),
-          country: (r['Country'] || '').trim(),
-          imageUrl: normalizeImg((r['Image URL'] || '').trim())
-        }));
-        renderCatalog();
+    function onSuggestPatchChange() {
+      const val = document.getElementById('suggestPatchSelect').value;
+      const p = allPatches[Number(val)];
+      if (!p) return;
+      document.getElementById('sugFranchise').value = p.franchise || '';
+      document.getElementById('sugCategory').value = p.category || '';
+      document.getElementById('sugCity').value = p.city || '';
+      document.getElementById('sugState').value = p.state || '';
+      document.getElementById('sugCountry').value = p.country || '';
+    }
+
+    function openSuggestModal() {
+      document.getElementById('suggestStatusMsg').textContent = '';
+      populateSuggestPatchDropdown('');
+      const el = document.getElementById('suggestModal');
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+    }
+
+    function closeSuggestModal(e) {
+      if (!e || e.target.id === 'suggestModal') {
+        const el = document.getElementById('suggestModal');
+        el.classList.add('hidden');
+        el.style.display = 'none';
       }
+    }
+
+    async function submitPatchSuggestion(e) {
+      e.preventDefault();
+      const val = document.getElementById('suggestPatchSelect').value;
+      const p = allPatches[Number(val)];
+      if (!p) return;
+      const status = document.getElementById('suggestStatusMsg');
+      status.textContent = 'Submitting update...';
+      try {
+        const res = await fetch(PUBLIC_INTAKE_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submitSuggestion',
+            suggestion: {
+              id: 'sug_' + Date.now(),
+              status: 'Pending',
+              submittedAt: new Date().toISOString(),
+              notifyEmails: CURATOR_ALERT_EMAILS,
+              sheetRow: p.index + 2,
+              patchTitle: p.title,
+              proposedFranchise: document.getElementById('sugFranchise').value.trim(),
+              proposedCategory: document.getElementById('sugCategory').value.trim(),
+              proposedCity: document.getElementById('sugCity').value.trim(),
+              proposedState: document.getElementById('sugState').value.trim(),
+              proposedCountry: document.getElementById('sugCountry').value.trim(),
+              notes: document.getElementById('sugNotes').value.trim(),
+              submitterName: document.getElementById('sugSubmitterName').value.trim() || 'Visitor'
+            }
+          })
+        });
+        const data = await res.json();
+        status.textContent = data.ok ? 'Update submitted for curator review!' : ('Error: ' + (data.error || 'Failed'));
+      } catch (err) {
+        status.textContent = 'Unable to reach endpoint right now.';
+      }
+    }
+
+    function renderAll() {
+      updateStats();
+      renderSpotlight();
+      applyFilters();
+      renderHearted();
+    }
+
+    ['searchInput', 'categoryFilter', 'franchiseFilter', 'countryFilter', 'cityFilter', 'sortSelect'].forEach(function(id) {
+      document.getElementById(id).addEventListener('input', applyFilters);
+      document.getElementById(id).addEventListener('change', applyFilters);
     });
+    document.getElementById('pageSizeSelect').addEventListener('change', renderVault);
+
+    setActivePage('vault');
+    loadCatalog();
   </script>
 </body>
 </html>

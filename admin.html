@@ -26,31 +26,52 @@
   <header class="bg-vault-900 border-b border-vault-700 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <img src="images/MassGhostbusters_BlackGlow.jpg" alt="Massachusetts Ghostbusters" class="h-10 w-auto object-contain" />
+        <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-10 w-auto object-contain" />
         <div>
           <h1 class="text-lg font-extrabold text-white">Curator Studio</h1>
           <p id="curatorSessionLabel" class="text-xs font-mono text-amber-300">Not signed in</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="signInCurator()" class="px-3.5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Sign In (Google Account)</button>
-        <button type="button" onclick="loadQueue()" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Refresh Queue</button>
+        <button type="button" onclick="switchTab('editor')" id="tabEditorBtn" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Edit Rows</button>
+        <button type="button" onclick="switchTab('reviews')" id="tabReviewsBtn" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Review Queue</button>
+        <button type="button" onclick="switchTab('upload')" id="tabUploadBtn" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">+ Upload Patch</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-    <section class="rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-3">
-      <h2 class="text-sm font-bold uppercase tracking-wider text-hazard-400">Pending Submissions &amp; Trades</h2>
+    <section id="panel-editor" class="rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-ecto-400">Catalog Rows</h2>
+        <input id="adminSearch" type="text" oninput="renderRows()" placeholder="Filter rows..." class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs text-white" />
+      </div>
+      <div id="catalogRowsList" class="divide-y divide-vault-800 text-xs"></div>
+    </section>
+
+    <section id="panel-reviews" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-hazard-400">Pending Submissions &amp; Trades</h2>
+        <button type="button" onclick="loadQueue()" class="px-3 py-1.5 rounded-lg bg-vault-900 border border-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
+      </div>
       <div id="queueOutput" class="text-xs font-mono text-slate-300">Sign in with david@maghostbusters.com or josh@maghostbusters.com to view queue.</div>
     </section>
 
-    <section class="rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ecto-400">Catalog Rows</h2>
-        <span id="rowCountBadge" class="text-xs font-mono text-slate-400">0 rows</span>
-      </div>
-      <div id="catalogRowsList" class="divide-y divide-vault-800 text-xs"></div>
+    <section id="panel-upload" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-6 max-w-2xl space-y-4">
+      <h2 class="text-lg font-extrabold text-white">Upload New Patch</h2>
+      <form id="uploadForm" onsubmit="submitUpload(event)" class="space-y-3 text-sm">
+        <input id="upFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
+        <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <input id="upFranchise" type="text" placeholder="Franchise / Division" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="upCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upState" type="text" placeholder="State" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upCountry" type="text" value="United States" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <div id="uploadStatus" class="text-xs font-mono text-ecto-400"></div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Upload &amp; Append Row</button>
+      </form>
     </section>
   </main>
 
@@ -58,11 +79,21 @@
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
     const ALLOWED_CURATORS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
+
     let curatorEmail = sessionStorage.getItem('magb_curator_email') || '';
+    let allRows = [];
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function updateSessionLabel() {
       document.getElementById('curatorSessionLabel').textContent = curatorEmail
-        ? `Signed in: ${curatorEmail}`
+        ? 'Signed in: ' + curatorEmail
         : 'Not signed in (david@maghostbusters.com or josh@maghostbusters.com)';
     }
 
@@ -70,7 +101,7 @@
       const input = prompt('Enter authorized curator Google email:', curatorEmail || 'david@maghostbusters.com');
       if (!input) return;
       const clean = input.trim().toLowerCase();
-      if (!ALLOWED_CURATORS.includes(clean)) {
+      if (ALLOWED_CURATORS.indexOf(clean) === -1) {
         alert('Only david@maghostbusters.com and josh@maghostbusters.com are authorized.');
         return;
       }
@@ -78,6 +109,28 @@
       sessionStorage.setItem('magb_curator_email', curatorEmail);
       updateSessionLabel();
       loadQueue();
+    }
+
+    function switchTab(tab) {
+      ['editor', 'reviews', 'upload'].forEach(function(t) {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'reviews') loadQueue();
+    }
+
+    function renderRows() {
+      const q = (document.getElementById('adminSearch').value || '').trim().toLowerCase();
+      const filtered = allRows.filter(function(r, idx) {
+        if (!q) return true;
+        return ((idx + 2) + ' ' + (r['Title'] || '') + ' ' + (r['Franchise'] || '')).toLowerCase().indexOf(q) !== -1;
+      });
+      document.getElementById('catalogRowsList').innerHTML = filtered.slice(0, 100).map(function(r, i) {
+        return '<div class="py-2 flex items-center justify-between gap-3">' +
+          '<span class="font-mono text-slate-400">#' + (i + 2) + '</span>' +
+          '<span class="font-semibold text-white flex-1 truncate">' + escapeHtml(r['Title'] || '') + '</span>' +
+          '<span class="text-ecto-400 truncate">' + escapeHtml(r['Franchise'] || '—') + '</span>' +
+        '</div>';
+      }).join('');
     }
 
     async function loadQueue() {
@@ -89,15 +142,57 @@
         const res = await fetch(SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'getQueue', curatorEmail })
+          body: JSON.stringify({ action: 'getQueue', curatorEmail: curatorEmail })
         });
         const data = await res.json();
         out.textContent = data.ok
-          ? `Pending Updates: ${(data.suggestions || []).length} | Pending Trades: ${(data.trades || []).length}`
+          ? 'Pending Updates: ' + (data.suggestions || []).length + ' | Pending Trades: ' + (data.trades || []).length
           : ('Error: ' + (data.error || 'Unauthorized'));
       } catch (err) {
         out.textContent = 'Unable to reach Apps Script endpoint.';
       }
+    }
+
+    async function submitUpload(e) {
+      e.preventDefault();
+      if (!curatorEmail) {
+        signInCurator();
+        if (!curatorEmail) return;
+      }
+      const file = document.getElementById('upFile').files[0];
+      if (!file) return;
+      const status = document.getElementById('uploadStatus');
+      status.textContent = 'Reading image...';
+      const reader = new FileReader();
+      reader.onload = async function() {
+        const base64Data = String(reader.result || '').split(',')[1] || '';
+        status.textContent = 'Uploading...';
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadPatch',
+              curatorEmail: curatorEmail,
+              fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
+              mimeType: file.type || 'image/jpeg',
+              base64Data: base64Data,
+              row: {
+                Title: document.getElementById('upTitle').value.trim(),
+                Franchise: document.getElementById('upFranchise').value.trim(),
+                City: document.getElementById('upCity').value.trim(),
+                State: document.getElementById('upState').value.trim(),
+                Country: document.getElementById('upCountry').value.trim()
+              }
+            })
+          });
+          const data = await res.json();
+          status.textContent = data.ok ? 'Uploaded! Row #' + (data.sheetRow || '') : ('Error: ' + (data.error || 'Failed'));
+        } catch (err) {
+          status.textContent = 'Upload failed.';
+        }
+      };
+      reader.readAsDataURL(file);
     }
 
     Papa.parse(LIVE_CSV_URL, {
@@ -105,15 +200,8 @@
       header: true,
       skipEmptyLines: true,
       complete: function(res) {
-        const rows = res.data || [];
-        document.getElementById('rowCountBadge').textContent = `${rows.length} rows`;
-        document.getElementById('catalogRowsList').innerHTML = rows.slice(0, 50).map((r, i) => `
-          <div class="py-2 flex items-center justify-between gap-3">
-            <span class="font-mono text-slate-400">#${i + 2}</span>
-            <span class="font-semibold text-white flex-1 truncate">${(r['Title'] || '').trim()}</span>
-            <span class="text-ecto-400 truncate">${(r['Franchise'] || '—').trim()}</span>
-          </div>
-        `).join('');
+        allRows = res.data || [];
+        renderRows();
       }
     });
 
