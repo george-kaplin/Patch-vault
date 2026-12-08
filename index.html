@@ -727,13 +727,131 @@
     const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
 
+    const EXACT_LOCATION_COORDINATES = {
+      'worcester, massachusetts, united states': [42.2626, -71.8023],
+      'new york, new york, united states': [40.7128, -74.0060],
+      'springfield, massachusetts, united states': [42.1015, -72.5898],
+      'boston, massachusetts, united states': [42.3601, -71.0589],
+      'auburn, massachusetts, united states': [42.1965, -71.8359],
+      'north providence, rhode island, united states': [41.8501, -71.4662],
+      'los angeles, california, united states': [34.0522, -118.2437],
+      'alicante, valencia, spain': [38.3452, -0.4810],
+      'pawtucket, rhode island, united states': [41.8787, -71.3826],
+      'summerville, oklahoma, united states': [34.9226, -94.6880],
+      'burlington, vermont, united states': [44.4759, -73.2121],
+      'phoenix, arizona, united states': [33.4484, -112.0740],
+      'little rock, arkansas, united states': [34.7465, -92.2896],
+      'houston, texas, united states': [29.7604, -95.3698],
+      'mexico city, cdmx, mexico': [19.4326, -99.1332],
+      'cleveland, ohio, united states': [41.4993, -81.6944],
+      'boise, idaho, united states': [43.6150, -116.2023],
+      'southend-on-sea, essex, united kingdom': [51.5459, 0.7077],
+      'fredericksburg, virginia, united states': [38.3032, -77.4605],
+      'las vegas, nevada, united states': [36.1716, -115.1391],
+      'culver city, california, united states': [34.0211, -118.3965],
+      'london, england, united kingdom': [51.5072, -0.1276],
+      'norwich, norfolk, united kingdom': [52.6309, 1.2974],
+      'edgartown, massachusetts, united states': [41.3887, -70.5136],
+      'sleepy hollow, new york, united states': [41.0857, -73.8585],
+      'billund / boston, massachusetts, united states': [42.3601, -71.0589],
+      'lexington, massachusetts, united states': [42.4430, -71.2290],
+      'philadelphia, pennsylvania, united states': [39.9526, -75.1652],
+      'detroit, michigan, united states': [42.3314, -83.0458],
+      'charlotte, north carolina, united states': [35.2271, -80.8431],
+      'chicago, illinois, united states': [41.8781, -87.6298],
+      'rosemont, illinois, united states': [41.9837, -87.8629],
+      'antofagasta, antofagasta, chile': [-23.6509, -70.3975],
+      'deland, florida, united states': [29.0283, -81.3031],
+      'baltimore, maryland, united states': [39.2904, -76.6122],
+      'san jose, california, united states': [37.3382, -121.8863],
+      'san francisco, california, united states': [37.7749, -122.4194],
+      'des moines, iowa, united states': [41.5868, -93.6250],
+      'great falls, montana, united states': [47.5053, -111.3008],
+      'newport, rhode island, united states': [41.4901, -71.3128],
+      'providence, rhode island, united states': [41.8240, -71.4128],
+      'goffstown, new hampshire, united states': [43.0187, -71.6004],
+      'newark, new jersey, united states': [40.7357, -74.1724],
+      'rome, lazio, italy': [41.9028, 12.4964],
+      'denver, colorado, united states': [39.7392, -104.9903],
+      'seattle, washington, united states': [47.6062, -122.3321],
+      'inverness, scotland, united kingdom': [57.4778, -4.2247],
+      'vienna, vienna, austria': [48.2082, 16.3738],
+      'memphis, tennessee, united states': [35.1495, -90.0490],
+      'newbridge, wales, united kingdom': [51.6710, -3.1332],
+      'dublin, leinster, ireland': [53.3498, -6.2603],
+      'trenton, new jersey, united states': [40.2206, -74.7597],
+      'tokyo, kanto, japan': [35.6762, 139.6503],
+      'orlando, florida, united states': [28.5383, -81.3792],
+      'honolulu, hawaii, united states': [21.3069, -157.8583],
+      'topeka, kansas, united states': [39.0473, -95.6752],
+      'hong kong, hong kong, china': [22.3193, 114.1694],
+      'athens, attica, greece': [37.9838, 23.7275],
+      'charleston, west virginia, united states': [38.3498, -81.6326],
+      'carson city, nevada, united states': [39.1638, -119.7674],
+      'nashville, tennessee, united states': [36.1627, -86.7816],
+      'berlin, berlin, germany': [52.5200, 13.4050],
+      'oklahoma city, oklahoma, united states': [35.4676, -97.5164],
+      'atlanta, georgia, united states': [33.7490, -84.3880],
+      'ajax, ontario, canada': [43.8509, -79.0204],
+      'salt lake city, utah, united states': [40.7608, -111.8910],
+      'groton, connecticut, united states': [41.3501, -72.0784],
+      'kennewick, washington, united states': [46.2087, -119.1199],
+      'hill valley / worcester, california, united states': [34.0522, -118.2437],
+      'wilmington, delaware, united states': [39.7447, -75.5484],
+      'madrid, madrid, spain': [40.4168, -3.7038],
+      'dresden, saxony, germany': [51.0504, 13.7373],
+      'anchorage, alaska, united states': [61.2181, -149.9003],
+      'billings, montana, united states': [45.7833, -108.5007],
+      'daytona beach, florida, united states': [29.2108, -81.0228],
+      'adelaide, south australia, australia': [-34.9285, 138.6007],
+      'lansing, michigan, united states': [42.7325, -84.5555],
+      'leesburg, virginia, united states': [39.1157, -77.5636],
+      'bilbao, basque country, spain': [43.2630, -2.9350],
+      'fort collins, colorado, united states': [40.5853, -105.0844],
+      'bismarck, north dakota, united states': [46.8083, -100.7837],
+      'cape canaveral, florida, united states': [28.3922, -80.6077],
+      'montgomery, alabama, united states': [32.3792, -86.3077],
+      'jackson, mississippi, united states': [32.2988, -90.1848],
+      'hartford, connecticut, united states': [41.7658, -72.6734],
+      'gijon, asturias, spain': [43.5322, -5.6611],
+      'toronto, ontario, canada': [43.6532, -79.3832],
+      'montreal, quebec, canada': [45.5017, -73.5673],
+      'washington, district of columbia, united states': [38.9072, -77.0369],
+      'plymouth, massachusetts, united states': [41.9584, -70.6673],
+      'san juan, san juan, puerto rico': [18.4655, -66.1057],
+      'traverse city, michigan, united states': [44.7631, -85.6206],
+      'wytheville, virginia, united states': [36.9485, -81.0848],
+      'kansas city, missouri, united states': [39.0997, -94.5786],
+      'nottingham, east midlands, united kingdom': [52.9548, -1.1581],
+      'portland, maine, united states': [43.6591, -70.2568],
+      'leon, castile and leon, spain': [42.5987, -5.5671],
+      'guanajuato, guanajuato, mexico': [21.0190, -101.2574],
+      'queretaro, queretaro, mexico': [20.5888, -100.3899],
+      'halifax, nova scotia, canada': [44.6488, -63.5752],
+      'buffalo, new york, united states': [42.8864, -78.8784],
+      'bethlehem, pennsylvania, united states': [40.6259, -75.3705],
+      'livermore, california, united states': [37.6819, -121.7680],
+      'kuala lumpur, kuala lumpur, malaysia': [3.1390, 101.6869],
+      'barcelona, catalonia, spain': [41.3874, 2.1686],
+      'minneapolis, minnesota, united states': [44.9778, -93.2650],
+      'portland, oregon, united states': [45.5152, -122.6784],
+      'jacksonville, florida, united states': [30.3322, -81.6557],
+      'indianapolis, indiana, united states': [39.7684, -86.1581],
+      'springfield, illinois, united states': [39.7817, -89.6501],
+      'austin, texas, united states': [30.2672, -97.7431],
+      'paris, ile-de-france, france': [48.8566, 2.3522],
+      'maidstone, kent, united kingdom': [51.2704, 0.5227],
+      'anaheim, california, united states': [33.8366, -117.9143],
+      'huntsville, alabama, united states': [34.7304, -86.5861]
+    };
+
     const CITY_COORDINATES = {
       'boston, united states': [42.3601, -71.0589],
       'worcester, united states': [42.2626, -71.8023],
       'auburn, united states': [42.1965, -71.8359],
-      'new york, united states': [40.7128, -74.006],
+      'new york, united states': [40.7128, -74.0060],
       'chicago, united states': [41.8781, -87.6298],
-      'rosemont, united states': [41.9837, -87.8629],
+      'los angeles, united states': [34.0522, -118.2437],
       'london, united kingdom': [51.5072, -0.1276],
       'toronto, canada': [43.6532, -79.3832],
       'montreal, canada': [45.5017, -73.5673],
@@ -758,6 +876,12 @@
       'new zealand': [-40.9006, 174.8860],
       'mexico': [23.6345, -102.5528],
       'brazil': [-14.2350, -51.9253],
+      'chile': [-33.4489, -70.6693],
+      'china': [35.8617, 104.1954],
+      'greece': [39.0742, 21.8243],
+      'austria': [47.5162, 14.5501],
+      'malaysia': [4.2105, 101.9758],
+      'puerto rico': [18.2208, -66.5901],
       'iceland': [64.9631, -19.0208],
       'ireland': [53.1424, -7.6921],
       'netherlands': [52.1326, 5.2913],
@@ -1405,20 +1529,24 @@
     }
 
     function resolvePatchCoords(p, idx) {
-      const cityKey = ((p.city || '') + ', ' + (p.country || '')).trim().toLowerCase();
-      if (CITY_COORDINATES[cityKey]) return CITY_COORDINATES[cityKey];
+      const hasLocation = Boolean((p.city || '').trim() || (p.state || '').trim() || (p.country || '').trim());
+      if (!hasLocation) return null;
+
+      const fullKey = [p.city, p.state, p.country].map(function(s) { return String(s || '').trim().toLowerCase(); }).join(', ');
+      if (EXACT_LOCATION_COORDINATES[fullKey]) return EXACT_LOCATION_COORDINATES[fullKey];
+
+      const cityCountryKey = ((p.city || '') + ', ' + (p.country || '')).trim().toLowerCase();
+      if (CITY_COORDINATES[cityCountryKey]) return CITY_COORDINATES[cityCountryKey];
 
       const countryKey = (p.country || '').trim().toLowerCase();
       if (COUNTRY_COORDINATES[countryKey]) {
         const base = COUNTRY_COORDINATES[countryKey];
         const angle = (idx * 2.39996) % (Math.PI * 2);
-        const radius = 0.35 + ((idx % 7) * 0.18);
+        const radius = 0.12 + ((idx % 5) * 0.06);
         return [base[0] + Math.sin(angle) * radius, base[1] + Math.cos(angle) * radius];
       }
 
-      const lat = -35 + ((idx * 19) % 90);
-      const lng = -140 + ((idx * 37) % 280);
-      return [lat, lng];
+      return null;
     }
 
     function filterVaultByLocation(label) {
@@ -1458,10 +1586,15 @@
 
       mapMarkersLayer.clearLayers();
       const groups = {};
+      let unmappedCount = 0;
       allPatches.forEach(function(p, idx) {
-        const label = [p.city, p.state || p.country].filter(Boolean).join(', ') || ('Specimen #' + p.sheetRow);
-        const key = label.toLowerCase();
         const coords = resolvePatchCoords(p, idx);
+        if (!coords) {
+          unmappedCount++;
+          return;
+        }
+        const label = [p.city, p.state || p.country].filter(Boolean).join(', ');
+        const key = label.toLowerCase();
         if (!groups[key]) {
           groups[key] = { label: label, coords: coords, patches: [] };
         }
@@ -1471,7 +1604,7 @@
       const groupList = Object.values(groups).sort(function(a, b) { return b.patches.length - a.patches.length; });
       const totalPlottedPatches = groupList.reduce(function(sum, g) { return sum + g.patches.length; }, 0);
       document.getElementById('mapSummaryBadge').textContent =
-        totalPlottedPatches + ' Patches • ' + groupList.length + ' Locations';
+        totalPlottedPatches + ' Mapped • ' + groupList.length + ' Locations' + (unmappedCount ? (' • ' + unmappedCount + ' Unspecified') : '');
 
       groupList.forEach(function(g) {
         L.circleMarker(g.coords, {
