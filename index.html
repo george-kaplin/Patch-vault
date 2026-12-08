@@ -26,6 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -73,32 +74,53 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-4">
         <div class="flex flex-col items-start">
           <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-10 sm:h-12 w-auto object-contain" />
-          <div class="mt-1.5 flex items-center gap-2">
+          <div class="mt-1.5 flex flex-wrap items-center gap-2">
             <span class="text-xs sm:text-sm font-mono font-bold uppercase tracking-widest text-slate-200">PATCH CONTAINMENT VAULT</span>
             <span class="text-[11px] font-mono uppercase tracking-wider text-ecto-400">&bull; EST. 2015</span>
             <span id="headerCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-vault-900 text-slate-300 border border-vault-700">Loading...</span>
+            <span id="curatorBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-ecto-500/20 text-ecto-300 border border-ecto-500/40">CURATOR MODE</span>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <nav class="flex flex-wrap items-center gap-1.5 bg-vault-950 p-1.5 rounded-xl border border-vault-800" aria-label="Archive Sections">
             <button type="button" onclick="setActivePage('vault')" data-nav="vault" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Patch Vault</button>
-            <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Most Hearted</button>
+            <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Hearted</button>
             <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Global Map</button>
             <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Curator &amp; Lore</button>
           </nav>
-          <div class="flex items-center gap-1.5">
+
+          <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" onclick="openTradeModal()" class="px-2.5 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs shadow transition flex items-center gap-1">
-              <span>&#8644;</span><span>Request a Trade</span>
+              <span>&#8644;</span><span>Trade</span>
             </button>
             <button type="button" onclick="openSuggestModal()" class="px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 hover:text-yellow-300 font-semibold text-xs transition flex items-center gap-1">
-              <span>&#9998;</span><span>Submit an Update</span>
+              <span>&#9998;</span><span>Suggest Update</span>
             </button>
+            <div id="curatorGsiSlot"></div>
+            <button type="button" onclick="signOutCurator()" id="curatorSignOutBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-slate-300 text-xs font-semibold transition">Sign Out</button>
           </div>
         </div>
       </div>
     </div>
   </header>
+
+  <!-- Curator Toolbar (appears automatically when signed in as david@maghostbusters.com or josh@maghostbusters.com) -->
+  <div id="curatorToolbar" class="hidden bg-ecto-950/40 border-b border-ecto-500/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs font-mono text-ecto-300">
+        Curator Active: <strong id="curatorActiveEmail" class="text-white"></strong> — Edit buttons enabled on all patches.
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openUploadModal()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs shadow transition">
+          + Upload New Patch
+        </button>
+        <button type="button" onclick="openReviewQueueModal()" class="px-3.5 py-2 rounded-xl bg-vault-900 hover:bg-vault-800 border border-hazard-500/50 text-hazard-400 font-bold text-xs transition">
+          Review Queue <span id="queueCountPill" class="ml-1 px-1.5 py-0.5 rounded bg-hazard-500/20 text-yellow-300 font-mono">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <section class="mb-8 rounded-2xl bg-gradient-to-br from-vault-900 via-vault-850 to-vault-950 border border-vault-700/90 p-6 sm:p-8 shadow-xl">
@@ -112,7 +134,7 @@
       </h2>
 
       <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Click any patch photo to view a large specimen image.
+        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Click any patch photo to view a large image.
       </p>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-vault-800">
@@ -150,7 +172,7 @@
             <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Featured Containment Specimens</h2>
             <p class="text-slate-400 text-sm mt-1 max-w-2xl">
-              Click any patch image to open a large full-screen specimen view.
+              Click any patch image to open a large full-screen view.
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -182,6 +204,7 @@
         </div>
       </div>
 
+      <!-- Shared Search & Filter Controls -->
       <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-5 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-5">
@@ -316,7 +339,7 @@
     </section>
   </main>
 
-  <!-- Large Photo Lightbox Modal (opens when clicking any patch photo) -->
+  <!-- Large Photo Lightbox Modal -->
   <div id="photoLightboxModal" style="display: none;" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4" onclick="closePhotoLightbox(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950 gap-3">
@@ -340,7 +363,10 @@
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
         <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
-        <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="modalCuratorEditBtn" class="hidden px-3 py-1 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs">Edit Patch</button>
+          <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[82vh] overflow-y-auto">
         <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
@@ -366,7 +392,103 @@
     </div>
   </div>
 
-  <!-- Trade Modal -->
+  <!-- Curator Edit Patch Modal -->
+  <div id="editPatchModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeEditPatchModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Edit • Sheet Row <span id="editSheetRowLabel"></span></span>
+        <button type="button" onclick="closeEditPatchModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-6 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
+        <input id="editRowNumber" type="hidden" />
+        <div>
+          <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Title</label>
+          <input id="editTitle" type="text" required class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <input id="editFranchise" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <input id="editCategory" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <input id="editCity" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
+            <input id="editState" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <input id="editCountry" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-mono uppercase text-slate-400 mb-1">Description / Notes</label>
+          <textarea id="editDescription" rows="2" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white"></textarea>
+        </div>
+        <div id="editPatchStatus" class="text-xs font-mono text-ecto-400"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditPatchModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Curator Upload New Patch Modal -->
+  <div id="uploadModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeUploadModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Curator Vault Upload</span>
+        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <form id="uploadForm" onsubmit="submitPatchUpload(event)" class="p-6 space-y-3 text-sm">
+        <h3 class="text-xl font-extrabold text-white">Upload New Patch</h3>
+        <input id="upFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
+        <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="upFranchise" type="text" placeholder="Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+          <input id="upCategory" type="text" value="Commemorative" placeholder="Category" class="rounded-xl bg-vault-950 border border-vault-700 px-3.5 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="upCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upState" type="text" placeholder="State" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upCountry" type="text" value="United States" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <div id="uploadStatus" class="text-xs font-mono text-ecto-400"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Close</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Upload Patch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Curator Review Queue Modal -->
+  <div id="reviewQueueModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeReviewQueueModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Review Queue</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="loadReviewQueue()" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
+          <button type="button" onclick="closeReviewQueueModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        </div>
+      </div>
+      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div id="reviewQueueSummary" class="text-xs font-mono text-slate-300">Loading queue...</div>
+        <div id="reviewQueueItems" class="space-y-3 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Public Trade Modal -->
   <div id="tradeModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeTradeModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
@@ -388,13 +510,13 @@
         <div id="tradeStatusMsg" class="text-xs font-mono text-ecto-400"></div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
-          <button type="submit" id="tradeSubmitBtn" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Send Trade Request</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs">Send Trade Request</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Suggest Update Modal -->
+  <!-- Public Suggest Update Modal -->
   <div id="suggestModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeSuggestModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
@@ -421,7 +543,7 @@
         <div id="suggestStatusMsg" class="text-xs font-mono text-hazard-400"></div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeSuggestModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
-          <button type="submit" id="suggestSubmitBtn" class="px-5 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs">Submit for Curator Review</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs">Submit for Curator Review</button>
         </div>
       </form>
     </div>
@@ -429,9 +551,10 @@
 
   <script>
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
-    const PUBLIC_INTAKE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
+    const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
+    const ALLOWED_CURATORS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
     const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
-    // Stores boolean heart state per patch id (1 heart per patch in this browser, toggleable on/off)
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
 
     const CITY_COORDINATES = {
@@ -452,12 +575,94 @@
     let mapInstance = null;
     let mapMarkersLayer = null;
 
+    let curatorSession = null;
+    try {
+      curatorSession = JSON.parse(sessionStorage.getItem('magb_curator_google_session') || 'null');
+    } catch (e) {
+      curatorSession = null;
+    }
+
+    function isCuratorSignedIn() {
+      return Boolean(curatorSession && curatorSession.email && ALLOWED_CURATORS.indexOf(String(curatorSession.email).toLowerCase()) !== -1);
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function decodeJwtPayload(jwt) {
+      const parts = String(jwt || '').split('.');
+      if (parts.length < 2) throw new Error('Invalid token');
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+      return JSON.parse(atob(padded));
+    }
+
+    function handleCuratorGoogleCredential(response) {
+      try {
+        const claims = decodeJwtPayload(response.credential);
+        const email = String(claims.email || '').trim().toLowerCase();
+        if (ALLOWED_CURATORS.indexOf(email) === -1) {
+          alert('Access denied: ' + email + ' is not an authorized MAGB curator.');
+          signOutCurator();
+          return;
+        }
+        curatorSession = {
+          email: email,
+          name: claims.name || email,
+          idToken: response.credential
+        };
+        sessionStorage.setItem('magb_curator_google_session', JSON.stringify(curatorSession));
+        syncCuratorUI();
+        renderAll();
+        loadReviewQueue(true);
+      } catch (err) {
+        alert('Google Sign-In verification failed.');
+      }
+    }
+
+    function renderCuratorSignInButton() {
+      if (!(window.google && google.accounts && google.accounts.id)) return;
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleCuratorGoogleCredential
+      });
+      const slot = document.getElementById('curatorGsiSlot');
+      if (!slot) return;
+      slot.innerHTML = '';
+      if (!isCuratorSignedIn()) {
+        google.accounts.id.renderButton(slot, {
+          theme: 'outline',
+          size: 'medium',
+          text: 'signin'
+        });
+      }
+    }
+
+    function signOutCurator() {
+      curatorSession = null;
+      sessionStorage.removeItem('magb_curator_google_session');
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.disableAutoSelect();
+      }
+      syncCuratorUI();
+      renderCuratorSignInButton();
+      renderAll();
+    }
+
+    function syncCuratorUI() {
+      const signedIn = isCuratorSignedIn();
+      document.getElementById('curatorBadge').classList.toggle('hidden', !signedIn);
+      document.getElementById('curatorSignOutBtn').classList.toggle('hidden', !signedIn);
+      document.getElementById('curatorToolbar').classList.toggle('hidden', !signedIn);
+      document.getElementById('modalCuratorEditBtn').classList.toggle('hidden', !signedIn);
+      if (signedIn) {
+        document.getElementById('curatorActiveEmail').textContent = curatorSession.email;
+      }
     }
 
     function getHeartedMap() {
@@ -481,19 +686,14 @@
       return Boolean(getHeartedMap()[id]);
     }
 
-    // Single-heart toggle per patch so visitors cannot spam a million hearts on one patch
     function toggleHeart(id) {
       const hearts = getHeartedMap();
-      if (hearts[id]) {
-        delete hearts[id];
-      } else {
-        hearts[id] = 1;
-      }
+      if (hearts[id]) delete hearts[id];
+      else hearts[id] = 1;
       saveHeartedMap(hearts);
       renderAll();
       if (currentInspectId === id && document.getElementById('inspectModal').style.display === 'flex') {
-        const hearted = isPatchHearted(id);
-        document.getElementById('modalHeartLabel').textContent = hearted ? 'Hearted (1)' : 'Heart Patch';
+        document.getElementById('modalHeartLabel').textContent = isPatchHearted(id) ? 'Hearted (1)' : 'Heart Patch';
       }
     }
 
@@ -553,6 +753,7 @@
               return {
                 id: 'patch_' + idx + '_' + (r['Title'] || '').slice(0, 18).replace(/[^a-zA-Z0-9_]/g, '_'),
                 index: idx,
+                sheetRow: idx + 2,
                 title: (r['Title'] || '').trim(),
                 franchise: (r['Franchise'] || '').trim(),
                 city: (r['City'] || '').trim(),
@@ -632,6 +833,7 @@
       if (!items.length) return;
       const item = items[spotlightIndex % items.length];
       const hearted = isPatchHearted(item.id);
+      const signedIn = isCuratorSignedIn();
       const origin = [item.city, item.state, item.country].filter(Boolean).join(', ') || 'Archive Specimen';
 
       document.getElementById('spotlightHero').innerHTML =
@@ -648,7 +850,8 @@
           '<p class="text-slate-300 text-sm sm:text-base leading-relaxed">' + escapeHtml(item.description || 'Verified physical specimen in the MAGB vault.') + '</p>' +
           '<div class="flex flex-wrap items-center gap-3 pt-2">' +
             '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">View Large Photo</button>' +
-            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">Specimen Details</button>' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">Details</button>' +
+            (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-sm transition">Edit</button>' : '') +
             '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl border text-sm font-semibold transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-800 hover:bg-vault-700 border-vault-700 text-white') + '">' +
               (hearted ? '&hearts; Hearted' : '&#9825; Heart') +
@@ -707,6 +910,7 @@
 
     function renderPatchCard(p) {
       const hearted = isPatchHearted(p.id);
+      const signedIn = isCuratorSignedIn();
       const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
         '<div class="relative bg-vault-950 h-52 flex items-center justify-center p-4 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
@@ -720,8 +924,9 @@
             (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-1 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
             (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
           '</div>' +
-          '<div class="pt-2.5 border-t border-vault-800 flex items-center justify-between gap-2">' +
-            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-3 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
+          '<div class="pt-2.5 border-t border-vault-800 flex items-center justify-between gap-1.5">' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
+            (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(p.id) + '\')" class="py-1.5 px-2.5 rounded-lg bg-hazard-500/20 hover:bg-hazard-500 hover:text-black text-hazard-300 border border-hazard-500/40 text-xs font-bold transition">Edit</button>' : '') +
             '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300') + '">' +
               (hearted ? '&hearts; 1' : '&#9825; 0') +
@@ -777,7 +982,7 @@
 
       document.getElementById('heartedGrid').innerHTML = ranked.length
         ? ranked.map(renderPatchCard).join('')
-        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearted patches yet. Click the heart button on any patch to save it here.</div>';
+        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearted patches yet.</div>';
     }
 
     function setMapRegion(region) {
@@ -880,6 +1085,12 @@
       document.getElementById('modalHeartBtn').onclick = function() {
         toggleHeart(p.id);
       };
+      const editBtn = document.getElementById('modalCuratorEditBtn');
+      editBtn.classList.toggle('hidden', !isCuratorSignedIn());
+      editBtn.onclick = function() {
+        closeInspectModal();
+        openEditPatchModal(p.id);
+      };
       const el = document.getElementById('inspectModal');
       el.classList.remove('hidden');
       el.style.display = 'flex';
@@ -890,6 +1101,202 @@
         const el = document.getElementById('inspectModal');
         el.classList.add('hidden');
         el.style.display = 'none';
+      }
+    }
+
+    function openEditPatchModal(id) {
+      if (!isCuratorSignedIn()) return;
+      const p = allPatches.find(function(item) { return item.id === id; });
+      if (!p) return;
+      document.getElementById('editRowNumber').value = String(p.sheetRow);
+      document.getElementById('editSheetRowLabel').textContent = '#' + p.sheetRow;
+      document.getElementById('editTitle').value = p.title || '';
+      document.getElementById('editFranchise').value = p.franchise || '';
+      document.getElementById('editCategory').value = p.category || '';
+      document.getElementById('editCity').value = p.city || '';
+      document.getElementById('editState').value = p.state || '';
+      document.getElementById('editCountry').value = p.country || '';
+      document.getElementById('editDescription').value = p.description || '';
+      document.getElementById('editPatchStatus').textContent = '';
+      const el = document.getElementById('editPatchModal');
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+    }
+
+    function closeEditPatchModal(e) {
+      if (!e || e.target.id === 'editPatchModal') {
+        const el = document.getElementById('editPatchModal');
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
+    }
+
+    async function savePatchEdit(e) {
+      e.preventDefault();
+      if (!isCuratorSignedIn()) return;
+      const rowNum = Number(document.getElementById('editRowNumber').value);
+      const statusEl = document.getElementById('editPatchStatus');
+      statusEl.textContent = 'Saving changes...';
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'updateRow',
+            curatorEmail: curatorSession.email,
+            idToken: curatorSession.idToken || '',
+            sheetRow: rowNum,
+            updates: {
+              Title: document.getElementById('editTitle').value.trim(),
+              Franchise: document.getElementById('editFranchise').value.trim(),
+              Category: document.getElementById('editCategory').value.trim(),
+              City: document.getElementById('editCity').value.trim(),
+              State: document.getElementById('editState').value.trim(),
+              Country: document.getElementById('editCountry').value.trim(),
+              Description: document.getElementById('editDescription').value.trim()
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          statusEl.textContent = 'Saved! Reloading catalog...';
+          setTimeout(function() {
+            closeEditPatchModal();
+            loadCatalog();
+          }, 500);
+        } else {
+          statusEl.textContent = 'Error: ' + (data.error || 'Could not save');
+        }
+      } catch (err) {
+        statusEl.textContent = 'Unable to reach Apps Script endpoint.';
+      }
+    }
+
+    function openUploadModal() {
+      if (!isCuratorSignedIn()) return;
+      document.getElementById('uploadStatus').textContent = '';
+      const el = document.getElementById('uploadModal');
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+    }
+
+    function closeUploadModal(e) {
+      if (!e || e.target.id === 'uploadModal') {
+        const el = document.getElementById('uploadModal');
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
+    }
+
+    async function submitPatchUpload(e) {
+      e.preventDefault();
+      if (!isCuratorSignedIn()) return;
+      const file = document.getElementById('upFile').files[0];
+      if (!file) return;
+      const status = document.getElementById('uploadStatus');
+      status.textContent = 'Reading image...';
+      const reader = new FileReader();
+      reader.onload = async function() {
+        const base64Data = String(reader.result || '').split(',')[1] || '';
+        status.textContent = 'Uploading to Drive & Sheet...';
+        try {
+          const res = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'uploadPatch',
+              curatorEmail: curatorSession.email,
+              idToken: curatorSession.idToken || '',
+              fileName: Date.now() + '_' + file.name.replace(/[^a-zA-Z0-9._-]/g, '_'),
+              mimeType: file.type || 'image/jpeg',
+              base64Data: base64Data,
+              row: {
+                Title: document.getElementById('upTitle').value.trim(),
+                Franchise: document.getElementById('upFranchise').value.trim(),
+                Category: document.getElementById('upCategory').value.trim() || 'Commemorative',
+                City: document.getElementById('upCity').value.trim(),
+                State: document.getElementById('upState').value.trim(),
+                Country: document.getElementById('upCountry').value.trim()
+              }
+            })
+          });
+          const data = await res.json();
+          if (data.ok) {
+            status.textContent = 'Uploaded! Row #' + (data.sheetRow || '') + ' added.';
+            document.getElementById('uploadForm').reset();
+            loadCatalog();
+          } else {
+            status.textContent = 'Error: ' + (data.error || 'Upload failed');
+          }
+        } catch (err) {
+          status.textContent = 'Upload failed.';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openReviewQueueModal() {
+      if (!isCuratorSignedIn()) return;
+      const el = document.getElementById('reviewQueueModal');
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+      loadReviewQueue(false);
+    }
+
+    function closeReviewQueueModal(e) {
+      if (!e || e.target.id === 'reviewQueueModal') {
+        const el = document.getElementById('reviewQueueModal');
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      }
+    }
+
+    async function loadReviewQueue(silent) {
+      if (!isCuratorSignedIn()) return;
+      const summary = document.getElementById('reviewQueueSummary');
+      const itemsBox = document.getElementById('reviewQueueItems');
+      if (!silent) {
+        summary.textContent = 'Loading pending updates and trade requests...';
+        itemsBox.innerHTML = '';
+      }
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'getQueue',
+            curatorEmail: curatorSession.email,
+            idToken: curatorSession.idToken || ''
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          summary.textContent = 'Error: ' + (data.error || 'Unauthorized');
+          return;
+        }
+        const sugs = data.suggestions || [];
+        const trades = data.trades || [];
+        document.getElementById('queueCountPill').textContent = String(sugs.length + trades.length);
+        summary.textContent = 'Pending Updates: ' + sugs.length + ' • Pending Trades: ' + trades.length;
+
+        const html = [];
+        sugs.forEach(function(s) {
+          html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
+            '<div class="font-bold text-hazard-400">Update • ' + escapeHtml(s.patchTitle || s.title || 'Patch') + '</div>' +
+            '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
+            '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
+          '</div>');
+        });
+        trades.forEach(function(t) {
+          html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
+            '<div class="font-bold text-ecto-400">Trade Request • ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
+            '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
+            (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
+          '</div>');
+        });
+        itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
+      } catch (err) {
+        summary.textContent = 'Unable to reach Apps Script endpoint.';
       }
     }
 
@@ -943,7 +1350,7 @@
         if (q && (p.title + ' ' + p.franchise).toLowerCase().indexOf(q) === -1) return;
         const opt = document.createElement('option');
         opt.value = String(p.index);
-        opt.textContent = 'Row #' + (p.index + 2) + ': ' + p.title;
+        opt.textContent = 'Row #' + p.sheetRow + ': ' + p.title;
         sel.appendChild(opt);
       });
     }
@@ -993,7 +1400,7 @@
               status: 'Pending',
               submittedAt: new Date().toISOString(),
               notifyEmails: CURATOR_ALERT_EMAILS,
-              sheetRow: p.index + 2,
+              sheetRow: p.sheetRow,
               patchTitle: p.title,
               proposedFranchise: document.getElementById('sugFranchise').value.trim(),
               proposedCategory: document.getElementById('sugCategory').value.trim(),
@@ -1016,6 +1423,9 @@
       if (e.key === 'Escape') {
         closePhotoLightbox();
         closeInspectModal();
+        closeEditPatchModal();
+        closeUploadModal();
+        closeReviewQueueModal();
         closeTradeModal();
         closeSuggestModal();
       }
@@ -1034,8 +1444,14 @@
     });
     document.getElementById('pageSizeSelect').addEventListener('change', renderVault);
 
+    syncCuratorUI();
     setActivePage('vault');
     loadCatalog();
+    window.addEventListener('load', function() {
+      renderCuratorSignInButton();
+      setTimeout(renderCuratorSignInButton, 400);
+      if (isCuratorSignedIn()) loadReviewQueue(true);
+    });
   </script>
 </body>
 </html>
