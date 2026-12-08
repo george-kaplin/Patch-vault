@@ -679,11 +679,26 @@
         <button type="button" onclick="closeSuggestModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
-        <h3 class="text-xl font-extrabold text-white">Submit an Update or Fix an Error</h3>
-        <input id="suggestPatchSearch" type="text" oninput="populateSuggestPatchDropdown(this.value)" placeholder="Filter by patch # (e.g. #014) or title..." class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-1.5 text-xs text-white" />
-        <select id="suggestPatchSelect" required onchange="onSuggestPatchChange()" class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-2 text-sm text-white">
-          <option value="">-- Choose a Patch from the Archive --</option>
-        </select>
+        <h3 class="text-xl font-extrabold text-white">Suggest an Update or Submit a New Patch</h3>
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-vault-950 border border-vault-800">
+          <button type="button" id="sugModeUpdateBtn" onclick="setSuggestMode('update')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-hazard-500 text-black transition">Update Existing Patch</button>
+          <button type="button" id="sugModeNewBtn" onclick="setSuggestMode('new_patch')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Submit New Patch for Review</button>
+        </div>
+        <div id="sugExistingPatchWrap" class="space-y-2">
+          <input id="suggestPatchSearch" type="text" oninput="populateSuggestPatchDropdown(this.value)" placeholder="Filter by patch # (e.g. #014) or title..." class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-1.5 text-xs text-white" />
+          <select id="suggestPatchSelect" required onchange="onSuggestPatchChange()" class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-2 text-sm text-white">
+            <option value="">-- Choose a Patch from the Archive --</option>
+          </select>
+        </div>
+        <div id="sugNewPatchTitleWrap" class="hidden space-y-1">
+          <label class="block text-[10px] font-mono uppercase text-hazard-400">New Patch Title *</label>
+          <input id="sugNewTitle" type="text" placeholder="e.g. Arkham Ghostbusters Division Patch" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <div class="rounded-xl bg-vault-950 border border-vault-800 p-3 space-y-1.5">
+          <label class="block text-[10px] font-mono uppercase text-ecto-400 font-bold">Attach / Replace Patch Photo (Optional)</label>
+          <input id="sugImageFile" type="file" accept="image/*" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-1.5 text-xs text-slate-300" />
+          <p class="text-[11px] text-slate-400">Photos are automatically resized and compressed in your browser for curator review.</p>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="sugFranchise" type="text" placeholder="Franchise / Maker Name" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <select id="sugCategory" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white">
@@ -727,8 +742,8 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
-    const ALLOWED_CURATOR_DOMAIN = '@maghostbusters.com';
-    const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
+    const CURATOR_EMAIL = 'avlisdivad39@gmail.com';
+    const CURATOR_ALERT_EMAILS = ['avlisdivad39@gmail.com'];
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
 
     const EXACT_LOCATION_COORDINATES = {
@@ -913,7 +928,7 @@
 
     function isAllowedCuratorEmail(email) {
       const clean = String(email || '').trim().toLowerCase();
-      return clean.endsWith(ALLOWED_CURATOR_DOMAIN) && clean.length > ALLOWED_CURATOR_DOMAIN.length;
+      return clean === CURATOR_EMAIL;
     }
 
     function isCuratorSignedIn() {
@@ -963,7 +978,7 @@
         const claims = decodeJwtPayload(response.credential);
         const email = String(claims.email || '').trim().toLowerCase();
         if (!isAllowedCuratorEmail(email)) {
-          alert('Access denied: please sign in with an @maghostbusters.com Google account.');
+          alert('Access denied: please sign in with avlisdivad39@gmail.com.');
           signOutCurator();
           return;
         }
@@ -2089,6 +2104,9 @@
           /^(yes|true|1|open)$/i.test(String(s.openToTrade || '').trim()) ? ('★ Open for Trade: ' + (s.tradeContact || 'Yes')) : ''
         ].filter(Boolean).join(' • ');
 
+        const isNewSubmission = String(s.submissionType || '').toLowerCase() === 'new_patch' || (!matched && !s.sheetRow);
+        const typeBadgeText = isNewSubmission ? 'New Patch Submission' : 'Update';
+        const resolveBtnHtml = '<button type="button" onclick="markQueueItemResolved(\'' + escapeHtml(SUGGESTIONS_SHEET_NAME_CLIENT) + '\', ' + Number(s.queueRow || (idx + 2)) + ', \'' + escapeHtml(s.id || '') + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition shrink-0">&#10003; Mark Resolved</button>';
         const actionLinkHtml = matched
           ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\', ' + idx + ')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Apply &amp; Edit Patch &rarr;</button>'
           : (s.sheetRow
@@ -2097,23 +2115,28 @@
 
         html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
           '<div class="space-y-1 min-w-0">' +
-            '<div class="font-bold text-hazard-400">Update &bull; ' +
+            '<div class="font-bold text-hazard-400">' + escapeHtml(typeBadgeText) + ' &bull; ' +
               (matched ? '<span class="text-ecto-400 font-mono">' + escapeHtml(matched.catalogLabel) + '</span> &bull; ' : '') +
               escapeHtml(patchLabel) +
               (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Sheet Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
             '</div>' +
             (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
+            (s.imageUrl ? '<div class="text-[11px] font-mono text-sky-300 break-all">Attached Photo: <a href="' + escapeHtml(s.imageUrl) + '" target="_blank" rel="noopener" class="underline">' + escapeHtml(s.imageUrl) + '</a></div>' : '') +
             '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
             '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
           '</div>' +
-          (actionLinkHtml ? '<div class="flex items-center gap-2 shrink-0">' + actionLinkHtml + '</div>' : '') +
+          '<div class="flex flex-wrap items-center gap-2 shrink-0">' + actionLinkHtml + resolveBtnHtml + '</div>' +
         '</div>');
       });
-      trades.forEach(function(t) {
-        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 space-y-1">' +
-          '<div class="font-bold text-ecto-400">Trade Request &bull; ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
-          '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
-          (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
+      trades.forEach(function(t, tIdx) {
+        const trResolveBtn = '<button type="button" onclick="markQueueItemResolved(\'Trades\', ' + Number(t.queueRow || (tIdx + 2)) + ', \'' + escapeHtml(t.id || '') + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition shrink-0">&#10003; Mark Resolved</button>';
+        html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+          '<div class="space-y-1 min-w-0">' +
+            '<div class="font-bold text-ecto-400">Trade Request &bull; ' + escapeHtml(t.name || 'Member') + ' (' + escapeHtml(t.email || '') + ')</div>' +
+            '<div class="text-slate-300">Offering: ' + escapeHtml(t.patchOffered || '') + '</div>' +
+            (t.notes ? '<div class="text-slate-400">' + escapeHtml(t.notes) + '</div>' : '') +
+          '</div>' +
+          '<div class="flex items-center gap-2 shrink-0">' + trResolveBtn + '</div>' +
         '</div>');
       });
       itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
@@ -2202,12 +2225,60 @@
       toggleSugTradeContactVisibility();
     }
 
+    const SUGGESTIONS_SHEET_NAME_CLIENT = 'Suggested Updates';
+    let currentSuggestMode = 'update';
+
+    function setSuggestMode(mode) {
+      currentSuggestMode = mode === 'new_patch' ? 'new_patch' : 'update';
+      const isNew = currentSuggestMode === 'new_patch';
+      const updBtn = document.getElementById('sugModeUpdateBtn');
+      const newBtn = document.getElementById('sugModeNewBtn');
+      const existingWrap = document.getElementById('sugExistingPatchWrap');
+      const newTitleWrap = document.getElementById('sugNewPatchTitleWrap');
+      const selectEl = document.getElementById('suggestPatchSelect');
+      const newTitleEl = document.getElementById('sugNewTitle');
+
+      updBtn.className = !isNew
+        ? 'py-2 px-3 rounded-lg text-xs font-extrabold bg-hazard-500 text-black transition'
+        : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      newBtn.className = isNew
+        ? 'py-2 px-3 rounded-lg text-xs font-extrabold bg-ecto-500 text-black transition'
+        : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+
+      existingWrap.classList.toggle('hidden', isNew);
+      newTitleWrap.classList.toggle('hidden', !isNew);
+      selectEl.required = !isNew;
+      newTitleEl.required = isNew;
+    }
+
+    async function markQueueItemResolved(sheetName, queueRow, itemId) {
+      if (!isCuratorSignedIn()) return;
+      const summary = document.getElementById('reviewQueueSummary');
+      summary.textContent = 'Marking item as resolved...';
+      const res = await postToAppsScript({
+        action: 'resolveQueueItem',
+        curatorEmail: curatorSession.email,
+        idToken: curatorSession.idToken || '',
+        sheetName: sheetName,
+        queueRow: Number(queueRow),
+        itemId: itemId || ''
+      }, { noOpaqueFallback: true });
+      if (res.ok) {
+        await loadReviewQueue(false);
+      } else {
+        summary.textContent = 'Error marking resolved: ' + (res.error || 'Failed');
+      }
+    }
+
     function openSuggestModal() {
       document.getElementById('suggestStatusMsg').textContent = '';
+      document.getElementById('sugNewTitle').value = '';
+      document.getElementById('sugImageFile').value = '';
       document.getElementById('sugOpenToTrade').checked = false;
       document.getElementById('sugTradeContact').value = '';
       toggleSugTradeContactVisibility();
       populateSuggestPatchDropdown('');
+      setSuggestMode('update');
       const el = document.getElementById('suggestModal');
       el.classList.remove('hidden');
       el.style.display = 'flex';
@@ -2223,38 +2294,76 @@
 
     async function submitPatchSuggestion(e) {
       e.preventDefault();
+      const isNew = currentSuggestMode === 'new_patch';
       const val = document.getElementById('suggestPatchSelect').value;
-      const p = allPatches[Number(val)];
-      if (!p) return;
+      const p = !isNew ? allPatches[Number(val)] : null;
+      const newTitle = document.getElementById('sugNewTitle').value.trim();
+      const status = document.getElementById('suggestStatusMsg');
+      if (!isNew && !p) {
+        status.textContent = 'Please choose a patch from the archive.';
+        return;
+      }
+      if (isNew && !newTitle) {
+        status.textContent = 'Please enter a title for the new patch submission.';
+        return;
+      }
       const openToTrade = document.getElementById('sugOpenToTrade').checked;
       const tradeContact = document.getElementById('sugTradeContact').value.trim();
-      const status = document.getElementById('suggestStatusMsg');
       if (openToTrade && !tradeContact) {
         status.textContent = 'Please enter a website URL or email address for patch trades.';
         return;
       }
-      status.textContent = 'Submitting update...';
-      const result = await postToAppsScript({
-        action: 'submitSuggestion',
-        suggestion: {
-          id: 'sug_' + Date.now(),
-          status: 'Pending',
-          submittedAt: new Date().toISOString(),
-          notifyEmails: CURATOR_ALERT_EMAILS,
-          sheetRow: p.sheetRow,
-          patchTitle: p.title,
-          proposedFranchise: document.getElementById('sugFranchise').value.trim(),
-          proposedCategory: document.getElementById('sugCategory').value.trim(),
-          proposedCity: document.getElementById('sugCity').value.trim(),
-          proposedState: document.getElementById('sugState').value.trim(),
-          proposedCountry: document.getElementById('sugCountry').value.trim(),
-          openToTrade: openToTrade ? 'Yes' : 'No',
-          tradeContact: tradeContact,
-          notes: document.getElementById('sugNotes').value.trim(),
-          submitterName: document.getElementById('sugSubmitterName').value.trim() || 'Visitor'
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        let compressedImg = null;
+        const imgFile = document.getElementById('sugImageFile').files[0];
+        if (imgFile) {
+          status.textContent = 'Resizing & optimizing photo...';
+          compressedImg = await compressPatchImageFile(imgFile, 1400, 0.85);
         }
-      });
-      status.textContent = result.ok ? 'Update submitted for curator review!' : ('Error: ' + (result.error || 'Failed'));
+        status.textContent = isNew ? 'Submitting new patch for curator review...' : 'Submitting update...';
+        const ext = compressedImg && compressedImg.mimeType === 'image/webp' ? '.webp' : '.jpg';
+        const baseName = imgFile ? imgFile.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_') : 'patch';
+        const result = await postToAppsScript({
+          action: 'submitSuggestion',
+          suggestion: {
+            id: 'sug_' + Date.now(),
+            submissionType: isNew ? 'new_patch' : 'update',
+            status: 'Pending',
+            submittedAt: new Date().toISOString(),
+            notifyEmails: CURATOR_ALERT_EMAILS,
+            sheetRow: p ? p.sheetRow : '',
+            patchTitle: isNew ? newTitle : p.title,
+            proposedFranchise: document.getElementById('sugFranchise').value.trim(),
+            proposedCategory: document.getElementById('sugCategory').value.trim(),
+            proposedCity: document.getElementById('sugCity').value.trim(),
+            proposedState: document.getElementById('sugState').value.trim(),
+            proposedCountry: document.getElementById('sugCountry').value.trim(),
+            openToTrade: openToTrade ? 'Yes' : 'No',
+            tradeContact: tradeContact,
+            notes: document.getElementById('sugNotes').value.trim(),
+            submitterName: document.getElementById('sugSubmitterName').value.trim() || 'Visitor',
+            fileName: compressedImg ? (Date.now() + '_' + baseName + ext) : '',
+            mimeType: compressedImg ? compressedImg.mimeType : '',
+            base64Data: compressedImg ? compressedImg.base64Data : ''
+          }
+        }, { noOpaqueFallback: true });
+        if (result.ok) {
+          status.textContent = isNew ? 'New patch submitted for curator review!' : 'Update submitted for curator review!';
+          document.getElementById('suggestForm').reset();
+          setSuggestMode('update');
+          setTimeout(function() {
+            closeSuggestModal();
+          }, 700);
+        } else {
+          status.textContent = 'Error: ' + (result.error || 'Failed');
+        }
+      } catch (err) {
+        status.textContent = 'Error: ' + (err && err.message ? err.message : 'Submission failed');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     }
 
     document.addEventListener('keydown', function(e) {
