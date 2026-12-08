@@ -90,39 +90,37 @@
   <!-- Pinned Caution Tape Always Visible at Top of Viewport -->
   <div class="hazard-bar-fixed" aria-hidden="true"></div>
 
-  <!-- Sticky Header with Right-Aligned Main Nav + Right-Aligned Sub-Nav -->
-  <header class="sticky sticky-top-header z-40 bg-black/95 backdrop-blur border-b border-vault-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3 min-w-0">
+  <!-- Responsive Header: Stacked & Centered on Mobile (<640px), Side-by-Side Right-Aligned on Tablet/Desktop -->
+  <header class="sm:sticky sm:sticky-top-header z-40 bg-black/95 backdrop-blur border-b border-vault-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <!-- Brand Identity: Stacks cleanly on phones so nothing wraps mid-word, horizontal on sm+ -->
+      <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-2 sm:gap-3 min-w-0">
         <button type="button" onclick="goHomeVault()" class="shrink-0 focus:outline-none group" title="Return to Patch Vault Home">
-          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-[66px] w-auto object-contain transition-transform group-hover:scale-[1.02]" />
+          <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-[54px] sm:h-[66px] w-auto object-contain transition-transform group-hover:scale-[1.02]" />
         </button>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 flex-wrap">
-            <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 transition text-left">
-              PATCH CONTAINMENT VAULT
-            </button>
-          </div>
-          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
-          <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold">
-            <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse"></span>
+        <div class="min-w-0 flex flex-col items-center sm:items-start">
+          <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 transition whitespace-nowrap">
+            PATCH CONTAINMENT VAULT
+          </button>
+          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
+          <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold whitespace-nowrap">
+            <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse shrink-0"></span>
             <span id="specimenHighlightText">314 SPECIMENS</span>
           </div>
         </div>
       </div>
 
-      <!-- Right-Aligned Navigation Stack: Slightly Larger Main Nav on top, Smaller Right-Justified Sub-Nav underneath -->
+      <!-- Navigation Stack: 2x2 balanced grid on mobile (<640px), right-aligned single row on sm+ -->
       <div class="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
-        <nav class="flex items-center justify-end flex-wrap gap-1.5 bg-vault-950/90 p-1.5 rounded-xl border border-vault-800 shadow-inner" aria-label="Archive Sections">
-          <button type="button" onclick="jumpToPatchVaultSearch()" data-nav="vault" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">Patch Vault</button>
-          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">Hearted</button>
-          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">Global Map</button>
-          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold transition whitespace-nowrap">About the Vault</button>
+        <nav class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-1.5 bg-vault-950/90 p-1.5 rounded-xl border border-vault-800 shadow-inner" aria-label="Archive Sections">
+          <button type="button" onclick="jumpToPatchVaultSearch()" data-nav="vault" class="nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-center">Patch Vault</button>
+          <button type="button" onclick="setActivePage('hearted')" data-nav="hearted" class="nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-center">Hearted</button>
+          <button type="button" onclick="setActivePage('map')" data-nav="map" class="nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-center">Global Map</button>
+          <button type="button" onclick="setActivePage('lore')" data-nav="lore" class="nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-center">About the Vault</button>
         </nav>
 
-        <div class="flex items-center justify-end flex-wrap gap-1.5" aria-label="Archive Actions">
-          <span id="curatorSubActions" class="hidden items-center gap-1.5 mr-1 pr-1.5 border-r border-vault-800">
+        <div class="flex items-center justify-center sm:justify-end flex-wrap gap-1.5" aria-label="Archive Actions">
+          <span id="curatorSubActions" class="hidden items-center gap-1.5 sm:mr-1 sm:pr-1.5 sm:border-r sm:border-vault-800">
             <button type="button" onclick="openUploadModal()" class="h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition inline-flex items-center whitespace-nowrap">
               + Upload
             </button>
@@ -131,10 +129,10 @@
             </button>
           </span>
 
-          <button type="button" onclick="setActivePage('trade-guide')" class="h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs shadow-sm shadow-emerald-500/20 transition inline-flex items-center gap-1 whitespace-nowrap">
+          <button type="button" onclick="setActivePage('trade-guide')" class="h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs shadow-sm shadow-emerald-500/20 transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span>&#8644;</span><span>Request Trade</span>
           </button>
-          <button type="button" onclick="setActivePage('suggest-guide')" data-nav="suggest-guide" class="nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center gap-1 whitespace-nowrap">
+          <button type="button" onclick="setActivePage('suggest-guide')" data-nav="suggest-guide" class="nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span>&#9998;</span><span>Suggest Update</span>
           </button>
 
@@ -1207,8 +1205,8 @@
             : 'nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center gap-1 whitespace-nowrap';
         } else {
           btn.className = active
-            ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-bold transition whitespace-nowrap ' + (activeStyles[navKey] || 'bg-ecto-500 text-black')
-            : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap';
+            ? 'nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap text-center ' + (activeStyles[navKey] || 'bg-ecto-500 text-black')
+            : 'nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-vault-800/80 transition whitespace-nowrap text-center';
         }
       });
 
