@@ -112,7 +112,7 @@
       </h2>
 
       <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Every specimen is photographed from the physical vault.
+        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Click any patch photo to view a large specimen image.
       </p>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-vault-800">
@@ -129,7 +129,7 @@
           <div id="heroStatRegions" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">—</div>
         </div>
         <div class="rounded-xl bg-vault-950/90 border border-vault-800 px-4 py-3">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Community Hearts</div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Your Hearted Patches</div>
           <div id="heroStatHearts" class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-0.5">0</div>
         </div>
       </div>
@@ -150,7 +150,7 @@
             <span class="text-xs font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Featured Containment Specimens</h2>
             <p class="text-slate-400 text-sm mt-1 max-w-2xl">
-              Rotating spotlight of host division insignia, rare franchise swaps, charity issues, and international Ghostbusters emblems.
+              Click any patch image to open a large full-screen specimen view.
             </p>
           </div>
           <div class="flex items-center gap-2">
@@ -223,7 +223,7 @@
               <option value="title-desc">Title (Z &rarr; A)</option>
               <option value="year-desc">Year (Newest First)</option>
               <option value="year-asc">Year (Oldest First)</option>
-              <option value="hearts-desc">Most Hearted</option>
+              <option value="hearted-first">Hearted First</option>
             </select>
           </div>
           <div class="lg:col-span-3 flex items-center justify-between gap-2">
@@ -253,9 +253,9 @@
     <section id="view-hearted" class="view-section hidden space-y-6">
       <div class="rounded-2xl bg-vault-850 border border-vault-700/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Visitor Favorites</span>
-          <h2 class="text-2xl font-extrabold text-white mt-1">Most Hearted Specimens</h2>
-          <p class="text-slate-400 text-sm mt-1">Heart any patch across the archive to build your personal top-ranked leaderboard.</p>
+          <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Your Favorites</span>
+          <h2 class="text-2xl font-extrabold text-white mt-1">Hearted Specimens</h2>
+          <p class="text-slate-400 text-sm mt-1">Click a heart button once to favorite a patch, or click again to unheart it.</p>
         </div>
         <div class="inline-flex rounded-xl bg-vault-950 p-1 border border-vault-700">
           <button type="button" onclick="setHeartLimit(5)" id="heartBtn5" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">Top 5</button>
@@ -316,6 +316,26 @@
     </section>
   </main>
 
+  <!-- Large Photo Lightbox Modal (opens when clicking any patch photo) -->
+  <div id="photoLightboxModal" style="display: none;" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4" onclick="closePhotoLightbox(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950 gap-3">
+        <div class="min-w-0">
+          <h3 id="lightboxTitle" class="text-base sm:text-lg font-extrabold text-white truncate"></h3>
+          <p id="lightboxSubtitle" class="text-xs font-mono text-ecto-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="lightboxOpenDetailsBtn" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Specimen Details</button>
+          <button type="button" onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-lg font-bold leading-none">&times;</button>
+        </div>
+      </div>
+      <div class="flex-1 bg-vault-950 p-4 sm:p-8 flex items-center justify-center overflow-auto">
+        <img id="lightboxImage" src="" alt="" class="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-xl shadow-lg" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Specimen Details Modal -->
   <div id="inspectModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
@@ -324,9 +344,9 @@
       </div>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 max-h-[82vh] overflow-y-auto">
         <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
-          <img id="modalImage" src="" alt="" class="max-h-96 w-full object-contain rounded-lg" />
+          <img id="modalImage" src="" alt="" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
           <button type="button" id="modalHeartBtn" class="mt-4 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
-            <span>&hearts;</span> <span id="modalHeartLabel">Heart Specimen</span>
+            <span>&hearts;</span> <span id="modalHeartLabel">Heart Patch</span>
           </button>
         </div>
         <div class="md:col-span-7 space-y-4">
@@ -346,6 +366,7 @@
     </div>
   </div>
 
+  <!-- Trade Modal -->
   <div id="tradeModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeTradeModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
@@ -373,6 +394,7 @@
     </div>
   </div>
 
+  <!-- Suggest Update Modal -->
   <div id="suggestModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeSuggestModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-6 py-4 border-b border-vault-700 bg-vault-950">
@@ -409,7 +431,8 @@
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const PUBLIC_INTAKE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
     const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
-    const HEART_STORAGE_KEY = 'magb_patch_archive_heart_counts_v1';
+    // Stores boolean heart state per patch id (1 heart per patch in this browser, toggleable on/off)
+    const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
 
     const CITY_COORDINATES = {
       'boston, united states': [42.3601, -71.0589],
@@ -425,6 +448,7 @@
     let currentPage = 1;
     let spotlightIndex = 0;
     let heartLimit = 10;
+    let currentInspectId = null;
     let mapInstance = null;
     let mapMarkersLayer = null;
 
@@ -436,23 +460,41 @@
         .replace(/"/g, '&quot;');
     }
 
-    function getHearts() {
+    function getHeartedMap() {
       try {
-        return JSON.parse(localStorage.getItem(HEART_STORAGE_KEY) || '{}');
+        const raw = JSON.parse(localStorage.getItem(HEART_STORAGE_KEY) || '{}');
+        const cleaned = {};
+        Object.keys(raw || {}).forEach(function(k) {
+          if (raw[k]) cleaned[k] = 1;
+        });
+        return cleaned;
       } catch (e) {
         return {};
       }
     }
 
-    function saveHearts(map) {
+    function saveHeartedMap(map) {
       localStorage.setItem(HEART_STORAGE_KEY, JSON.stringify(map));
     }
 
+    function isPatchHearted(id) {
+      return Boolean(getHeartedMap()[id]);
+    }
+
+    // Single-heart toggle per patch so visitors cannot spam a million hearts on one patch
     function toggleHeart(id) {
-      const hearts = getHearts();
-      hearts[id] = (hearts[id] || 0) + 1;
-      saveHearts(hearts);
+      const hearts = getHeartedMap();
+      if (hearts[id]) {
+        delete hearts[id];
+      } else {
+        hearts[id] = 1;
+      }
+      saveHeartedMap(hearts);
       renderAll();
+      if (currentInspectId === id && document.getElementById('inspectModal').style.display === 'flex') {
+        const hearted = isPatchHearted(id);
+        document.getElementById('modalHeartLabel').textContent = hearted ? 'Hearted (1)' : 'Heart Patch';
+      }
     }
 
     function normalizeImageUrl(rawUrl) {
@@ -460,7 +502,7 @@
       const trimmed = rawUrl.trim();
       const idMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (idMatch && idMatch[1]) {
-        return 'https://lh3.googleusercontent.com/d/' + idMatch[1] + '=w1000';
+        return 'https://lh3.googleusercontent.com/d/' + idMatch[1] + '=w1200';
       }
       return trimmed;
     }
@@ -468,7 +510,7 @@
     function getFallbackImageUrl(rawUrl) {
       const idMatch = (rawUrl || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (idMatch && idMatch[1]) {
-        return 'https://drive.google.com/thumbnail?id=' + idMatch[1] + '&sz=w1000';
+        return 'https://drive.google.com/thumbnail?id=' + idMatch[1] + '&sz=w1200';
       }
       return '';
     }
@@ -561,8 +603,8 @@
     }
 
     function updateStats() {
-      const heartsMap = getHearts();
-      const totalHearts = Object.values(heartsMap).reduce(function(acc, v) { return acc + (Number(v) || 0); }, 0);
+      const heartsMap = getHeartedMap();
+      const heartedCount = Object.keys(heartsMap).length;
       document.getElementById('statTotal').textContent = allPatches.length;
       document.getElementById('statFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
       document.getElementById('statCountries').textContent = new Set(allPatches.map(function(p) { return p.country; }).filter(Boolean)).size;
@@ -570,7 +612,7 @@
       document.getElementById('heroStatSpecimens').textContent = allPatches.length;
       document.getElementById('heroStatFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
       document.getElementById('heroStatRegions').textContent = new Set(allPatches.map(function(p) { return (p.state || p.country || '').trim(); }).filter(Boolean)).size;
-      document.getElementById('heroStatHearts').textContent = totalHearts;
+      document.getElementById('heroStatHearts').textContent = heartedCount;
     }
 
     function getSpotlightItems() {
@@ -589,12 +631,12 @@
       const items = getSpotlightItems();
       if (!items.length) return;
       const item = items[spotlightIndex % items.length];
-      const hearts = getHearts()[item.id] || 0;
+      const hearted = isPatchHearted(item.id);
       const origin = [item.city, item.state, item.country].filter(Boolean).join(', ') || 'Archive Specimen';
 
       document.getElementById('spotlightHero').innerHTML =
-        '<div class="lg:col-span-5 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-6">' +
-          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(item.fallbackUrl) + '\')this.src=\'' + escapeHtml(item.fallbackUrl) + '\'" alt="' + escapeHtml(item.title) + '" class="max-h-72 w-auto object-contain" />' +
+        '<div class="lg:col-span-5 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-6 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" title="Click to view large photo">' +
+          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(item.fallbackUrl) + '\')this.src=\'' + escapeHtml(item.fallbackUrl) + '\'" alt="' + escapeHtml(item.title) + '" class="max-h-72 w-auto object-contain transition-transform group-hover:scale-105" />' +
         '</div>' +
         '<div class="lg:col-span-7 space-y-4">' +
           '<div class="flex flex-wrap items-center gap-2">' +
@@ -605,8 +647,12 @@
           '<div class="text-sm font-semibold text-hazard-400">' + escapeHtml(item.franchise || 'Unassigned') + '</div>' +
           '<p class="text-slate-300 text-sm sm:text-base leading-relaxed">' + escapeHtml(item.description || 'Verified physical specimen in the MAGB vault.') + '</p>' +
           '<div class="flex flex-wrap items-center gap-3 pt-2">' +
-            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">Inspect Specimen</button>' +
-            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">&hearts; Heart (' + hearts + ')</button>' +
+            '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-sm transition">View Large Photo</button>' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-white font-semibold text-sm transition">Specimen Details</button>' +
+            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(item.id) + '\')" class="px-4 py-2.5 rounded-xl border text-sm font-semibold transition ' +
+              (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-800 hover:bg-vault-700 border-vault-700 text-white') + '">' +
+              (hearted ? '&hearts; Hearted' : '&#9825; Heart') +
+            '</button>' +
           '</div>' +
         '</div>';
 
@@ -625,7 +671,7 @@
       const country = document.getElementById('countryFilter').value;
       const city = document.getElementById('cityFilter').value;
       const sort = document.getElementById('sortSelect').value;
-      const hearts = getHearts();
+      const hearts = getHeartedMap();
 
       filteredPatches = allPatches.filter(function(p) {
         if (cat && p.category !== cat) return false;
@@ -643,7 +689,7 @@
       else if (sort === 'title-desc') filteredPatches.sort(function(a, b) { return b.title.localeCompare(a.title); });
       else if (sort === 'year-desc') filteredPatches.sort(function(a, b) { return (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0); });
       else if (sort === 'year-asc') filteredPatches.sort(function(a, b) { return (parseInt(a.year, 10) || 0) - (parseInt(b.year, 10) || 0); });
-      else if (sort === 'hearts-desc') filteredPatches.sort(function(a, b) { return (hearts[b.id] || 0) - (hearts[a.id] || 0); });
+      else if (sort === 'hearted-first') filteredPatches.sort(function(a, b) { return (hearts[b.id] ? 1 : 0) - (hearts[a.id] ? 1 : 0); });
 
       currentPage = 1;
       renderVault();
@@ -660,12 +706,13 @@
     }
 
     function renderPatchCard(p) {
-      const hearts = getHearts()[p.id] || 0;
+      const hearted = isPatchHearted(p.id);
       const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
-        '<div class="relative bg-vault-950 h-52 flex items-center justify-center p-4 cursor-pointer" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-44 w-auto object-contain" loading="lazy" />' +
+        '<div class="relative bg-vault-950 h-52 flex items-center justify-center p-4 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-44 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
           '<span class="absolute top-3 left-3 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700">' + escapeHtml(p.category) + '</span>' +
+          '<span class="absolute bottom-2.5 right-2.5 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
         '</div>' +
         '<div class="p-4 flex-1 flex flex-col justify-between space-y-3">' +
           '<div>' +
@@ -674,8 +721,11 @@
             (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
           '</div>' +
           '<div class="pt-2.5 border-t border-vault-800 flex items-center justify-between gap-2">' +
-            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-3 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Inspect</button>' +
-            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" class="px-2.5 py-1.5 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-xs font-mono text-rose-400 transition">&hearts; ' + hearts + '</button>' +
+            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-3 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
+            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
+              (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300') + '">' +
+              (hearted ? '&hearts; 1' : '&#9825; 0') +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</article>';
@@ -720,16 +770,14 @@
           ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-500 text-white'
           : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
       });
-      const hearts = getHearts();
+      const hearts = getHeartedMap();
       const ranked = allPatches
-        .map(function(p) { return Object.assign({}, p, { count: hearts[p.id] || 0 }); })
-        .filter(function(p) { return p.count > 0; })
-        .sort(function(a, b) { return b.count - a.count; })
+        .filter(function(p) { return Boolean(hearts[p.id]); })
         .slice(0, heartLimit);
 
       document.getElementById('heartedGrid').innerHTML = ranked.length
         ? ranked.map(renderPatchCard).join('')
-        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearts recorded yet.</div>';
+        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearted patches yet. Click the heart button on any patch to save it here.</div>';
     }
 
     function setMapRegion(region) {
@@ -781,12 +829,46 @@
       }).join('');
     }
 
+    function openPhotoLightbox(id) {
+      const p = allPatches.find(function(item) { return item.id === id; });
+      if (!p) return;
+      document.getElementById('lightboxTitle').textContent = p.title;
+      document.getElementById('lightboxSubtitle').textContent = [p.franchise, [p.city, p.state, p.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ') || 'Archive Specimen';
+      const img = document.getElementById('lightboxImage');
+      img.src = p.imageUrl;
+      img.alt = p.title;
+      img.onerror = function() {
+        if (p.fallbackUrl && img.src !== p.fallbackUrl) img.src = p.fallbackUrl;
+      };
+      document.getElementById('lightboxOpenDetailsBtn').onclick = function() {
+        closePhotoLightbox();
+        openInspectModal(p.id);
+      };
+      const modal = document.getElementById('photoLightboxModal');
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closePhotoLightbox(e) {
+      if (!e || e.target.id === 'photoLightboxModal') {
+        const modal = document.getElementById('photoLightboxModal');
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+      }
+    }
+
     function openInspectModal(id) {
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
-      const hearts = getHearts()[p.id] || 0;
+      currentInspectId = p.id;
+      const hearted = isPatchHearted(p.id);
       document.getElementById('modalCategoryBadge').textContent = p.category;
-      document.getElementById('modalImage').src = p.imageUrl;
+      const modalImg = document.getElementById('modalImage');
+      modalImg.src = p.imageUrl;
+      modalImg.alt = p.title;
+      modalImg.onerror = function() {
+        if (p.fallbackUrl && modalImg.src !== p.fallbackUrl) modalImg.src = p.fallbackUrl;
+      };
       document.getElementById('modalTitle').textContent = p.title;
       document.getElementById('modalFranchise').textContent = p.franchise || 'Unassigned';
       document.getElementById('modalDescription').textContent = p.description || 'No archival notes recorded.';
@@ -794,10 +876,9 @@
       document.getElementById('modalYear').textContent = p.year || '—';
       document.getElementById('modalDimensions').textContent = p.dimensions || '—';
       document.getElementById('modalConstruction').textContent = p.construction || 'Pending Inspection';
-      document.getElementById('modalHeartLabel').textContent = 'Heart Specimen (' + hearts + ')';
+      document.getElementById('modalHeartLabel').textContent = hearted ? 'Hearted (1)' : 'Heart Patch';
       document.getElementById('modalHeartBtn').onclick = function() {
         toggleHeart(p.id);
-        openInspectModal(p.id);
       };
       const el = document.getElementById('inspectModal');
       el.classList.remove('hidden');
@@ -930,6 +1011,15 @@
         status.textContent = 'Unable to reach endpoint right now.';
       }
     }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closePhotoLightbox();
+        closeInspectModal();
+        closeTradeModal();
+        closeSuggestModal();
+      }
+    });
 
     function renderAll() {
       updateStats();
