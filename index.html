@@ -214,7 +214,7 @@
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div class="md:col-span-5">
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
-            <input id="searchInput" type="text" placeholder="Search title, franchise, city, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+            <input id="searchInput" type="text" placeholder="Search #, title, franchise, city, state, country, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
           </div>
           <div class="md:col-span-3">
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
@@ -230,22 +230,28 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2.5 items-end">
-          <div class="lg:col-span-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2.5 items-end">
+          <div class="lg:col-span-2">
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
-            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Countries</option>
             </select>
           </div>
           <div class="lg:col-span-3">
+            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
+            <select id="stateFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+              <option value="">All States</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
-            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Cities</option>
             </select>
           </div>
-          <div class="lg:col-span-3">
+          <div class="lg:col-span-2">
             <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
-            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="default">Catalog Order</option>
               <option value="title-asc">Title (A &rarr; Z)</option>
               <option value="title-desc">Title (Z &rarr; A)</option>
@@ -254,10 +260,10 @@
               <option value="hearted-first">Most Hearted</option>
             </select>
           </div>
-          <div class="lg:col-span-3 flex items-center justify-between gap-2">
+          <div class="col-span-2 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-2">
             <div class="flex-1">
               <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
-              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
                 <option value="10">10</option>
                 <option value="25" selected>25</option>
                 <option value="50">50</option>
@@ -1317,6 +1323,7 @@
       fillSelect('sugCategory', allPatches.map(function(p) { return p.category; }), '-- Select Category --');
       fillSelect('franchiseFilter', allPatches.map(function(p) { return p.franchise; }), 'All Franchises');
       fillSelect('countryFilter', allPatches.map(function(p) { return p.country; }), 'All Countries');
+      fillSelect('stateFilter', allPatches.map(function(p) { return p.state; }), 'All States');
       fillSelect('cityFilter', allPatches.map(function(p) { return p.city; }), 'All Cities');
     }
 
@@ -1397,20 +1404,39 @@
       const cat = document.getElementById('categoryFilter').value;
       const fran = document.getElementById('franchiseFilter').value;
       const country = document.getElementById('countryFilter').value;
+      const stateVal = document.getElementById('stateFilter').value;
       const city = document.getElementById('cityFilter').value;
       const sort = document.getElementById('sortSelect').value;
       const tradeOnlyEl = document.getElementById('openTradeOnlyFilter');
       const tradeOnly = Boolean(tradeOnlyEl && tradeOnlyEl.checked);
+
+      const STATE_ABBR_TO_NAME = {
+        'al': 'alabama', 'ak': 'alaska', 'az': 'arizona', 'ar': 'arkansas', 'ca': 'california',
+        'co': 'colorado', 'ct': 'connecticut', 'de': 'delaware', 'dc': 'district of columbia',
+        'fl': 'florida', 'ga': 'georgia', 'hi': 'hawaii', 'id': 'idaho', 'il': 'illinois',
+        'in': 'indiana', 'ia': 'iowa', 'ks': 'kansas', 'ky': 'kentucky', 'la': 'louisiana',
+        'me': 'maine', 'md': 'maryland', 'ma': 'massachusetts', 'mi': 'michigan', 'mn': 'minnesota',
+        'ms': 'mississippi', 'mo': 'missouri', 'mt': 'montana', 'ne': 'nebraska', 'nv': 'nevada',
+        'nh': 'new hampshire', 'nj': 'new jersey', 'nm': 'new mexico', 'ny': 'new york',
+        'nc': 'north carolina', 'nd': 'north dakota', 'oh': 'ohio', 'ok': 'oklahoma', 'or': 'oregon',
+        'pa': 'pennsylvania', 'pr': 'puerto rico', 'ri': 'rhode island', 'sc': 'south carolina',
+        'sd': 'south dakota', 'tn': 'tennessee', 'tx': 'texas', 'ut': 'utah', 'vt': 'vermont',
+        'va': 'virginia', 'wa': 'washington', 'wv': 'west virginia', 'wi': 'wisconsin', 'wy': 'wyoming'
+      };
+      const expandedStateQuery = STATE_ABBR_TO_NAME[q] || '';
 
       filteredPatches = allPatches.filter(function(p) {
         if (tradeOnly && !isPatchOpenForTrade(p)) return false;
         if (cat && p.category !== cat) return false;
         if (fran && p.franchise !== fran) return false;
         if (country && p.country !== country) return false;
+        if (stateVal && p.state !== stateVal) return false;
         if (city && p.city !== city) return false;
         if (q) {
           const hay = (p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise + ' ' + p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description).toLowerCase();
-          if (hay.indexOf(q) === -1) return false;
+          const matchesText = hay.indexOf(q) !== -1;
+          const matchesStateAbbr = Boolean(expandedStateQuery && String(p.state || '').toLowerCase() === expandedStateQuery);
+          if (!matchesText && !matchesStateAbbr) return false;
         }
         return true;
       });
@@ -1430,6 +1456,7 @@
       document.getElementById('categoryFilter').value = '';
       document.getElementById('franchiseFilter').value = '';
       document.getElementById('countryFilter').value = '';
+      document.getElementById('stateFilter').value = '';
       document.getElementById('cityFilter').value = '';
       document.getElementById('sortSelect').value = 'default';
       const tradeOnlyEl = document.getElementById('openTradeOnlyFilter');
@@ -2159,7 +2186,7 @@
       renderHearted();
     }
 
-    ['searchInput', 'categoryFilter', 'franchiseFilter', 'countryFilter', 'cityFilter', 'sortSelect'].forEach(function(id) {
+    ['searchInput', 'categoryFilter', 'franchiseFilter', 'countryFilter', 'stateFilter', 'cityFilter', 'sortSelect'].forEach(function(id) {
       document.getElementById(id).addEventListener('input', applyFilters);
       document.getElementById(id).addEventListener('change', applyFilters);
     });
