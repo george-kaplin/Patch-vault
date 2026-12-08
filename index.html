@@ -390,7 +390,7 @@
           <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
             <div class="text-xs font-mono uppercase text-hazard-400 font-bold">1. Spot a Missing Detail</div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Notice a patch labeled without its home franchise, city, state, country, or event background? Grab its title or row number from the gallery.
+              Notice a patch labeled without its home franchise, city, state, country, or event background? Grab its specimen number (e.g., #014) or title from the gallery.
             </p>
           </div>
           <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
@@ -676,7 +676,7 @@
       </div>
       <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <h3 class="text-xl font-extrabold text-white">Submit an Update or Fix an Error</h3>
-        <input id="suggestPatchSearch" type="text" oninput="populateSuggestPatchDropdown(this.value)" placeholder="Filter patch list..." class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-1.5 text-xs text-white" />
+        <input id="suggestPatchSearch" type="text" oninput="populateSuggestPatchDropdown(this.value)" placeholder="Filter by patch # (e.g. #014) or title..." class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-1.5 text-xs text-white" />
         <select id="suggestPatchSelect" required onchange="onSuggestPatchChange()" class="w-full rounded-lg bg-vault-900 border border-vault-700 px-3 py-2 text-sm text-white">
           <option value="">-- Choose a Patch from the Archive --</option>
         </select>
@@ -1098,9 +1098,13 @@
           const sheetRow = Number(r['__sheetRow']) || (idx + 2);
           const csvHearts = parseInt(r['Hearts'] || '0', 10) || 0;
           globalHearts['row_' + sheetRow] = csvHearts;
+          const catalogNum = idx + 1;
+          const catalogLabel = '#' + String(catalogNum).padStart(3, '0');
           return {
             id: 'patch_' + idx + '_' + (r['Title'] || '').slice(0, 18).replace(/[^a-zA-Z0-9_]/g, '_'),
             index: idx,
+            catalogNum: catalogNum,
+            catalogLabel: catalogLabel,
             sheetRow: sheetRow,
             csvHearts: csvHearts,
             title: (r['Title'] || '').trim(),
@@ -1237,6 +1241,7 @@
         '</div>' +
         '<div class="lg:col-span-8 space-y-2.5">' +
           '<div class="flex flex-wrap items-center gap-2">' +
+            '<span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-vault-800 text-ecto-300 border border-ecto-500/40">' + escapeHtml(item.catalogLabel) + '</span>' +
             '<span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">' + escapeHtml(item.category) + '</span>' +
             (isPatchOpenForTrade(item) ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Open for Trades</span>' : '') +
             '<span class="text-xs font-mono text-slate-400">' + escapeHtml(origin) + '</span>' +
@@ -1280,7 +1285,7 @@
         if (country && p.country !== country) return false;
         if (city && p.city !== city) return false;
         if (q) {
-          const hay = (p.title + ' ' + p.franchise + ' ' + p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description).toLowerCase();
+          const hay = (p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise + ' ' + p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -1316,7 +1321,7 @@
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
         '<div class="relative bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
           '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
-          '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/90 text-slate-300 border border-vault-700">' + escapeHtml(p.category) + '</span>' +
+          '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/95 text-slate-200 border border-vault-700"><strong class="text-ecto-400">' + escapeHtml(p.catalogLabel) + '</strong> &bull; ' + escapeHtml(p.category) + '</span>' +
           (isPatchOpenForTrade(p) ? '<span title="Open for 1-to-1 Patch Trades" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-950/95 text-emerald-300 border border-emerald-400/60 shadow-[0_0_12px_rgba(52,211,153,0.45)] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Trade</span>' : '') +
           '<span class="absolute bottom-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
         '</div>' +
@@ -1426,6 +1431,8 @@
       if (typeof L === 'undefined') return;
       if (!mapInstance) {
         mapInstance = L.map('patchMap', { worldCopyJump: true, minZoom: 1, maxZoom: 12 }).setView([22, -10], 2);
+        mapInstance.createPane('patchPinsPane');
+        mapInstance.getPane('patchPinsPane').style.zIndex = 650;
         mapMarkersLayer = L.layerGroup().addTo(mapInstance);
 
         fetch(WORLD_GEOJSON_URL)
@@ -1433,6 +1440,7 @@
           .then(function(geoData) {
             if (!mapInstance || worldGeoJsonLayer) return;
             worldGeoJsonLayer = L.geoJSON(geoData, {
+              interactive: false,
               style: function() {
                 return {
                   color: '#334155',
@@ -1443,6 +1451,7 @@
                 };
               }
             }).addTo(mapInstance);
+            worldGeoJsonLayer.bringToBack();
           })
           .catch(function() {});
       }
@@ -1466,12 +1475,13 @@
 
       groupList.forEach(function(g) {
         L.circleMarker(g.coords, {
+          pane: 'patchPinsPane',
           radius: Math.min(5 + g.patches.length * 1.1, 16),
           fillColor: '#22c55e',
           color: '#eab308',
           weight: 1.5,
           opacity: 0.95,
-          fillOpacity: 0.8
+          fillOpacity: 0.85
         })
           .bindPopup(
             '<strong>' + escapeHtml(g.label) + '</strong><br/>' +
@@ -1492,7 +1502,7 @@
     function openPhotoLightbox(id) {
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
-      document.getElementById('lightboxTitle').textContent = p.title;
+      document.getElementById('lightboxTitle').textContent = p.catalogLabel + ' • ' + p.title;
       document.getElementById('lightboxSubtitle').textContent = [p.franchise, [p.city, p.state, p.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ') || 'Archive Specimen';
       const img = document.getElementById('lightboxImage');
       img.src = p.imageUrl;
@@ -1523,7 +1533,7 @@
       currentInspectId = p.id;
       const hearted = isPatchHearted(p.id);
       const heartCount = getPatchHeartCount(p);
-      document.getElementById('modalCategoryBadge').textContent = p.category;
+      document.getElementById('modalCategoryBadge').textContent = p.catalogLabel + ' • ' + p.category;
       const modalImg = document.getElementById('modalImage');
       modalImg.src = p.imageUrl;
       modalImg.alt = p.title;
@@ -1587,7 +1597,7 @@
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
       document.getElementById('editRowNumber').value = String(p.sheetRow);
-      document.getElementById('editSheetRowLabel').textContent = '#' + p.sheetRow;
+      document.getElementById('editSheetRowLabel').textContent = '#' + p.sheetRow + ' (' + p.catalogLabel + ')';
       document.getElementById('editImageFile').value = '';
       const preview = document.getElementById('editPreviewImage');
       preview.src = p.imageUrl;
@@ -1837,8 +1847,10 @@
 
         html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
           '<div class="space-y-1 min-w-0">' +
-            '<div class="font-bold text-hazard-400">Update &bull; ' + escapeHtml(patchLabel) +
-              (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
+            '<div class="font-bold text-hazard-400">Update &bull; ' +
+              (matched ? '<span class="text-ecto-400 font-mono">' + escapeHtml(matched.catalogLabel) + '</span> &bull; ' : '') +
+              escapeHtml(patchLabel) +
+              (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Sheet Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
             '</div>' +
             (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
             '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
@@ -1895,10 +1907,10 @@
       const q = (filterText || '').trim().toLowerCase();
       sel.innerHTML = '<option value="">-- Choose a Patch from the Archive --</option>';
       allPatches.forEach(function(p) {
-        if (q && (p.title + ' ' + p.franchise).toLowerCase().indexOf(q) === -1) return;
+        if (q && (p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise).toLowerCase().indexOf(q) === -1) return;
         const opt = document.createElement('option');
         opt.value = String(p.index);
-        opt.textContent = 'Row #' + p.sheetRow + ': ' + p.title;
+        opt.textContent = p.catalogLabel + ': ' + p.title + (p.franchise ? ' (' + p.franchise + ')' : '');
         sel.appendChild(opt);
       });
     }
