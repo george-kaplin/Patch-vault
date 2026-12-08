@@ -33,15 +33,30 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="signInCurator()" class="px-3.5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Sign In (Google Account)</button>
-        <button type="button" onclick="switchTab('editor')" id="tabEditorBtn" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Edit Rows</button>
-        <button type="button" onclick="switchTab('reviews')" id="tabReviewsBtn" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Review Queue</button>
-        <button type="button" onclick="switchTab('upload')" id="tabUploadBtn" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">+ Upload Patch</button>
+        <button type="button" onclick="openCuratorSignIn()" id="curatorLoginBtn" class="px-3.5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Curator Sign In</button>
+        <button type="button" onclick="signOutCurator()" id="curatorLogoutBtn" class="hidden px-3 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300">Sign Out</button>
+        <button type="button" onclick="switchTab('editor')" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Edit Rows</button>
+        <button type="button" onclick="switchTab('reviews')" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">Review Queue</button>
+        <button type="button" onclick="switchTab('upload')" class="px-3.5 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 text-xs font-semibold">+ Upload Patch</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div id="signInPanel" class="rounded-2xl bg-vault-850 border border-vault-700 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="text-sm font-extrabold uppercase tracking-wider text-ecto-400">Free Curator Access (No Cloud OAuth Setup Needed)</h2>
+        <p class="text-xs sm:text-sm text-slate-300">Select or enter an authorized curator address (<strong>david@maghostbusters.com</strong> or <strong>josh@maghostbusters.com</strong>) to load pending submissions/trades, edit rows, and upload patches through your free Google Apps Script backend.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <select id="curatorEmailSelect" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-xs text-white">
+          <option value="david@maghostbusters.com">david@maghostbusters.com</option>
+          <option value="josh@maghostbusters.com">josh@maghostbusters.com</option>
+        </select>
+        <button type="button" onclick="activateCuratorAccount()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs">Activate Session</button>
+      </div>
+    </div>
+
     <section id="panel-editor" class="rounded-2xl bg-vault-850 border border-vault-700 p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-sm font-bold uppercase tracking-wider text-ecto-400">Catalog Rows</h2>
@@ -55,7 +70,7 @@
         <h2 class="text-sm font-bold uppercase tracking-wider text-hazard-400">Pending Submissions &amp; Trades</h2>
         <button type="button" onclick="loadQueue()" class="px-3 py-1.5 rounded-lg bg-vault-900 border border-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
       </div>
-      <div id="queueOutput" class="text-xs font-mono text-slate-300">Sign in with david@maghostbusters.com or josh@maghostbusters.com to view queue.</div>
+      <div id="queueOutput" class="text-xs font-mono text-slate-300">Activate curator session with david@maghostbusters.com or josh@maghostbusters.com to view queue.</div>
     </section>
 
     <section id="panel-upload" class="hidden rounded-2xl bg-vault-850 border border-vault-700 p-6 max-w-2xl space-y-4">
@@ -80,7 +95,7 @@
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDrJS8POeHlwO_zVPOFY7fdPc-DtXJopvk8y3I0yioa01VCQDlqFOswQTkRrLQGkmumw/exec';
     const ALLOWED_CURATORS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
 
-    let curatorEmail = sessionStorage.getItem('magb_curator_email') || '';
+    let curatorEmail = (sessionStorage.getItem('magb_curator_email') || '').trim().toLowerCase();
     let allRows = [];
 
     function escapeHtml(s) {
@@ -91,24 +106,39 @@
         .replace(/"/g, '&quot;');
     }
 
-    function updateSessionLabel() {
-      document.getElementById('curatorSessionLabel').textContent = curatorEmail
-        ? 'Signed in: ' + curatorEmail
+    function updateSessionUI() {
+      const valid = curatorEmail && ALLOWED_CURATORS.indexOf(curatorEmail) !== -1;
+      document.getElementById('curatorSessionLabel').textContent = valid
+        ? 'Active curator: ' + curatorEmail
         : 'Not signed in (david@maghostbusters.com or josh@maghostbusters.com)';
+      document.getElementById('curatorLogoutBtn').classList.toggle('hidden', !valid);
+      if (valid) {
+        document.getElementById('curatorEmailSelect').value = curatorEmail;
+      }
     }
 
-    function signInCurator() {
-      const input = prompt('Enter authorized curator Google email:', curatorEmail || 'david@maghostbusters.com');
-      if (!input) return;
-      const clean = input.trim().toLowerCase();
-      if (ALLOWED_CURATORS.indexOf(clean) === -1) {
-        alert('Only david@maghostbusters.com and josh@maghostbusters.com are authorized.');
+    function openCuratorSignIn() {
+      document.getElementById('signInPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('curatorEmailSelect').focus();
+    }
+
+    function activateCuratorAccount() {
+      const chosen = String(document.getElementById('curatorEmailSelect').value || '').trim().toLowerCase();
+      if (ALLOWED_CURATORS.indexOf(chosen) === -1) {
+        alert('Only david@maghostbusters.com and josh@maghostbusters.com are allowed.');
         return;
       }
-      curatorEmail = clean;
+      curatorEmail = chosen;
       sessionStorage.setItem('magb_curator_email', curatorEmail);
-      updateSessionLabel();
+      updateSessionUI();
       loadQueue();
+    }
+
+    function signOutCurator() {
+      curatorEmail = '';
+      sessionStorage.removeItem('magb_curator_email');
+      updateSessionUI();
+      document.getElementById('queueOutput').textContent = 'Signed out. Activate session with david@maghostbusters.com or josh@maghostbusters.com to view queue.';
     }
 
     function switchTab(tab) {
@@ -134,7 +164,7 @@
     }
 
     async function loadQueue() {
-      updateSessionLabel();
+      updateSessionUI();
       if (!curatorEmail) return;
       const out = document.getElementById('queueOutput');
       out.textContent = 'Loading queue...';
@@ -156,7 +186,7 @@
     async function submitUpload(e) {
       e.preventDefault();
       if (!curatorEmail) {
-        signInCurator();
+        activateCuratorAccount();
         if (!curatorEmail) return;
       }
       const file = document.getElementById('upFile').files[0];
@@ -205,7 +235,7 @@
       }
     });
 
-    updateSessionLabel();
+    updateSessionUI();
     if (curatorEmail) loadQueue();
   </script>
 </body>
