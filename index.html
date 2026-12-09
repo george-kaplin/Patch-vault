@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Massachusetts Ghostbusters • Official Patch Archive & Containment Vault</title>
+  <title>Massachusetts Ghostbusters • Official Patch Archive &amp; Containment Vault</title>
+  <meta name="description" content="Official Massachusetts Ghostbusters 501(c)(3) physical patch archive and global Ghostbusters franchise swap directory, curated by Josh Himelrick since 2015." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Massachusetts Ghostbusters • Patch Containment Vault" />
+  <meta property="og:description" content="Explore 300+ physical embroidered Ghostbusters franchise patches, global map origins, community hearts, and 1-to-1 patch swap listings." />
+  <meta property="og:image" content="images/MassGhostbusters_BlackGlow.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/jpeg" href="images/MassGhostbusters_BlackGlow.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -93,24 +100,22 @@
   <!-- Responsive Header: Stacked & Centered on Mobile (<640px), Side-by-Side Right-Aligned on Tablet/Desktop -->
   <header class="sm:sticky sm:sticky-top-header z-40 bg-black/95 backdrop-blur border-b border-vault-800">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-      <!-- Brand Identity: Stacks cleanly on phones so nothing wraps mid-word, horizontal on sm+ -->
       <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-2 sm:gap-3 min-w-0">
-        <button type="button" onclick="goHomeVault()" class="shrink-0 focus:outline-none group" title="Return to Patch Vault Home">
+        <button type="button" onclick="goHomeVault()" class="shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded-lg group" title="Return to Patch Vault Home">
           <img src="images/MassGhostbusters_BlackGlow.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='MassGhostbusters_BlackGlow.jpg';}" alt="Massachusetts Ghostbusters" class="h-[54px] sm:h-[66px] w-auto object-contain transition-transform group-hover:scale-[1.02]" />
         </button>
         <div class="min-w-0 flex flex-col items-center sm:items-start">
-          <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 transition whitespace-nowrap">
+          <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded transition whitespace-nowrap">
             PATCH CONTAINMENT VAULT
           </button>
           <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
           <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold whitespace-nowrap">
             <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse shrink-0"></span>
-            <span id="specimenHighlightText">314 SPECIMENS</span>
+            <span id="specimenHighlightText">LOADING VAULT...</span>
           </div>
         </div>
       </div>
 
-      <!-- Navigation Stack: 2x2 balanced grid on mobile (<640px), right-aligned single row on sm+ -->
       <div class="flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
         <nav class="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-1.5 bg-vault-950/90 p-1.5 rounded-xl border border-vault-800 shadow-inner" aria-label="Archive Sections">
           <button type="button" onclick="jumpToPatchVaultSearch()" data-nav="vault" class="nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap text-center">Patch Vault</button>
@@ -129,7 +134,7 @@
             </button>
           </span>
 
-          <button type="button" onclick="setActivePage('trade-guide')" class="h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs shadow-sm shadow-emerald-500/20 transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
+          <button type="button" onclick="setActivePage('trade-guide')" data-nav="trade-guide" class="nav-btn h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs shadow-sm shadow-emerald-500/20 transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
             <span>&#8644;</span><span>Request Trade</span>
           </button>
           <button type="button" onclick="setActivePage('suggest-guide')" data-nav="suggest-guide" class="nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center justify-center gap-1 whitespace-nowrap">
@@ -149,12 +154,12 @@
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300">
         <span class="font-bold text-white">Global Ghostbusters Patch Archive</span>
         <span class="text-slate-500">&bull;</span>
-        <span>Specimens: <strong id="heroStatSpecimens" class="text-white font-mono">314</strong></span>
-        <span>Franchises: <strong id="heroStatFranchises" class="text-ecto-400 font-mono">—</strong></span>
-        <span>Regions: <strong id="heroStatRegions" class="text-sky-400 font-mono">—</strong></span>
+        <span>Specimens: <strong id="heroStatSpecimens" class="text-white font-mono">&mdash;</strong></span>
+        <span>Franchises: <strong id="heroStatFranchises" class="text-ecto-400 font-mono">&mdash;</strong></span>
+        <span>Regions: <strong id="heroStatRegions" class="text-sky-400 font-mono">&mdash;</strong></span>
         <span>Hearted: <strong id="heroStatHearts" class="text-rose-400 font-mono">0</strong></span>
       </div>
-      <button type="button" onclick="toggleArchiveIntro()" id="introToggleBtn" class="text-[11px] font-mono text-ecto-400 hover:text-ecto-300 self-start md:self-auto shrink-0">
+      <button type="button" onclick="toggleArchiveIntro()" id="introToggleBtn" aria-expanded="false" aria-controls="archiveIntroDetails" class="text-[11px] font-mono text-ecto-400 hover:text-ecto-300 self-start md:self-auto shrink-0">
         About Archive &#9662;
       </button>
       <div id="archiveIntroDetails" class="hidden w-full pt-2.5 mt-1 border-t border-vault-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -162,12 +167,15 @@
       </div>
     </section>
 
-    <div id="statusBanner" class="mb-4 rounded-xl border border-vault-700 bg-vault-850 px-4 py-2.5 flex items-center justify-between text-xs text-slate-300">
+    <div id="statusBanner" role="status" aria-live="polite" class="mb-4 rounded-xl border border-vault-700 bg-vault-850 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
       <div class="flex items-center gap-2.5">
-        <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-ping"></span>
+        <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-ping"></span>
         <span id="statusText">Connecting to MAGB Live Verified Patch Catalog...</span>
       </div>
-      <span class="font-mono text-[11px] text-slate-500">LIVE CSV</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="retryCatalogBtn" onclick="retryLoadCatalog()" class="hidden px-3 py-1 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-bold text-xs transition">Retry Connection</button>
+        <span class="font-mono text-[11px] text-slate-500">LIVE VAULT</span>
+      </div>
     </div>
 
     <!-- Main Patch Vault View -->
@@ -191,19 +199,19 @@
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
           <div class="text-[11px] font-mono uppercase text-slate-400">Total Specimens</div>
-          <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">314</div>
+          <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">&mdash;</div>
         </div>
         <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
           <div class="text-[11px] font-mono uppercase text-slate-400">Verified Franchises</div>
-          <div id="statFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">—</div>
+          <div id="statFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">&mdash;</div>
         </div>
         <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
           <div class="text-[11px] font-mono uppercase text-slate-400">Countries Represented</div>
-          <div id="statCountries" class="text-xl sm:text-2xl font-extrabold text-hazard-400 mt-0.5">—</div>
+          <div id="statCountries" class="text-xl sm:text-2xl font-extrabold text-hazard-400 mt-0.5">&mdash;</div>
         </div>
         <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
           <div class="text-[11px] font-mono uppercase text-slate-400">Mapped Locations</div>
-          <div id="statCities" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">—</div>
+          <div id="statCities" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">&mdash;</div>
         </div>
       </div>
 
@@ -211,17 +219,17 @@
       <div id="vaultSearchBar" class="scroll-mt-32 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 space-y-3">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
           <div class="md:col-span-5">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
+            <label for="searchInput" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
             <input id="searchInput" type="text" placeholder="Search #, title, franchise, city, state, country, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
           </div>
           <div class="md:col-span-3">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <label for="categoryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
             <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Categories</option>
             </select>
           </div>
           <div class="md:col-span-4">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <label for="franchiseFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
             <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Franchises</option>
             </select>
@@ -230,25 +238,25 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2.5 items-end">
           <div class="lg:col-span-2">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <label for="countryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
             <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Countries</option>
             </select>
           </div>
           <div class="lg:col-span-3">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
+            <label for="stateFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
             <select id="stateFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All States</option>
             </select>
           </div>
           <div class="lg:col-span-2">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <label for="cityFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
             <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="">All Cities</option>
             </select>
           </div>
           <div class="lg:col-span-2">
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
+            <label for="sortSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
             <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
               <option value="default">Catalog Order</option>
               <option value="title-asc">Title (A &rarr; Z)</option>
@@ -260,7 +268,7 @@
           </div>
           <div class="col-span-2 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-2">
             <div class="flex-1">
-              <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
+              <label for="pageSizeSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
               <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
                 <option value="10">10</option>
                 <option value="25" selected>25</option>
@@ -271,17 +279,28 @@
             <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[34px]">Reset</button>
           </div>
         </div>
-        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 border-t border-vault-800/80">
-          <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
-            <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
-            <span>&#9733; Show Only Patches Open for 1-to-1 Trade</span>
-          </label>
-          <span id="openTradeCountBadge" class="text-[11px] font-mono text-slate-400"></span>
+
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-vault-800/80">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
+              <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
+              <span>&#9733; Open for 1-to-1 Trade</span>
+              <span id="openTradeCountBadge" class="text-[11px] font-mono text-emerald-400/80"></span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-amber-300 font-semibold select-none">
+              <input id="needsInfoOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-amber-500 bg-vault-950 border-vault-700 cursor-pointer" />
+              <span>&#9998; Help Identify (Missing Info)</span>
+              <span id="needsInfoCountBadge" class="text-[11px] font-mono text-amber-400/80"></span>
+            </label>
+          </div>
         </div>
+
+        <!-- Active Filter Pills -->
+        <div id="activeFilterPills" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-vault-800/70"></div>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono">
-        <div id="vaultResultCount">Showing 0 specimens</div>
+        <div id="vaultResultCount">Loading specimens...</div>
         <div id="paginationTop" class="flex items-center gap-1.5"></div>
       </div>
 
@@ -295,11 +314,13 @@
         <div>
           <span class="text-xs font-mono uppercase tracking-widest text-rose-400">Community &amp; Personal Favorites</span>
           <h2 class="text-2xl font-extrabold text-white mt-0.5">Hearted Specimens</h2>
-          <p class="text-slate-400 text-xs sm:text-sm mt-1">Ranked by live vault hearts. Click any heart button to add or remove your heart.</p>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1">Ranked by live vault hearts or filtered to your personal hearted bookmarks.</p>
         </div>
-        <div class="inline-flex rounded-xl bg-vault-950 p-1 border border-vault-700">
-          <button type="button" onclick="setHeartLimit(5)" id="heartBtn5" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Top 5</button>
-          <button type="button" onclick="setHeartLimit(10)" id="heartBtn10" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Top 10</button>
+        <div class="inline-flex flex-wrap rounded-xl bg-vault-950 p-1 border border-vault-700 gap-1">
+          <button type="button" onclick="setHeartMode('5')" id="heartBtn5" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Top 5</button>
+          <button type="button" onclick="setHeartMode('10')" id="heartBtn10" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Top 10</button>
+          <button type="button" onclick="setHeartMode('all')" id="heartBtnAll" class="px-3 py-1 rounded-lg text-xs font-semibold transition">Show All</button>
+          <button type="button" onclick="setHeartMode('mine')" id="heartBtnMine" class="px-3 py-1 rounded-lg text-xs font-semibold transition">&hearts; My Hearted</button>
         </div>
       </div>
       <div id="heartedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -311,7 +332,7 @@
         <div>
           <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Worldwide Franchise Network</span>
           <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Global Patch Origin Map</h2>
-          <p class="text-slate-400 text-xs mt-0.5">Click any pin or location to filter the archive to that location.</p>
+          <p class="text-slate-400 text-xs mt-0.5">Click any pin or location to filter the archive directly to that location.</p>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="setMapRegion('world')" class="px-2.5 py-1 rounded-lg bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 transition">World</button>
@@ -467,37 +488,45 @@
   </footer>
 
   <!-- Large Photo Lightbox Modal -->
-  <div id="photoLightboxModal" style="display: none;" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4" onclick="closePhotoLightbox(event)">
+  <div id="photoLightboxModal" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm items-center justify-center p-4" onclick="closePhotoLightbox(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-5 py-3 border-b border-vault-700 bg-vault-950 gap-3">
+      <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-vault-700 bg-vault-950 gap-3">
         <div class="min-w-0">
-          <h3 id="lightboxTitle" class="text-base sm:text-lg font-extrabold text-white truncate"></h3>
+          <div class="flex items-center gap-2">
+            <h3 id="lightboxTitle" class="text-base sm:text-lg font-extrabold text-white truncate"></h3>
+            <span id="lightboxCounter" class="text-[11px] font-mono text-slate-400 shrink-0"></span>
+          </div>
           <p id="lightboxSubtitle" class="text-xs font-mono text-ecto-400 truncate"></p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="lightboxOpenDetailsBtn" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Specimen Details</button>
-          <button type="button" onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-lg font-bold leading-none">&times;</button>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" onclick="stepPhotoLightbox(-1)" aria-label="Previous patch photo" class="px-2.5 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">&larr; Prev</button>
+          <button type="button" onclick="stepPhotoLightbox(1)" aria-label="Next patch photo" class="px-2.5 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next &rarr;</button>
+          <button type="button" id="lightboxOpenDetailsBtn" class="px-3 py-1.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black border border-ecto-500/40 text-xs font-semibold text-ecto-300 transition">Details</button>
+          <button type="button" onclick="closePhotoLightbox()" aria-label="Close photo viewer" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-lg font-bold leading-none">&times;</button>
         </div>
       </div>
-      <div class="flex-1 bg-vault-950 p-4 sm:p-6 flex items-center justify-center overflow-auto">
+      <div id="lightboxStage" class="flex-1 bg-vault-950 p-4 sm:p-6 flex items-center justify-center overflow-auto select-none">
         <img id="lightboxImage" src="" alt="" class="max-h-[75vh] max-w-full w-auto h-auto object-contain rounded-xl shadow-lg" />
       </div>
     </div>
   </div>
 
   <!-- Specimen Details Modal -->
-  <div id="inspectModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
+  <div id="inspectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
-        <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Specimen</span>
-        <div class="flex items-center gap-2">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950 gap-2">
+        <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30 truncate">Specimen</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="modalCopyLinkBtn" onclick="copyCurrentPatchLink()" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-slate-200 font-semibold text-xs transition">&#128279; Copy Link</button>
           <button type="button" id="modalCuratorEditBtn" class="hidden px-3 py-1 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs">Edit Patch</button>
-          <button type="button" onclick="closeInspectModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+          <button type="button" onclick="closeInspectModal()" aria-label="Close specimen details" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-5 p-5 max-h-[82vh] overflow-y-auto">
         <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
-          <img id="modalImage" src="" alt="" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
+          <button type="button" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="w-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded-lg">
+            <img id="modalImage" src="" alt="" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
+          </button>
           <button type="button" id="modalHeartBtn" class="mt-3.5 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
             <span>&hearts;</span> <span id="modalHeartLabel">Heart Patch</span>
           </button>
@@ -521,57 +550,85 @@
             <div><span class="text-slate-500 font-mono block">DIMENSIONS</span><span id="modalDimensions" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">CONSTRUCTION</span><span id="modalConstruction" class="text-slate-200 font-medium"></span></div>
           </div>
+          <!-- Contextual Quick Actions for This Patch -->
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openSuggestForCurrentPatch()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs transition text-center whitespace-nowrap">
+              &#9998; Suggest Update for This Patch
+            </button>
+            <button type="button" onclick="openTradeForCurrentPatch()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition text-center whitespace-nowrap">
+              &#8644; Request Trade for This Patch
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Curator Edit Patch Modal -->
-  <div id="editPatchModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeEditPatchModal(event)">
+  <div id="editPatchModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeEditPatchModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
-        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Edit • Sheet Row <span id="editSheetRowLabel"></span></span>
-        <button type="button" onclick="closeEditPatchModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <span id="editModalTitle" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Edit &bull; Sheet Row <span id="editSheetRowLabel"></span></span>
+        <button type="button" onclick="closeEditPatchModal()" aria-label="Close edit patch modal" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="editPatchForm" onsubmit="savePatchEdit(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <input id="editRowNumber" type="hidden" />
+        <input id="editSuggestedImageUrl" type="hidden" />
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center bg-vault-950 p-3 rounded-xl border border-vault-800">
           <div class="sm:col-span-4 flex items-center justify-center bg-black/50 rounded-lg p-2 h-24">
-            <img id="editPreviewImage" src="" alt="" class="max-h-20 w-auto object-contain" />
+            <img id="editPreviewImage" src="" alt="Patch preview" class="max-h-20 w-auto object-contain" />
           </div>
           <div class="sm:col-span-8 space-y-1.5">
-            <label class="block text-[11px] font-mono uppercase text-hazard-400 font-bold">Upload Replacement Patch Image (Optional)</label>
+            <label for="editImageFile" class="block text-[11px] font-mono uppercase text-hazard-400 font-bold">Upload Replacement Patch Image (Optional)</label>
             <input id="editImageFile" type="file" accept="image/*" onchange="previewEditImageFile()" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-1.5 text-xs text-slate-300" />
-            <p class="text-[11px] text-slate-400">Replace a mismatched patch image directly without deleting or recreating the row.</p>
+            <p id="editImageMeta" class="text-[11px] text-slate-400">Replace a mismatched patch image directly without deleting or recreating the row.</p>
           </div>
         </div>
         <div>
-          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Title</label>
+          <label for="editTitle" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Title *</label>
           <input id="editTitle" type="text" required class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+            <label for="editFranchise" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
             <input id="editFranchise" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
+            <label for="editCategory" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
             <input id="editCategory" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
+            <label for="editCity" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
             <input id="editCity" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
+            <label for="editState" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
             <input id="editState" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
           <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
+            <label for="editCountry" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
             <input id="editCountry" type="text" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="editYear" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Archive Year</label>
+            <input id="editYear" type="text" placeholder="e.g. 2026" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label for="editDimensions" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Dimensions</label>
+            <input id="editDimensions" type="text" placeholder='e.g. 4.0" Round' class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label for="editConstruction" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Construction</label>
+            <input id="editConstruction" type="text" placeholder="e.g. Embroidered" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+        </div>
+        <div>
+          <label for="editKeywords" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Keywords (comma-separated)</label>
+          <input id="editKeywords" type="text" placeholder="ghostbusters, charity, crossover..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
         <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/30 p-3 space-y-2">
           <label class="flex items-center justify-between gap-2 cursor-pointer">
@@ -579,12 +636,12 @@
             <input id="editOpenToTrade" type="checkbox" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
           </label>
           <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Trade Contact (Website URL or Email)</label>
+            <label for="editTradeContact" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Trade Contact (Website URL or Email)</label>
             <input id="editTradeContact" type="text" placeholder="https://... or email@domain.com" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
         </div>
         <div>
-          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Description / Notes</label>
+          <label for="editDescription" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Description / Notes</label>
           <textarea id="editDescription" rows="2" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         </div>
         <div id="editPatchStatus" class="text-xs font-mono text-ecto-400"></div>
@@ -597,15 +654,25 @@
   </div>
 
   <!-- Curator Upload New Patch Modal -->
-  <div id="uploadModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeUploadModal(event)">
-    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+  <div id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeUploadModal(event)">
+    <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">Curator Vault Upload</span>
-        <button type="button" onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <button type="button" onclick="closeUploadModal()" aria-label="Close upload modal" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="uploadForm" onsubmit="submitPatchUpload(event)" class="p-5 space-y-3 text-sm">
-        <h3 class="text-xl font-extrabold text-white">Upload New Patch</h3>
-        <input id="upFile" type="file" accept="image/*" required class="w-full rounded-xl bg-vault-950 border border-vault-700 p-2 text-xs text-slate-300" />
+      <form id="uploadForm" onsubmit="submitPatchUpload(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
+        <h3 id="uploadModalTitle" class="text-xl font-extrabold text-white">Upload New Patch</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-vault-950 p-3 rounded-xl border border-vault-800">
+          <div id="upPreviewBox" class="sm:col-span-4 flex items-center justify-center bg-black/50 rounded-lg p-2 h-24 text-[11px] font-mono text-slate-500">
+            <img id="upPreviewImg" src="" alt="Selected patch preview" class="hidden max-h-20 w-auto object-contain" />
+            <span id="upPreviewPlaceholder">No Photo Selected</span>
+          </div>
+          <div class="sm:col-span-8 space-y-1.5">
+            <label for="upFile" class="block text-[10px] font-mono uppercase text-ecto-400 font-bold">Patch Photo *</label>
+            <input id="upFile" type="file" accept="image/*" required onchange="previewFileWithStats('upFile', 'upPreviewImg', 'upPreviewPlaceholder', 'upFileMeta')" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-1.5 text-xs text-slate-300" />
+            <p id="upFileMeta" class="text-[11px] font-mono text-slate-400">Auto-compressed to max 1400px before upload.</p>
+          </div>
+        </div>
         <input id="upTitle" type="text" required placeholder="Patch Title *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="upFranchise" type="text" placeholder="Franchise / Division" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -613,9 +680,23 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input id="upCity" type="text" placeholder="City" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-          <input id="upState" type="text" placeholder="State" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upState" type="text" placeholder="State / Province" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="upCountry" type="text" value="United States" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="upYear" type="text" placeholder="Year (e.g. 2026)" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upDimensions" type="text" placeholder='Dimensions (e.g. 4.0" Round)' class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upConstruction" type="text" value="Embroidered" placeholder="Construction" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <input id="upKeywords" type="text" placeholder="Keywords (comma-separated)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/30 p-3 space-y-2">
+          <label class="flex items-center justify-between gap-2 cursor-pointer">
+            <span class="text-xs font-bold text-emerald-300 uppercase tracking-wide">&#9733; Open for 1-to-1 Patch Trades</span>
+            <input id="upOpenToTrade" type="checkbox" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
+          </label>
+          <input id="upTradeContact" type="text" placeholder="Trade Contact (Website URL or Email)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <textarea id="upDescription" rows="2" placeholder="Description / Archival Notes" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         <div id="uploadStatus" class="text-xs font-mono text-ecto-400"></div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Close</button>
@@ -626,13 +707,13 @@
   </div>
 
   <!-- Curator Review Queue Modal -->
-  <div id="reviewQueueModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeReviewQueueModal(event)">
+  <div id="reviewQueueModal" role="dialog" aria-modal="true" aria-labelledby="reviewQueueTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeReviewQueueModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
-        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Review Queue</span>
+        <span id="reviewQueueTitle" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Curator Review Queue</span>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="loadReviewQueue()" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
-          <button type="button" onclick="closeReviewQueueModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+          <button type="button" onclick="loadReviewQueue(false)" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 text-xs font-mono text-ecto-400">Refresh</button>
+          <button type="button" onclick="closeReviewQueueModal()" aria-label="Close review queue" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
       <div class="p-5 space-y-3 max-h-[82vh] overflow-y-auto">
@@ -643,15 +724,15 @@
   </div>
 
   <!-- Public Request Trade Modal -->
-  <div id="tradeModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeTradeModal(event)">
+  <div id="tradeModal" role="dialog" aria-modal="true" aria-labelledby="tradeModalTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeTradeModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
-        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">1-to-1 Community Swap • No Money</span>
-        <button type="button" onclick="closeTradeModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30">1-to-1 Community Swap &bull; No Money</span>
+        <button type="button" onclick="closeTradeModal()" aria-label="Close trade request modal" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
-      <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-5 space-y-3 text-sm">
-        <h3 class="text-xl font-extrabold text-white">Request a Patch Trade</h3>
-        <p class="text-xs text-slate-400">1-to-1 patch swaps only—no money involved. Share what franchise or patch you'd like to swap.</p>
+      <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
+        <h3 id="tradeModalTitle" class="text-xl font-extrabold text-white">Request a Patch Trade</h3>
+        <p class="text-xs text-slate-400">1-to-1 patch swaps only&mdash;no money involved. Share what franchise or patch you'd like to swap.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="tradeName" type="text" required placeholder="Your Name *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="tradeEmail" type="email" required placeholder="Email Address *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -661,7 +742,7 @@
           <input id="tradeLocation" type="text" required placeholder="City, State / Country *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
         <input id="tradePatchOffered" type="text" required placeholder="Patch You're Offering for 1-to-1 Swap *" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
-        <textarea id="tradeNotes" rows="2" placeholder="Notes / Which patch you're interested in swapping for" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
+        <textarea id="tradeNotes" rows="3" placeholder="Notes / Which patch you're interested in swapping for" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white"></textarea>
         <div id="tradeStatusMsg" class="text-xs font-mono text-ecto-400"></div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-xl bg-vault-800 text-xs font-semibold">Cancel</button>
@@ -672,14 +753,14 @@
   </div>
 
   <!-- Public Suggest Update Modal -->
-  <div id="suggestModal" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeSuggestModal(event)">
+  <div id="suggestModal" role="dialog" aria-modal="true" aria-labelledby="suggestModalTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeSuggestModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950">
         <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-hazard-500/15 text-hazard-400 border border-hazard-500/30">Community Archive Verification</span>
-        <button type="button" onclick="closeSuggestModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+        <button type="button" onclick="closeSuggestModal()" aria-label="Close suggest update modal" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
       <form id="suggestForm" onsubmit="submitPatchSuggestion(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
-        <h3 class="text-xl font-extrabold text-white">Suggest an Update or Submit a New Patch</h3>
+        <h3 id="suggestModalTitle" class="text-xl font-extrabold text-white">Suggest an Update or Submit a New Patch</h3>
         <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-vault-950 border border-vault-800">
           <button type="button" id="sugModeUpdateBtn" onclick="setSuggestMode('update')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-hazard-500 text-black transition">Update Existing Patch</button>
           <button type="button" id="sugModeNewBtn" onclick="setSuggestMode('new_patch')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">Submit New Patch for Review</button>
@@ -691,13 +772,19 @@
           </select>
         </div>
         <div id="sugNewPatchTitleWrap" class="hidden space-y-1">
-          <label class="block text-[10px] font-mono uppercase text-hazard-400">New Patch Title *</label>
+          <label for="sugNewTitle" class="block text-[10px] font-mono uppercase text-hazard-400">New Patch Title *</label>
           <input id="sugNewTitle" type="text" placeholder="e.g. Arkham Ghostbusters Division Patch" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
-        <div class="rounded-xl bg-vault-950 border border-vault-800 p-3 space-y-1.5">
-          <label class="block text-[10px] font-mono uppercase text-ecto-400 font-bold">Attach / Replace Patch Photo (Optional)</label>
-          <input id="sugImageFile" type="file" accept="image/*" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-1.5 text-xs text-slate-300" />
-          <p class="text-[11px] text-slate-400">Photos are automatically resized and compressed in your browser for curator review.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center rounded-xl bg-vault-950 border border-vault-800 p-3">
+          <div class="sm:col-span-4 flex items-center justify-center bg-black/50 rounded-lg p-2 h-20 text-[11px] font-mono text-slate-500">
+            <img id="sugPreviewImg" src="" alt="Attached patch preview" class="hidden max-h-16 w-auto object-contain" />
+            <span id="sugPreviewPlaceholder">Optional Photo</span>
+          </div>
+          <div class="sm:col-span-8 space-y-1">
+            <label for="sugImageFile" class="block text-[10px] font-mono uppercase text-ecto-400 font-bold">Attach / Replace Patch Photo (Optional)</label>
+            <input id="sugImageFile" type="file" accept="image/*" onchange="previewFileWithStats('sugImageFile', 'sugPreviewImg', 'sugPreviewPlaceholder', 'sugFileMeta')" class="w-full rounded-xl bg-vault-900 border border-vault-700 p-1.5 text-xs text-slate-300" />
+            <p id="sugFileMeta" class="text-[11px] font-mono text-slate-400">Photos are automatically resized and compressed in your browser.</p>
+          </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="sugFranchise" type="text" placeholder="Franchise / Maker Name" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -721,7 +808,7 @@
             <input id="sugOpenToTrade" type="checkbox" onchange="toggleSugTradeContactVisibility()" class="w-5 h-5 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer shrink-0" />
           </label>
           <div id="sugTradeContactWrap" class="hidden space-y-1">
-            <label class="block text-[10px] font-mono uppercase text-emerald-300">Trade Contact (Website URL, Social Link, or Email) *</label>
+            <label for="sugTradeContact" class="block text-[10px] font-mono uppercase text-emerald-300">Trade Contact (Website URL, Social Link, or Email) *</label>
             <input id="sugTradeContact" type="text" placeholder="e.g. https://yourfranchise.com or captain@franchise.org" class="w-full rounded-xl bg-vault-950 border border-emerald-500/40 px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
           </div>
         </div>
@@ -745,6 +832,8 @@
     const CURATOR_EMAIL = 'avlisdivad39@gmail.com';
     const CURATOR_ALERT_EMAILS = ['avlisdivad39@gmail.com'];
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
+    const SUGGESTIONS_SHEET_NAME_CLIENT = 'Suggested Updates';
+    const MODAL_IDS = ['photoLightboxModal', 'inspectModal', 'editPatchModal', 'uploadModal', 'reviewQueueModal', 'tradeModal', 'suggestModal'];
 
     const EXACT_LOCATION_COORDINATES = {
       'worcester, massachusetts, united states': [42.2626, -71.8023],
@@ -913,11 +1002,19 @@
     let globalHearts = {};
     let currentPage = 1;
     let spotlightIndex = 0;
-    let heartLimit = 10;
+    let heartMode = '10';
     let currentInspectId = null;
+    let currentLightboxId = null;
+    let currentActivePage = 'vault';
+    let currentSuggestMode = 'update';
     let mapInstance = null;
     let mapMarkersLayer = null;
     let worldGeoJsonLayer = null;
+    let mapLocationGroups = [];
+    let lastFocusedBeforeModal = null;
+    let searchDebounceTimer = null;
+    let urlSyncReady = false;
+    let lightboxTouchStartX = 0;
 
     let curatorSession = null;
     try {
@@ -940,7 +1037,188 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeSearchText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[,./]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isPatchMissingInfo(p) {
+      if (!p) return false;
+      const missingFranchise = !p.franchise || /^unassigned$/i.test(p.franchise);
+      const missingCity = !p.city;
+      const missingYear = !p.year;
+      const missingDesc = !p.description || p.description.length < 15;
+      return missingFranchise || missingCity || missingYear || missingDesc;
+    }
+
+    function handleImgFallback(imgEl, fallbackUrl) {
+      if (!imgEl || !fallbackUrl || imgEl.dataset.triedFallback === '1') return;
+      imgEl.dataset.triedFallback = '1';
+      imgEl.src = fallbackUrl;
+    }
+
+    /* ---------- Modal Accessibility & Scroll Lock Helpers ---------- */
+    function getOpenModalEl() {
+      for (let i = MODAL_IDS.length - 1; i >= 0; i--) {
+        const el = document.getElementById(MODAL_IDS[i]);
+        if (el && el.style.display === 'flex') return el;
+      }
+      return null;
+    }
+
+    function syncBodyScrollLock() {
+      const anyOpen = Boolean(getOpenModalEl());
+      document.body.style.overflow = anyOpen ? 'hidden' : '';
+    }
+
+    function openModalEl(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      if (!getOpenModalEl()) {
+        lastFocusedBeforeModal = document.activeElement;
+      }
+      el.classList.remove('hidden');
+      el.style.display = 'flex';
+      syncBodyScrollLock();
+      setTimeout(function() {
+        const focusable = el.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])');
+        if (focusable) focusable.focus();
+      }, 20);
+    }
+
+    function closeModalEl(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.style.display = 'none';
+      syncBodyScrollLock();
+      if (!getOpenModalEl() && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+        try { lastFocusedBeforeModal.focus(); } catch (e) {}
+        lastFocusedBeforeModal = null;
+      }
+    }
+
+    function trapFocusInModal(e) {
+      const modal = getOpenModalEl();
+      if (!modal) return;
+      const focusables = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .filter(function(node) { return node.offsetParent !== null; });
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    /* ---------- Deep Link / URL State Sync ---------- */
+    function syncUrlState() {
+      if (!urlSyncReady || !window.history || !window.history.replaceState) return;
+      const params = new URLSearchParams();
+      if (currentActivePage && currentActivePage !== 'vault') params.set('view', currentActivePage);
+      const q = document.getElementById('searchInput').value.trim();
+      const cat = document.getElementById('categoryFilter').value;
+      const fran = document.getElementById('franchiseFilter').value;
+      const country = document.getElementById('countryFilter').value;
+      const stateVal = document.getElementById('stateFilter').value;
+      const city = document.getElementById('cityFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+      const tradeOnly = document.getElementById('openTradeOnlyFilter').checked;
+      const needsInfo = document.getElementById('needsInfoOnlyFilter').checked;
+
+      if (q) params.set('q', q);
+      if (cat) params.set('cat', cat);
+      if (fran) params.set('franchise', fran);
+      if (country) params.set('country', country);
+      if (stateVal) params.set('state', stateVal);
+      if (city) params.set('city', city);
+      if (sort && sort !== 'default') params.set('sort', sort);
+      if (tradeOnly) params.set('trade', '1');
+      if (needsInfo) params.set('needsInfo', '1');
+
+      if (currentInspectId && document.getElementById('inspectModal').style.display === 'flex') {
+        const p = allPatches.find(function(item) { return item.id === currentInspectId; });
+        if (p) params.set('patch', String(p.catalogNum).padStart(3, '0'));
+      }
+      const qs = params.toString();
+      const nextUrl = window.location.pathname + (qs ? ('?' + qs) : '');
+      try {
+        window.history.replaceState(null, '', nextUrl);
+      } catch (e) {}
+    }
+
+    function applyInitialUrlState() {
+      const params = new URLSearchParams(window.location.search || '');
+      const view = params.get('view');
+      const q = params.get('q') || '';
+      const cat = params.get('cat') || '';
+      const fran = params.get('franchise') || '';
+      const country = params.get('country') || '';
+      const stateVal = params.get('state') || '';
+      const city = params.get('city') || '';
+      const sort = params.get('sort') || 'default';
+      const trade = params.get('trade') === '1';
+      const needsInfo = params.get('needsInfo') === '1';
+      const patchParam = params.get('patch');
+
+      if (q) document.getElementById('searchInput').value = q;
+      if (cat) document.getElementById('categoryFilter').value = cat;
+      if (fran) document.getElementById('franchiseFilter').value = fran;
+      if (country) document.getElementById('countryFilter').value = country;
+      updateCascadingLocationDropdowns();
+      if (stateVal) document.getElementById('stateFilter').value = stateVal;
+      updateCascadingLocationDropdowns();
+      if (city) document.getElementById('cityFilter').value = city;
+      if (sort) document.getElementById('sortSelect').value = sort;
+      document.getElementById('openTradeOnlyFilter').checked = trade;
+      document.getElementById('needsInfoOnlyFilter').checked = needsInfo;
+
+      urlSyncReady = true;
+      if (view && ['vault', 'hearted', 'map', 'trade-guide', 'suggest-guide', 'lore'].indexOf(view) !== -1) {
+        setActivePage(view);
+      }
+      renderAll();
+
+      if (patchParam) {
+        const cleanNum = parseInt(String(patchParam).replace(/[^0-9]/g, ''), 10);
+        const target = allPatches.find(function(p) {
+          return p.catalogNum === cleanNum || p.id === patchParam;
+        });
+        if (target) {
+          openInspectModal(target.id);
+        }
+      }
+    }
+
+    function copyCurrentPatchLink() {
+      const p = allPatches.find(function(item) { return item.id === currentInspectId; });
+      if (!p) return;
+      const numStr = String(p.catalogNum).padStart(3, '0');
+      const url = window.location.origin + window.location.pathname + '?patch=' + encodeURIComponent(numStr);
+      const btn = document.getElementById('modalCopyLinkBtn');
+      const markCopied = function() {
+        if (!btn) return;
+        btn.textContent = '✓ Link Copied!';
+        setTimeout(function() { btn.innerHTML = '&#128279; Copy Link'; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(markCopied).catch(function() {
+          window.prompt('Copy patch link:', url);
+        });
+      } else {
+        window.prompt('Copy patch link:', url);
+      }
     }
 
     function toggleArchiveIntro() {
@@ -948,6 +1226,7 @@
       const btn = document.getElementById('introToggleBtn');
       const hidden = box.classList.contains('hidden');
       box.classList.toggle('hidden', !hidden);
+      btn.setAttribute('aria-expanded', String(hidden));
       btn.innerHTML = hidden ? 'Hide About &#9652;' : 'About Archive &#9662;';
     }
 
@@ -978,7 +1257,7 @@
         const claims = decodeJwtPayload(response.credential);
         const email = String(claims.email || '').trim().toLowerCase();
         if (!isAllowedCuratorEmail(email)) {
-          alert('Access denied: please sign in with avlisdivad39@gmail.com.');
+          alert('Access denied: please sign in with ' + CURATOR_EMAIL + '.');
           signOutCurator();
           return;
         }
@@ -1037,8 +1316,8 @@
       const subActions = document.getElementById('curatorSubActions');
       const signOutBtn = document.getElementById('curatorSignOutBtn');
       const modalEditBtn = document.getElementById('modalCuratorEditBtn');
-
       const footerNote = document.getElementById('footerCuratorActiveNote');
+
       badge.classList.toggle('hidden', !signedIn);
       subActions.classList.toggle('hidden', !signedIn);
       subActions.classList.toggle('inline-flex', signedIn);
@@ -1078,7 +1357,7 @@
         if (opts.noOpaqueFallback) {
           return {
             ok: false,
-            error: 'Apps Script blocked or threw an unhandled error (CORS/Authorization). Open Apps Script -> Run doGet to authorize Drive, then Deploy -> New version.'
+            error: 'Apps Script blocked or threw an unhandled error (CORS/Authorization). Verify deployment is set to Anyone and re-authorize.'
           };
         }
         try {
@@ -1192,25 +1471,33 @@
       }
     }
 
+    function extractDriveFileId(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      const m = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return (m && m[1]) ? m[1] : '';
+    }
+
     function normalizeImageUrl(rawUrl) {
       if (!rawUrl) return '';
-      const trimmed = rawUrl.trim();
-      const idMatch = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) || trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (idMatch && idMatch[1]) {
-        return 'https://lh3.googleusercontent.com/d/' + idMatch[1] + '=w1200';
+      const trimmed = String(rawUrl).trim();
+      const fileId = extractDriveFileId(trimmed);
+      if (fileId) {
+        return 'https://lh3.googleusercontent.com/d/' + fileId + '=w1200';
       }
       return trimmed;
     }
 
     function getFallbackImageUrl(rawUrl) {
-      const idMatch = (rawUrl || '').match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (idMatch && idMatch[1]) {
-        return 'https://drive.google.com/thumbnail?id=' + idMatch[1] + '&sz=w1200';
+      const fileId = extractDriveFileId(rawUrl);
+      if (fileId) {
+        return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200';
       }
       return '';
     }
 
     function setActivePage(page) {
+      currentActivePage = page;
       document.querySelectorAll('.view-section').forEach(function(sec) { sec.classList.add('hidden'); });
       const target = document.getElementById('view-' + page);
       if (target) target.classList.remove('hidden');
@@ -1219,7 +1506,6 @@
         'vault': 'bg-ecto-500 text-black shadow-sm shadow-ecto-500/25',
         'hearted': 'bg-rose-500 text-white shadow-sm shadow-rose-500/25',
         'map': 'bg-sky-400 text-black shadow-sm shadow-sky-400/25',
-        'trade-guide': 'bg-teal-400 text-black shadow-sm shadow-teal-400/25',
         'lore': 'bg-indigo-400 text-black shadow-sm shadow-indigo-400/25'
       };
       document.querySelectorAll('.nav-btn').forEach(function(btn) {
@@ -1227,8 +1513,12 @@
         const active = navKey === page;
         if (navKey === 'suggest-guide') {
           btn.className = active
-            ? 'nav-btn h-8 px-3 rounded-lg bg-amber-400 text-black border border-amber-300 font-bold text-xs transition inline-flex items-center gap-1 whitespace-nowrap'
-            : 'nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center gap-1 whitespace-nowrap';
+            ? 'nav-btn h-8 px-3 rounded-lg bg-amber-400 text-black border border-amber-300 font-bold text-xs transition inline-flex items-center justify-center gap-1 whitespace-nowrap'
+            : 'nav-btn h-8 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-semibold text-xs transition inline-flex items-center justify-center gap-1 whitespace-nowrap';
+        } else if (navKey === 'trade-guide') {
+          btn.className = active
+            ? 'nav-btn h-8 px-3 rounded-lg bg-teal-300 ring-2 ring-emerald-400/60 text-black font-extrabold text-xs shadow-sm transition inline-flex items-center justify-center gap-1 whitespace-nowrap'
+            : 'nav-btn h-8 px-3 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs shadow-sm shadow-emerald-500/20 transition inline-flex items-center justify-center gap-1 whitespace-nowrap';
         } else {
           btn.className = active
             ? 'nav-btn px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap text-center ' + (activeStyles[navKey] || 'bg-ecto-500 text-black')
@@ -1236,12 +1526,30 @@
         }
       });
 
+      syncUrlState();
       if (page === 'map') {
         setTimeout(function() {
           initOrUpdateMap();
           if (mapInstance) mapInstance.invalidateSize();
         }, 60);
       }
+    }
+
+    function renderLoadingSkeletons() {
+      const grid = document.getElementById('vaultGrid');
+      if (!grid || allPatches.length > 0) return;
+      let cards = '';
+      for (let i = 0; i < 8; i++) {
+        cards += '<div class="rounded-2xl bg-vault-850 border border-vault-800 overflow-hidden animate-pulse">' +
+          '<div class="h-44 bg-vault-950"></div>' +
+          '<div class="p-3.5 space-y-2.5">' +
+            '<div class="h-4 bg-vault-800 rounded w-3/4"></div>' +
+            '<div class="h-3 bg-vault-800 rounded w-1/2"></div>' +
+            '<div class="h-8 bg-vault-800 rounded w-full mt-2"></div>' +
+          '</div>' +
+        '</div>';
+      }
+      grid.innerHTML = cards;
     }
 
     function ingestCatalogRows(rows) {
@@ -1280,17 +1588,39 @@
           };
         });
 
-      const count = allPatches.length || 314;
-      document.getElementById('specimenHighlightText').textContent = count + ' SPECIMENS';
+      document.getElementById('specimenHighlightText').textContent = allPatches.length + ' SPECIMENS';
       document.getElementById('statusBanner').classList.add('hidden');
+      document.getElementById('retryCatalogBtn').classList.add('hidden');
       populateFilterDropdowns();
       populateSuggestPatchDropdown('');
-      renderAll();
+      if (!urlSyncReady) {
+        applyInitialUrlState();
+      } else {
+        renderAll();
+      }
+    }
+
+    function showCatalogLoadError(msg) {
+      const banner = document.getElementById('statusBanner');
+      const dot = document.getElementById('statusDot');
+      const retryBtn = document.getElementById('retryCatalogBtn');
+      banner.classList.remove('hidden');
+      if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
+      document.getElementById('statusText').textContent = msg;
+      if (retryBtn) retryBtn.classList.remove('hidden');
+    }
+
+    function retryLoadCatalog() {
+      const dot = document.getElementById('statusDot');
+      if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-ecto-400 animate-ping';
+      document.getElementById('retryCatalogBtn').classList.add('hidden');
+      document.getElementById('statusText').textContent = 'Reconnecting to MAGB Live Verified Patch Catalog...';
+      loadCatalog(false);
     }
 
     function loadCatalogFromCsv(csvUrl, allowFallback) {
       if (typeof Papa === 'undefined') {
-        document.getElementById('statusText').textContent = 'CSV parser failed to load.';
+        showCatalogLoadError('CSV parser failed to load. Please refresh or retry.');
         return;
       }
       Papa.parse(csvUrl + '&t=' + Date.now(), {
@@ -1305,7 +1635,7 @@
           if (allowFallback && FALLBACK_CSV_URL && csvUrl !== FALLBACK_CSV_URL) {
             loadCatalogFromCsv(FALLBACK_CSV_URL, false);
           } else {
-            document.getElementById('statusText').textContent = 'Unable to reach the live Google Sheet CSV feed.';
+            showCatalogLoadError('Unable to reach the live Google Sheet catalog feed.');
             console.error(err);
           }
         }
@@ -1313,6 +1643,7 @@
     }
 
     async function loadCatalog(silent) {
+      if (!silent && !allPatches.length) renderLoadingSkeletons();
       try {
         const res = await fetch(SCRIPT_URL + '?action=getCatalog&t=' + Date.now(), { redirect: 'follow' });
         if (res.ok) {
@@ -1323,32 +1654,44 @@
           }
         }
       } catch (e) {
-        // Fallback to published CSV if getCatalog endpoint is not yet deployed
+        // Fallback to published CSV if getCatalog endpoint is unavailable
       }
       if (!silent) {
         loadCatalogFromCsv(LIVE_CSV_URL, true);
       }
     }
 
+    function fillSelectOptions(id, values, defaultLabel) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      const current = sel.value;
+      const unique = Array.from(new Set(values.filter(Boolean))).sort(function(a, b) { return a.localeCompare(b); });
+      sel.innerHTML = '<option value="">' + defaultLabel + '</option>';
+      unique.forEach(function(v) {
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      });
+      sel.value = unique.indexOf(current) !== -1 ? current : '';
+    }
+
+    function updateCascadingLocationDropdowns() {
+      const country = document.getElementById('countryFilter').value;
+      const countryScoped = country ? allPatches.filter(function(p) { return p.country === country; }) : allPatches;
+      fillSelectOptions('stateFilter', countryScoped.map(function(p) { return p.state; }), 'All States');
+
+      const stateVal = document.getElementById('stateFilter').value;
+      const stateScoped = stateVal ? countryScoped.filter(function(p) { return p.state === stateVal; }) : countryScoped;
+      fillSelectOptions('cityFilter', stateScoped.map(function(p) { return p.city; }), 'All Cities');
+    }
+
     function populateFilterDropdowns() {
-      const fillSelect = function(id, values, defaultLabel) {
-        const sel = document.getElementById(id);
-        const current = sel.value;
-        sel.innerHTML = '<option value="">' + defaultLabel + '</option>';
-        Array.from(new Set(values.filter(Boolean))).sort(function(a, b) { return a.localeCompare(b); }).forEach(function(v) {
-          const opt = document.createElement('option');
-          opt.value = v;
-          opt.textContent = v;
-          sel.appendChild(opt);
-        });
-        sel.value = current;
-      };
-      fillSelect('categoryFilter', allPatches.map(function(p) { return p.category; }), 'All Categories');
-      fillSelect('sugCategory', allPatches.map(function(p) { return p.category; }), '-- Select Category --');
-      fillSelect('franchiseFilter', allPatches.map(function(p) { return p.franchise; }), 'All Franchises');
-      fillSelect('countryFilter', allPatches.map(function(p) { return p.country; }), 'All Countries');
-      fillSelect('stateFilter', allPatches.map(function(p) { return p.state; }), 'All States');
-      fillSelect('cityFilter', allPatches.map(function(p) { return p.city; }), 'All Cities');
+      fillSelectOptions('categoryFilter', allPatches.map(function(p) { return p.category; }), 'All Categories');
+      fillSelectOptions('sugCategory', allPatches.map(function(p) { return p.category; }), '-- Select Category --');
+      fillSelectOptions('franchiseFilter', allPatches.map(function(p) { return p.franchise; }), 'All Franchises');
+      fillSelectOptions('countryFilter', allPatches.map(function(p) { return p.country; }), 'All Countries');
+      updateCascadingLocationDropdowns();
     }
 
     function updateStats() {
@@ -1364,9 +1707,14 @@
       document.getElementById('heroStatFranchises').textContent = new Set(allPatches.map(function(p) { return p.franchise; }).filter(Boolean)).size;
       document.getElementById('heroStatRegions').textContent = new Set(allPatches.map(function(p) { return (p.state || p.country || '').trim(); }).filter(Boolean)).size;
       document.getElementById('heroStatHearts').textContent = totalHeartsCount;
+
       const openTradeTotal = allPatches.filter(isPatchOpenForTrade).length;
       const badgeEl = document.getElementById('openTradeCountBadge');
-      if (badgeEl) badgeEl.textContent = openTradeTotal + ' open for trade';
+      if (badgeEl) badgeEl.textContent = '(' + openTradeTotal + ')';
+
+      const needsInfoTotal = allPatches.filter(isPatchMissingInfo).length;
+      const infoBadgeEl = document.getElementById('needsInfoCountBadge');
+      if (infoBadgeEl) infoBadgeEl.textContent = '(' + needsInfoTotal + ')';
     }
 
     function getSpotlightItems() {
@@ -1391,9 +1739,9 @@
       const origin = [item.city, item.state, item.country].filter(Boolean).join(', ') || 'Archive Specimen';
 
       document.getElementById('spotlightHero').innerHTML =
-        '<div class="lg:col-span-4 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-4 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" title="Click to view large photo">' +
-          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(item.fallbackUrl) + '\')this.src=\'' + escapeHtml(item.fallbackUrl) + '\'" alt="' + escapeHtml(item.title) + '" class="max-h-52 w-auto object-contain transition-transform group-hover:scale-105" />' +
-        '</div>' +
+        '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(item.id) + '\')" title="Click to view large photo" class="lg:col-span-4 flex items-center justify-center bg-vault-900 rounded-xl border border-vault-800 p-4 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400">' +
+          '<img src="' + escapeHtml(item.imageUrl) + '" onerror="handleImgFallback(this, \'' + escapeHtml(item.fallbackUrl) + '\')" alt="' + escapeHtml(item.title) + '" class="max-h-52 w-auto object-contain transition-transform group-hover:scale-105" />' +
+        '</button>' +
         '<div class="lg:col-span-8 space-y-2.5">' +
           '<div class="flex flex-wrap items-center gap-2">' +
             '<span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-vault-800 text-ecto-300 border border-ecto-500/40">' + escapeHtml(item.catalogLabel) + '</span>' +
@@ -1416,23 +1764,79 @@
         '</div>';
 
       document.getElementById('spotlightStrip').innerHTML = items.map(function(p, i) {
-        return '<button type="button" onclick="spotlightIndex=' + i + ';renderSpotlight()" class="rounded-xl p-1 border transition bg-vault-900 ' +
+        return '<button type="button" onclick="spotlightIndex=' + i + ';renderSpotlight()" aria-label="View featured specimen ' + escapeHtml(p.title) + '" class="rounded-xl p-1 border transition bg-vault-900 ' +
           (i === spotlightIndex ? 'border-ecto-400 ring-2 ring-ecto-500/30' : 'border-vault-800 opacity-70 hover:opacity-100') + '">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" alt="' + escapeHtml(p.title) + '" class="w-full h-11 object-contain" loading="lazy" />' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="handleImgFallback(this, \'' + escapeHtml(p.fallbackUrl) + '\')" alt="' + escapeHtml(p.title) + '" class="w-full h-11 object-contain" loading="lazy" />' +
         '</button>';
       }).join('');
     }
 
+    function clearSingleFilter(key) {
+      if (key === 'q') document.getElementById('searchInput').value = '';
+      else if (key === 'cat') document.getElementById('categoryFilter').value = '';
+      else if (key === 'franchise') document.getElementById('franchiseFilter').value = '';
+      else if (key === 'country') {
+        document.getElementById('countryFilter').value = '';
+        updateCascadingLocationDropdowns();
+      } else if (key === 'state') {
+        document.getElementById('stateFilter').value = '';
+        updateCascadingLocationDropdowns();
+      } else if (key === 'city') document.getElementById('cityFilter').value = '';
+      else if (key === 'trade') document.getElementById('openTradeOnlyFilter').checked = false;
+      else if (key === 'needsInfo') document.getElementById('needsInfoOnlyFilter').checked = false;
+      applyFilters();
+    }
+
+    function renderActiveFilterPills() {
+      const box = document.getElementById('activeFilterPills');
+      if (!box) return;
+      const pills = [];
+      const q = document.getElementById('searchInput').value.trim();
+      const cat = document.getElementById('categoryFilter').value;
+      const fran = document.getElementById('franchiseFilter').value;
+      const country = document.getElementById('countryFilter').value;
+      const stateVal = document.getElementById('stateFilter').value;
+      const city = document.getElementById('cityFilter').value;
+      const tradeOnly = document.getElementById('openTradeOnlyFilter').checked;
+      const needsInfo = document.getElementById('needsInfoOnlyFilter').checked;
+
+      if (q) pills.push({ key: 'q', label: 'Search: "' + q + '"' });
+      if (cat) pills.push({ key: 'cat', label: cat });
+      if (fran) pills.push({ key: 'franchise', label: fran });
+      if (country) pills.push({ key: 'country', label: country });
+      if (stateVal) pills.push({ key: 'state', label: stateVal });
+      if (city) pills.push({ key: 'city', label: city });
+      if (tradeOnly) pills.push({ key: 'trade', label: '★ Open for Trade' });
+      if (needsInfo) pills.push({ key: 'needsInfo', label: '✎ Missing Info' });
+
+      if (!pills.length) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      box.innerHTML = '<span class="text-[10px] font-mono uppercase text-slate-400 mr-1">Active Filters:</span>' +
+        pills.map(function(pill) {
+          return '<button type="button" onclick="clearSingleFilter(\'' + pill.key + '\')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-vault-950 hover:bg-vault-800 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono transition">' +
+            '<span>' + escapeHtml(pill.label) + '</span><span aria-hidden="true" class="text-slate-400">&times;</span>' +
+          '</button>';
+        }).join('') +
+        '<button type="button" onclick="resetFilters()" class="ml-1 text-[11px] font-mono text-slate-400 hover:text-white underline">Clear all</button>';
+    }
+
     function applyFilters() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const qRaw = document.getElementById('searchInput').value.trim();
+      const q = normalizeSearchText(qRaw);
       const cat = document.getElementById('categoryFilter').value;
       const fran = document.getElementById('franchiseFilter').value;
       const country = document.getElementById('countryFilter').value;
       const stateVal = document.getElementById('stateFilter').value;
       const city = document.getElementById('cityFilter').value;
       const sort = document.getElementById('sortSelect').value;
-      const tradeOnlyEl = document.getElementById('openTradeOnlyFilter');
-      const tradeOnly = Boolean(tradeOnlyEl && tradeOnlyEl.checked);
+      const tradeOnly = Boolean(document.getElementById('openTradeOnlyFilter').checked);
+      const needsInfoOnly = Boolean(document.getElementById('needsInfoOnlyFilter').checked);
 
       const STATE_ABBR_TO_NAME = {
         'al': 'alabama', 'ak': 'alaska', 'az': 'arizona', 'ar': 'arkansas', 'ca': 'california',
@@ -1448,19 +1852,25 @@
         'va': 'virginia', 'wa': 'washington', 'wv': 'west virginia', 'wi': 'wisconsin', 'wy': 'wyoming'
       };
       const expandedStateQuery = STATE_ABBR_TO_NAME[q] || '';
+      const qTokens = q ? q.split(' ').filter(Boolean) : [];
 
       filteredPatches = allPatches.filter(function(p) {
         if (tradeOnly && !isPatchOpenForTrade(p)) return false;
+        if (needsInfoOnly && !isPatchMissingInfo(p)) return false;
         if (cat && p.category !== cat) return false;
         if (fran && p.franchise !== fran) return false;
         if (country && p.country !== country) return false;
         if (stateVal && p.state !== stateVal) return false;
         if (city && p.city !== city) return false;
         if (q) {
-          const hay = (p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise + ' ' + p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description).toLowerCase();
-          const matchesText = hay.indexOf(q) !== -1;
+          const hay = normalizeSearchText(
+            p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise + ' ' +
+            p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description
+          );
+          const matchesPhrase = hay.indexOf(q) !== -1;
+          const matchesAllTokens = qTokens.length > 1 && qTokens.every(function(tok) { return hay.indexOf(tok) !== -1; });
           const matchesStateAbbr = Boolean(expandedStateQuery && String(p.state || '').toLowerCase() === expandedStateQuery);
-          if (!matchesText && !matchesStateAbbr) return false;
+          if (!matchesPhrase && !matchesAllTokens && !matchesStateAbbr) return false;
         }
         return true;
       });
@@ -1472,6 +1882,8 @@
       else if (sort === 'hearted-first') filteredPatches.sort(function(a, b) { return getPatchHeartCount(b) - getPatchHeartCount(a); });
 
       currentPage = 1;
+      renderActiveFilterPills();
+      syncUrlState();
       renderVault();
     }
 
@@ -1480,11 +1892,12 @@
       document.getElementById('categoryFilter').value = '';
       document.getElementById('franchiseFilter').value = '';
       document.getElementById('countryFilter').value = '';
+      updateCascadingLocationDropdowns();
       document.getElementById('stateFilter').value = '';
       document.getElementById('cityFilter').value = '';
       document.getElementById('sortSelect').value = 'default';
-      const tradeOnlyEl = document.getElementById('openTradeOnlyFilter');
-      if (tradeOnlyEl) tradeOnlyEl.checked = false;
+      document.getElementById('openTradeOnlyFilter').checked = false;
+      document.getElementById('needsInfoOnlyFilter').checked = false;
       applyFilters();
     }
 
@@ -1494,28 +1907,39 @@
       const signedIn = isCuratorSignedIn();
       const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
-        '<div class="relative bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="Click to view large photo">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="if(this.src!==\'' + escapeHtml(p.fallbackUrl) + '\')this.src=\'' + escapeHtml(p.fallbackUrl) + '\'" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
+        '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="View large photo of ' + escapeHtml(p.title) + '" class="relative w-full bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ecto-400">' +
+          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="handleImgFallback(this, \'' + escapeHtml(p.fallbackUrl) + '\')" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
           '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/95 text-slate-200 border border-vault-700"><strong class="text-ecto-400">' + escapeHtml(p.catalogLabel) + '</strong> &bull; ' + escapeHtml(p.category) + '</span>' +
           (isPatchOpenForTrade(p) ? '<span title="Open for 1-to-1 Patch Trades" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-950/95 text-emerald-300 border border-emerald-400/60 shadow-[0_0_12px_rgba(52,211,153,0.45)] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Trade</span>' : '') +
           '<span class="absolute bottom-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
-        '</div>' +
+        '</button>' +
         '<div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">' +
           '<div>' +
-            '<h3 onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="font-bold text-white text-sm leading-snug hover:text-ecto-400 cursor-pointer line-clamp-2">' + escapeHtml(p.title) + '</h3>' +
+            '<h3 class="font-bold text-white text-sm leading-snug">' +
+              '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="text-left hover:text-ecto-400 focus:outline-none focus-visible:underline line-clamp-2 w-full">' + escapeHtml(p.title) + '</button>' +
+            '</h3>' +
             (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-0.5 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
             (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
           '</div>' +
           '<div class="pt-2 border-t border-vault-800 flex items-center justify-between gap-1.5">' +
             '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
             (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(p.id) + '\')" class="py-1.5 px-2.5 rounded-lg bg-hazard-500/20 hover:bg-hazard-500 hover:text-black text-hazard-300 border border-hazard-500/40 text-xs font-bold transition">Edit</button>' : '') +
-            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
+            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" aria-label="' + (hearted ? 'Remove heart from ' : 'Heart ') + escapeHtml(p.title) + '" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300') + '">' +
               (hearted ? '&hearts; ' : '&#9825; ') + heartCount +
             '</button>' +
           '</div>' +
         '</div>' +
       '</article>';
+    }
+
+    function goToVaultPage(pageNum, shouldScroll) {
+      currentPage = Math.max(1, pageNum);
+      renderVault();
+      if (shouldScroll) {
+        const bar = document.getElementById('vaultSearchBar');
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
 
     function renderVault() {
@@ -1533,38 +1957,60 @@
 
       document.getElementById('vaultGrid').innerHTML = slice.length
         ? slice.map(renderPatchCard).join('')
-        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No patches match your current filter criteria.</div>';
+        : '<div class="col-span-full text-center py-14 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700 space-y-3">' +
+            '<div>No patches match your current filter criteria.</div>' +
+            '<button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-white transition">Reset Filters</button>' +
+          '</div>';
 
-      const pagerHtml = totalPages <= 1 ? '' :
-        '<button type="button" ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="currentPage--;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Prev</button>' +
+      const pagerTopHtml = totalPages <= 1 ? '' :
+        '<button type="button" ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="goToVaultPage(' + (currentPage - 1) + ', false)" class="px-2.5 py-1 rounded bg-vault-850 hover:bg-vault-800 border border-vault-700 disabled:opacity-40">Prev</button>' +
         '<span class="px-2 text-slate-400">Page ' + currentPage + ' / ' + totalPages + '</span>' +
-        '<button type="button" ' + (currentPage === totalPages ? 'disabled' : '') + ' onclick="currentPage++;renderVault()" class="px-2.5 py-1 rounded bg-vault-850 border border-vault-700 disabled:opacity-40">Next</button>';
+        '<button type="button" ' + (currentPage === totalPages ? 'disabled' : '') + ' onclick="goToVaultPage(' + (currentPage + 1) + ', false)" class="px-2.5 py-1 rounded bg-vault-850 hover:bg-vault-800 border border-vault-700 disabled:opacity-40">Next</button>';
 
-      document.getElementById('paginationTop').innerHTML = pagerHtml;
-      document.getElementById('paginationBottom').innerHTML = pagerHtml;
+      const pagerBottomHtml = totalPages <= 1 ? '' :
+        '<button type="button" ' + (currentPage === 1 ? 'disabled' : '') + ' onclick="goToVaultPage(' + (currentPage - 1) + ', true)" class="px-3 py-1.5 rounded-lg bg-vault-850 hover:bg-vault-800 border border-vault-700 disabled:opacity-40 text-xs font-mono">Prev</button>' +
+        '<span class="px-2 text-xs font-mono text-slate-400">Page ' + currentPage + ' / ' + totalPages + '</span>' +
+        '<button type="button" ' + (currentPage === totalPages ? 'disabled' : '') + ' onclick="goToVaultPage(' + (currentPage + 1) + ', true)" class="px-3 py-1.5 rounded-lg bg-vault-850 hover:bg-vault-800 border border-vault-700 disabled:opacity-40 text-xs font-mono">Next</button>';
+
+      document.getElementById('paginationTop').innerHTML = pagerTopHtml;
+      document.getElementById('paginationBottom').innerHTML = pagerBottomHtml;
     }
 
-    function setHeartLimit(n) {
-      heartLimit = n;
+    function setHeartMode(mode) {
+      heartMode = String(mode);
       renderHearted();
     }
 
     function renderHearted() {
-      [5, 10].forEach(function(n) {
-        const btn = document.getElementById('heartBtn' + n);
+      const btnMap = { '5': 'heartBtn5', '10': 'heartBtn10', 'all': 'heartBtnAll', 'mine': 'heartBtnMine' };
+      Object.keys(btnMap).forEach(function(k) {
+        const btn = document.getElementById(btnMap[k]);
         if (!btn) return;
-        btn.className = heartLimit === n
+        btn.className = heartMode === k
           ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500 text-white'
           : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white';
       });
-      const ranked = allPatches
-        .filter(function(p) { return getPatchHeartCount(p) > 0; })
-        .sort(function(a, b) { return getPatchHeartCount(b) - getPatchHeartCount(a); })
-        .slice(0, heartLimit);
+
+      let ranked = [];
+      if (heartMode === 'mine') {
+        ranked = allPatches
+          .filter(function(p) { return isPatchHearted(p.id); })
+          .sort(function(a, b) { return getPatchHeartCount(b) - getPatchHeartCount(a); });
+      } else {
+        ranked = allPatches
+          .filter(function(p) { return getPatchHeartCount(p) > 0; })
+          .sort(function(a, b) { return getPatchHeartCount(b) - getPatchHeartCount(a); });
+        if (heartMode === '5') ranked = ranked.slice(0, 5);
+        else if (heartMode === '10') ranked = ranked.slice(0, 10);
+      }
+
+      const emptyMsg = heartMode === 'mine'
+        ? 'You have not hearted any patches on this browser yet. Tap any heart icon to save favorites here.'
+        : 'No hearted patches yet.';
 
       document.getElementById('heartedGrid').innerHTML = ranked.length
         ? ranked.map(renderPatchCard).join('')
-        : '<div class="col-span-full text-center py-12 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">No hearted patches yet.</div>';
+        : '<div class="col-span-full text-center py-12 text-slate-400 bg-vault-850 rounded-2xl border border-vault-700">' + emptyMsg + '</div>';
     }
 
     function setMapRegion(region) {
@@ -1600,10 +2046,31 @@
       return null;
     }
 
-    function filterVaultByLocation(label) {
+    function filterVaultByMapGroup(groupIdx) {
+      const g = mapLocationGroups[groupIdx];
+      if (!g) return;
+      document.getElementById('searchInput').value = '';
+      document.getElementById('categoryFilter').value = '';
+      document.getElementById('franchiseFilter').value = '';
+      document.getElementById('openTradeOnlyFilter').checked = false;
+      document.getElementById('needsInfoOnlyFilter').checked = false;
+
+      document.getElementById('countryFilter').value = g.country || '';
+      updateCascadingLocationDropdowns();
+      document.getElementById('stateFilter').value = g.state || '';
+      updateCascadingLocationDropdowns();
+      document.getElementById('cityFilter').value = g.city || '';
+
+      // If no structured dropdown matched (e.g., mixed group), fall back cleanly to space-normalized search
+      if (!document.getElementById('countryFilter').value && !document.getElementById('stateFilter').value && !document.getElementById('cityFilter').value) {
+        document.getElementById('searchInput').value = g.label.replace(/,/g, ' ');
+      }
       setActivePage('vault');
-      document.getElementById('searchInput').value = label;
       applyFilters();
+      setTimeout(function() {
+        const bar = document.getElementById('vaultSearchBar');
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
     }
 
     function initOrUpdateMap() {
@@ -1645,19 +2112,26 @@
           return;
         }
         const label = [p.city, p.state || p.country].filter(Boolean).join(', ');
-        const key = label.toLowerCase();
+        const key = [p.city, p.state, p.country].map(function(s) { return String(s || '').trim().toLowerCase(); }).join('|');
         if (!groups[key]) {
-          groups[key] = { label: label, coords: coords, patches: [] };
+          groups[key] = {
+            label: label,
+            city: p.city || '',
+            state: p.state || '',
+            country: p.country || '',
+            coords: coords,
+            patches: []
+          };
         }
         groups[key].patches.push(p);
       });
 
-      const groupList = Object.values(groups).sort(function(a, b) { return b.patches.length - a.patches.length; });
-      const totalPlottedPatches = groupList.reduce(function(sum, g) { return sum + g.patches.length; }, 0);
+      mapLocationGroups = Object.values(groups).sort(function(a, b) { return b.patches.length - a.patches.length; });
+      const totalPlottedPatches = mapLocationGroups.reduce(function(sum, g) { return sum + g.patches.length; }, 0);
       document.getElementById('mapSummaryBadge').textContent =
-        totalPlottedPatches + ' Mapped • ' + groupList.length + ' Locations' + (unmappedCount ? (' • ' + unmappedCount + ' Unspecified') : '');
+        totalPlottedPatches + ' Mapped • ' + mapLocationGroups.length + ' Locations' + (unmappedCount ? (' • ' + unmappedCount + ' Unspecified') : '');
 
-      groupList.forEach(function(g) {
+      mapLocationGroups.forEach(function(g, gIdx) {
         L.circleMarker(g.coords, {
           pane: 'patchPinsPane',
           radius: Math.min(5 + g.patches.length * 1.1, 16),
@@ -1670,47 +2144,71 @@
           .bindPopup(
             '<strong>' + escapeHtml(g.label) + '</strong><br/>' +
             g.patches.length + ' Specimen(s)<br/>' +
-            '<button type="button" onclick="filterVaultByLocation(\'' + escapeHtml(g.label) + '\')" style="margin-top:6px;padding:3px 8px;border-radius:6px;background:#22c55e;color:#000;font-weight:700;font-size:11px;cursor:pointer;">Filter Vault</button>'
+            '<button type="button" onclick="filterVaultByMapGroup(' + gIdx + ')" style="margin-top:6px;padding:3px 8px;border-radius:6px;background:#22c55e;color:#000;font-weight:700;font-size:11px;cursor:pointer;">Filter Vault</button>'
           )
           .addTo(mapMarkersLayer);
       });
 
-      document.getElementById('mapCityList').innerHTML = groupList.map(function(g) {
-        return '<button type="button" onclick="filterVaultByLocation(\'' + escapeHtml(g.label) + '\')" class="w-full text-left px-3 py-2 rounded-xl bg-vault-950 hover:bg-vault-900 border border-vault-800 flex items-center justify-between text-xs transition">' +
+      document.getElementById('mapCityList').innerHTML = mapLocationGroups.map(function(g, gIdx) {
+        return '<button type="button" onclick="filterVaultByMapGroup(' + gIdx + ')" class="w-full text-left px-3 py-2 rounded-xl bg-vault-950 hover:bg-vault-900 border border-vault-800 flex items-center justify-between text-xs transition">' +
           '<span class="font-bold text-white truncate pr-2">' + escapeHtml(g.label) + '</span>' +
           '<span class="font-mono text-ecto-400 shrink-0">' + g.patches.length + '</span>' +
         '</button>';
       }).join('');
     }
 
-    function openPhotoLightbox(id) {
-      const p = allPatches.find(function(item) { return item.id === id; });
+    /* ---------- Lightbox with Prev/Next, Keyboard & Touch Swipe ---------- */
+    function getLightboxPool() {
+      if (filteredPatches.length && filteredPatches.some(function(item) { return item.id === currentLightboxId; })) {
+        return filteredPatches;
+      }
+      return allPatches;
+    }
+
+    function renderLightboxPatch(p) {
       if (!p) return;
+      currentLightboxId = p.id;
+      const pool = getLightboxPool();
+      const pos = pool.findIndex(function(item) { return item.id === p.id; });
       document.getElementById('lightboxTitle').textContent = p.catalogLabel + ' • ' + p.title;
+      document.getElementById('lightboxCounter').textContent = pos >= 0 ? ('(' + (pos + 1) + ' / ' + pool.length + ')') : '';
       document.getElementById('lightboxSubtitle').textContent = [p.franchise, [p.city, p.state, p.country].filter(Boolean).join(', ')].filter(Boolean).join(' • ') || 'Archive Specimen';
       const img = document.getElementById('lightboxImage');
+      delete img.dataset.triedFallback;
       img.src = p.imageUrl;
       img.alt = p.title;
-      img.onerror = function() {
-        if (p.fallbackUrl && img.src !== p.fallbackUrl) img.src = p.fallbackUrl;
-      };
+      img.onerror = function() { handleImgFallback(img, p.fallbackUrl); };
       document.getElementById('lightboxOpenDetailsBtn').onclick = function() {
         closePhotoLightbox();
         openInspectModal(p.id);
       };
-      const modal = document.getElementById('photoLightboxModal');
-      modal.classList.remove('hidden');
-      modal.style.display = 'flex';
+    }
+
+    function openPhotoLightbox(id) {
+      const p = allPatches.find(function(item) { return item.id === id; });
+      if (!p) return;
+      renderLightboxPatch(p);
+      openModalEl('photoLightboxModal');
+    }
+
+    function stepPhotoLightbox(delta) {
+      if (!currentLightboxId) return;
+      const pool = getLightboxPool();
+      if (!pool.length) return;
+      const curIdx = pool.findIndex(function(item) { return item.id === currentLightboxId; });
+      if (curIdx === -1) return;
+      const nextIdx = (curIdx + delta + pool.length) % pool.length;
+      renderLightboxPatch(pool[nextIdx]);
     }
 
     function closePhotoLightbox(e) {
       if (!e || e.target.id === 'photoLightboxModal') {
-        const modal = document.getElementById('photoLightboxModal');
-        modal.classList.add('hidden');
-        modal.style.display = 'none';
+        currentLightboxId = null;
+        closeModalEl('photoLightboxModal');
       }
     }
 
+    /* ---------- Specimen Details Modal ---------- */
     function openInspectModal(id) {
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
@@ -1719,11 +2217,10 @@
       const heartCount = getPatchHeartCount(p);
       document.getElementById('modalCategoryBadge').textContent = p.catalogLabel + ' • ' + p.category;
       const modalImg = document.getElementById('modalImage');
+      delete modalImg.dataset.triedFallback;
       modalImg.src = p.imageUrl;
       modalImg.alt = p.title;
-      modalImg.onerror = function() {
-        if (p.fallbackUrl && modalImg.src !== p.fallbackUrl) modalImg.src = p.fallbackUrl;
-      };
+      modalImg.onerror = function() { handleImgFallback(modalImg, p.fallbackUrl); };
       document.getElementById('modalTitle').textContent = p.title;
       document.getElementById('modalFranchise').textContent = p.franchise || 'Unassigned';
       document.getElementById('modalDescription').textContent = p.description || 'No archival notes recorded.';
@@ -1750,65 +2247,30 @@
         closeInspectModal();
         openEditPatchModal(p.id);
       };
-      const el = document.getElementById('inspectModal');
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
+      openModalEl('inspectModal');
+      syncUrlState();
     }
 
     function closeInspectModal(e) {
       if (!e || e.target.id === 'inspectModal') {
-        const el = document.getElementById('inspectModal');
-        el.classList.add('hidden');
-        el.style.display = 'none';
+        closeModalEl('inspectModal');
+        syncUrlState();
       }
     }
 
-    function jumpToAndEditPatch(patchId, suggestionIdx) {
-      const p = allPatches.find(function(item) { return item.id === patchId; });
-      if (!p) return;
-      const sug = (typeof suggestionIdx === 'number' && window.__magbPendingSuggestions)
-        ? window.__magbPendingSuggestions[suggestionIdx] || null
-        : null;
-      closeReviewQueueModal();
-      setActivePage('vault');
-      document.getElementById('searchInput').value = p.title;
-      applyFilters();
-      openEditPatchModal(p.id, sug);
+    function openSuggestForCurrentPatch() {
+      const p = allPatches.find(function(item) { return item.id === currentInspectId; });
+      closeInspectModal();
+      openSuggestModal(p ? p.index : null);
     }
 
-    function openEditPatchModal(id, sug) {
-      if (!isCuratorSignedIn()) return;
-      const p = allPatches.find(function(item) { return item.id === id; });
-      if (!p) return;
-      document.getElementById('editRowNumber').value = String(p.sheetRow);
-      document.getElementById('editSheetRowLabel').textContent = '#' + p.sheetRow + ' (' + p.catalogLabel + ')';
-      document.getElementById('editImageFile').value = '';
-      const preview = document.getElementById('editPreviewImage');
-      preview.src = p.imageUrl;
-      preview.alt = p.title;
-      preview.onerror = function() {
-        if (p.fallbackUrl && preview.src !== p.fallbackUrl) preview.src = p.fallbackUrl;
-      };
-      document.getElementById('editTitle').value = (sug && sug.proposedTitle) ? sug.proposedTitle : (p.title || '');
-      document.getElementById('editFranchise').value = (sug && sug.proposedFranchise) ? sug.proposedFranchise : (p.franchise || '');
-      document.getElementById('editCategory').value = (sug && sug.proposedCategory) ? sug.proposedCategory : (p.category || '');
-      document.getElementById('editCity').value = (sug && sug.proposedCity) ? sug.proposedCity : (p.city || '');
-      document.getElementById('editState').value = (sug && sug.proposedState) ? sug.proposedState : (p.state || '');
-      document.getElementById('editCountry').value = (sug && sug.proposedCountry) ? sug.proposedCountry : (p.country || '');
-      const sugOpen = (sug && typeof sug.openToTrade !== 'undefined' && sug.openToTrade !== '')
-        ? /^(yes|true|1|open)$/i.test(String(sug.openToTrade).trim())
-        : Boolean(p.openToTrade);
-      document.getElementById('editOpenToTrade').checked = sugOpen;
-      document.getElementById('editTradeContact').value = (sug && sug.tradeContact) ? sug.tradeContact : (p.tradeContact || '');
-      document.getElementById('editDescription').value = (sug && sug.proposedDescription) ? sug.proposedDescription : (p.description || '');
-      document.getElementById('editPatchStatus').textContent = sug
-        ? 'Pre-filled suggested update from ' + (sug.submitterName || 'Visitor') + '. Review & click Save Changes.'
-        : '';
-      const el = document.getElementById('editPatchModal');
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
+    function openTradeForCurrentPatch() {
+      const p = allPatches.find(function(item) { return item.id === currentInspectId; });
+      closeInspectModal();
+      openTradeModal(p || null);
     }
 
+    /* ---------- Image Compression & Live Previews ---------- */
     function compressPatchImageFile(file, maxDim, quality) {
       maxDim = maxDim || 1400;
       quality = quality || 0.85;
@@ -1825,7 +2287,6 @@
           const dataUrl = String(ev.target.result || '');
           const img = new Image();
           img.onerror = function() {
-            // Fallback to original file if browser cannot decode format (e.g., uncommon RAW)
             const parts = dataUrl.split(',');
             resolve({
               base64Data: parts[1] || '',
@@ -1851,7 +2312,6 @@
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
-            // Preserve transparency if PNG/WebP, otherwise export clean high-detail JPEG
             const isTransparentType = /^image\/(png|webp)$/i.test(file.type || '');
             const outMime = isTransparentType ? 'image/webp' : 'image/jpeg';
             if (!isTransparentType) {
@@ -1875,25 +2335,116 @@
       });
     }
 
+    function previewFileWithStats(inputId, imgId, placeholderId, metaId) {
+      const input = document.getElementById(inputId);
+      const img = document.getElementById(imgId);
+      const placeholder = document.getElementById(placeholderId);
+      const meta = document.getElementById(metaId);
+      const file = input && input.files ? input.files[0] : null;
+      if (!file) {
+        if (img) { img.src = ''; img.classList.add('hidden'); }
+        if (placeholder) placeholder.classList.remove('hidden');
+        if (meta) meta.textContent = 'Photos are automatically resized and compressed in your browser.';
+        return;
+      }
+      if (meta) meta.textContent = 'Calculating optimized preview...';
+      compressPatchImageFile(file, 1400, 0.85)
+        .then(function(comp) {
+          if (img) {
+            img.src = comp.dataUrl;
+            img.classList.remove('hidden');
+          }
+          if (placeholder) placeholder.classList.add('hidden');
+          const origKb = Math.max(1, Math.round(file.size / 1024));
+          const compKb = Math.max(1, Math.round((comp.base64Data.length * 0.75) / 1024));
+          if (meta) {
+            meta.textContent = 'Ready: ' + compKb + ' KB' + (comp.width ? (' (' + comp.width + 'x' + comp.height + ')') : '') + ' — down from ' + origKb + ' KB.';
+          }
+        })
+        .catch(function() {
+          if (meta) meta.textContent = 'Selected: ' + file.name;
+        });
+    }
+
     function previewEditImageFile() {
       const file = document.getElementById('editImageFile').files[0];
+      const meta = document.getElementById('editImageMeta');
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function() {
-        document.getElementById('editPreviewImage').src = String(reader.result || '');
+      document.getElementById('editSuggestedImageUrl').value = '';
+      compressPatchImageFile(file, 1400, 0.85)
+        .then(function(comp) {
+          document.getElementById('editPreviewImage').src = comp.dataUrl;
+          const compKb = Math.max(1, Math.round((comp.base64Data.length * 0.75) / 1024));
+          if (meta) meta.textContent = 'New photo ready: ' + compKb + ' KB' + (comp.width ? (' (' + comp.width + 'x' + comp.height + ')') : '');
+        })
+        .catch(function() {});
+    }
+
+    /* ---------- Curator Edit Modal ---------- */
+    function jumpToAndEditPatch(patchId, suggestionIdx) {
+      const p = allPatches.find(function(item) { return item.id === patchId; });
+      if (!p) return;
+      const sug = (typeof suggestionIdx === 'number' && window.__magbPendingSuggestions)
+        ? window.__magbPendingSuggestions[suggestionIdx] || null
+        : null;
+      closeReviewQueueModal();
+      setActivePage('vault');
+      document.getElementById('searchInput').value = p.title;
+      applyFilters();
+      openEditPatchModal(p.id, sug);
+    }
+
+    function openEditPatchModal(id, sug) {
+      if (!isCuratorSignedIn()) return;
+      const p = allPatches.find(function(item) { return item.id === id; });
+      if (!p) return;
+      document.getElementById('editRowNumber').value = String(p.sheetRow);
+      document.getElementById('editSheetRowLabel').textContent = '#' + p.sheetRow + ' (' + p.catalogLabel + ')';
+      document.getElementById('editImageFile').value = '';
+      const suggestedImg = (sug && sug.imageUrl) ? String(sug.imageUrl).trim() : '';
+      document.getElementById('editSuggestedImageUrl').value = suggestedImg;
+
+      const preview = document.getElementById('editPreviewImage');
+      delete preview.dataset.triedFallback;
+      preview.src = suggestedImg ? normalizeImageUrl(suggestedImg) : p.imageUrl;
+      preview.alt = p.title;
+      preview.onerror = function() {
+        handleImgFallback(preview, suggestedImg ? getFallbackImageUrl(suggestedImg) : p.fallbackUrl);
       };
-      reader.readAsDataURL(file);
+      document.getElementById('editImageMeta').textContent = suggestedImg
+        ? 'Showing visitor-submitted replacement photo. Click Save Changes to apply it to this patch.'
+        : 'Replace a mismatched patch image directly without deleting or recreating the row.';
+
+      document.getElementById('editTitle').value = (sug && sug.proposedTitle) ? sug.proposedTitle : (p.title || '');
+      document.getElementById('editFranchise').value = (sug && sug.proposedFranchise) ? sug.proposedFranchise : (p.franchise || '');
+      document.getElementById('editCategory').value = (sug && sug.proposedCategory) ? sug.proposedCategory : (p.category || '');
+      document.getElementById('editCity').value = (sug && sug.proposedCity) ? sug.proposedCity : (p.city || '');
+      document.getElementById('editState').value = (sug && sug.proposedState) ? sug.proposedState : (p.state || '');
+      document.getElementById('editCountry').value = (sug && sug.proposedCountry) ? sug.proposedCountry : (p.country || '');
+      document.getElementById('editYear').value = p.year || '';
+      document.getElementById('editDimensions').value = p.dimensions || '';
+      document.getElementById('editConstruction').value = p.construction || '';
+      document.getElementById('editKeywords').value = p.keywords || '';
+
+      const sugOpen = (sug && typeof sug.openToTrade !== 'undefined' && sug.openToTrade !== '')
+        ? /^(yes|true|1|open)$/i.test(String(sug.openToTrade).trim())
+        : Boolean(p.openToTrade);
+      document.getElementById('editOpenToTrade').checked = sugOpen;
+      document.getElementById('editTradeContact').value = (sug && sug.tradeContact) ? sug.tradeContact : (p.tradeContact || '');
+      document.getElementById('editDescription').value = (sug && sug.proposedDescription) ? sug.proposedDescription : (p.description || '');
+      document.getElementById('editPatchStatus').textContent = sug
+        ? 'Pre-filled suggested update from ' + (sug.submitterName || 'Visitor') + '. Review & click Save Changes.'
+        : '';
+      openModalEl('editPatchModal');
     }
 
     function closeEditPatchModal(e) {
       if (!e || e.target.id === 'editPatchModal') {
-        const el = document.getElementById('editPatchModal');
-        el.classList.add('hidden');
-        el.style.display = 'none';
+        closeModalEl('editPatchModal');
       }
     }
 
-    async function sendRowUpdatePayload(rowNum, updates, replacementFile) {
+    async function sendRowUpdatePayload(rowNum, updates, replacementFile, suggestedImageUrl) {
       const statusEl = document.getElementById('editPatchStatus');
       const payload = {
         action: 'updateRow',
@@ -1906,36 +2457,40 @@
         payload.replaceFileName = replacementFile.fileName;
         payload.replaceMimeType = replacementFile.mimeType;
         payload.replaceBase64Data = replacementFile.base64Data;
+      } else if (suggestedImageUrl) {
+        payload.replaceImageUrl = suggestedImageUrl;
       }
       statusEl.textContent = replacementFile ? 'Uploading new image & saving changes...' : 'Saving changes...';
       const result = await postToAppsScript(payload, { noOpaqueFallback: true });
       if (result.ok) {
         const targetPatch = allPatches.find(function(item) { return Number(item.sheetRow) === Number(rowNum); });
         if (targetPatch) {
-          if (typeof updates.Title !== 'undefined') targetPatch.title = updates.Title;
-          if (typeof updates.Franchise !== 'undefined') targetPatch.franchise = updates.Franchise;
-          if (typeof updates.Category !== 'undefined') targetPatch.category = updates.Category;
-          if (typeof updates.City !== 'undefined') targetPatch.city = updates.City;
-          if (typeof updates.State !== 'undefined') targetPatch.state = updates.State;
-          if (typeof updates.Country !== 'undefined') targetPatch.country = updates.Country;
-          if (typeof updates.Description !== 'undefined') targetPatch.description = updates.Description;
-          if (typeof updates['Open to Trade'] !== 'undefined') {
-            targetPatch.openToTrade = /^(yes|true|1|open)$/i.test(String(updates['Open to Trade']).trim());
-          }
-          if (typeof updates['Trade Contact'] !== 'undefined') {
-            targetPatch.tradeContact = String(updates['Trade Contact']).trim();
-          }
-          if (result.data && result.data.imageUrl) {
-            targetPatch.imageUrl = normalizeImageUrl(result.data.imageUrl);
-            targetPatch.fallbackUrl = getFallbackImageUrl(result.data.imageUrl);
+          targetPatch.title = updates.Title;
+          targetPatch.franchise = updates.Franchise;
+          targetPatch.category = updates.Category;
+          targetPatch.city = updates.City;
+          targetPatch.state = updates.State;
+          targetPatch.country = updates.Country;
+          targetPatch.year = updates.Year;
+          targetPatch.dimensions = updates.Dimensions;
+          targetPatch.construction = updates.Construction;
+          targetPatch.keywords = updates.Keywords;
+          targetPatch.description = updates.Description;
+          targetPatch.openToTrade = /^(yes|true|1|open)$/i.test(String(updates['Open to Trade']).trim());
+          targetPatch.tradeContact = String(updates['Trade Contact']).trim();
+          const finalImg = (result.data && result.data.imageUrl) ? result.data.imageUrl : suggestedImageUrl;
+          if (finalImg) {
+            targetPatch.imageUrl = normalizeImageUrl(finalImg);
+            targetPatch.fallbackUrl = getFallbackImageUrl(finalImg);
           }
         }
+        populateFilterDropdowns();
         renderAll();
         statusEl.textContent = 'Saved!';
         setTimeout(function() {
           closeEditPatchModal();
           loadCatalog(true);
-        }, 400);
+        }, 450);
       } else {
         statusEl.textContent = 'Error: ' + (result.error || 'Could not save');
       }
@@ -1945,6 +2500,7 @@
       e.preventDefault();
       if (!isCuratorSignedIn()) return;
       const rowNum = Number(document.getElementById('editRowNumber').value);
+      const suggestedImageUrl = document.getElementById('editSuggestedImageUrl').value.trim();
       const updates = {
         Title: document.getElementById('editTitle').value.trim(),
         Franchise: document.getElementById('editFranchise').value.trim(),
@@ -1952,13 +2508,17 @@
         City: document.getElementById('editCity').value.trim(),
         State: document.getElementById('editState').value.trim(),
         Country: document.getElementById('editCountry').value.trim(),
+        Year: document.getElementById('editYear').value.trim(),
+        Dimensions: document.getElementById('editDimensions').value.trim(),
+        Construction: document.getElementById('editConstruction').value.trim(),
+        Keywords: document.getElementById('editKeywords').value.trim(),
         'Open to Trade': document.getElementById('editOpenToTrade').checked ? 'Yes' : 'No',
         'Trade Contact': document.getElementById('editTradeContact').value.trim(),
         Description: document.getElementById('editDescription').value.trim()
       };
       const file = document.getElementById('editImageFile').files[0];
       if (!file) {
-        sendRowUpdatePayload(rowNum, updates, null);
+        sendRowUpdatePayload(rowNum, updates, null, suggestedImageUrl);
         return;
       }
       document.getElementById('editPatchStatus').textContent = 'Optimizing image for upload...';
@@ -1972,26 +2532,26 @@
             fileName: Date.now() + '_' + baseName + ext,
             mimeType: compressed.mimeType,
             base64Data: compressed.base64Data
-          });
+          }, '');
         })
         .catch(function(err) {
           document.getElementById('editPatchStatus').textContent = 'Error: ' + (err && err.message ? err.message : 'Image optimization failed');
         });
     }
 
+    /* ---------- Curator Upload Modal ---------- */
     function openUploadModal() {
       if (!isCuratorSignedIn()) return;
       document.getElementById('uploadStatus').textContent = '';
-      const el = document.getElementById('uploadModal');
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
+      document.getElementById('upPreviewImg').classList.add('hidden');
+      document.getElementById('upPreviewPlaceholder').classList.remove('hidden');
+      document.getElementById('upFileMeta').textContent = 'Auto-compressed to max 1400px before upload.';
+      openModalEl('uploadModal');
     }
 
     function closeUploadModal(e) {
       if (!e || e.target.id === 'uploadModal') {
-        const el = document.getElementById('uploadModal');
-        el.classList.add('hidden');
-        el.style.display = 'none';
+        closeModalEl('uploadModal');
       }
     }
 
@@ -2004,7 +2564,7 @@
       const submitBtn = e.target.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
-        status.textContent = 'Resizing & optimizing phone photo...';
+        status.textContent = 'Resizing & optimizing photo...';
         const compressed = await compressPatchImageFile(file, 1400, 0.85);
         const ext = compressed.mimeType === 'image/webp' ? '.webp' : '.jpg';
         const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -2023,7 +2583,14 @@
             Category: document.getElementById('upCategory').value.trim() || 'Commemorative',
             City: document.getElementById('upCity').value.trim(),
             State: document.getElementById('upState').value.trim(),
-            Country: document.getElementById('upCountry').value.trim()
+            Country: document.getElementById('upCountry').value.trim(),
+            Year: document.getElementById('upYear').value.trim() || String(new Date().getFullYear()),
+            Dimensions: document.getElementById('upDimensions').value.trim(),
+            Construction: document.getElementById('upConstruction').value.trim() || 'Embroidered',
+            Keywords: document.getElementById('upKeywords').value.trim(),
+            'Open to Trade': document.getElementById('upOpenToTrade').checked ? 'Yes' : 'No',
+            'Trade Contact': document.getElementById('upTradeContact').value.trim(),
+            Description: document.getElementById('upDescription').value.trim()
           }
         }, { noOpaqueFallback: true });
         if (result.ok) {
@@ -2043,19 +2610,70 @@
       }
     }
 
+    /* ---------- Curator Review Queue & One-Click Approve New Patch ---------- */
     function openReviewQueueModal() {
       if (!isCuratorSignedIn()) return;
-      const el = document.getElementById('reviewQueueModal');
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
+      openModalEl('reviewQueueModal');
       loadReviewQueue(false);
     }
 
     function closeReviewQueueModal(e) {
       if (!e || e.target.id === 'reviewQueueModal') {
-        const el = document.getElementById('reviewQueueModal');
-        el.classList.add('hidden');
-        el.style.display = 'none';
+        closeModalEl('reviewQueueModal');
+      }
+    }
+
+    async function approveAndPublishNewPatch(sugIdx) {
+      if (!isCuratorSignedIn()) return;
+      const s = window.__magbPendingSuggestions && window.__magbPendingSuggestions[sugIdx];
+      if (!s) return;
+      const summary = document.getElementById('reviewQueueSummary');
+      summary.textContent = 'Publishing "' + (s.patchTitle || 'New Patch') + '" to Patch Catalog...';
+      const res = await postToAppsScript({
+        action: 'approveNewPatch',
+        curatorEmail: curatorSession.email,
+        idToken: curatorSession.idToken || '',
+        queueRow: Number(s.queueRow),
+        itemId: s.id || '',
+        patch: {
+          Title: s.patchTitle || '',
+          Franchise: s.proposedFranchise || '',
+          Category: s.proposedCategory || 'Commemorative',
+          City: s.proposedCity || '',
+          State: s.proposedState || '',
+          Country: s.proposedCountry || '',
+          Year: String(new Date().getFullYear()),
+          Construction: 'Embroidered',
+          'Image URL': s.imageUrl || '',
+          Description: s.notes || '',
+          'Open to Trade': s.openToTrade || 'No',
+          'Trade Contact': s.tradeContact || ''
+        }
+      }, { noOpaqueFallback: true });
+      if (res.ok) {
+        await loadCatalog(false);
+        await loadReviewQueue(false);
+      } else {
+        summary.textContent = 'Error publishing patch: ' + (res.error || 'Failed');
+      }
+    }
+
+    async function markQueueItemResolved(sheetName, queueRow, itemId) {
+      if (!isCuratorSignedIn()) return;
+      const summary = document.getElementById('reviewQueueSummary');
+      summary.textContent = 'Marking item as resolved...';
+      const res = await postToAppsScript({
+        action: 'resolveQueueItem',
+        curatorEmail: curatorSession.email,
+        idToken: curatorSession.idToken || '',
+        sheetName: sheetName,
+        queueRow: Number(queueRow),
+        itemId: itemId || ''
+      }, { noOpaqueFallback: true });
+      if (res.ok) {
+        await loadReviewQueue(false);
+      } else {
+        summary.textContent = 'Error marking resolved: ' + (res.error || 'Failed');
       }
     }
 
@@ -2071,7 +2689,7 @@
         action: 'getQueue',
         curatorEmail: curatorSession.email,
         idToken: curatorSession.idToken || ''
-      });
+      }, { noOpaqueFallback: true });
       if (!result.ok) {
         summary.textContent = 'Error: ' + (result.error || 'Unauthorized');
         return;
@@ -2106,26 +2724,34 @@
 
         const isNewSubmission = String(s.submissionType || '').toLowerCase() === 'new_patch' || (!matched && !s.sheetRow);
         const typeBadgeText = isNewSubmission ? 'New Patch Submission' : 'Update';
-        const resolveBtnHtml = '<button type="button" onclick="markQueueItemResolved(\'' + escapeHtml(SUGGESTIONS_SHEET_NAME_CLIENT) + '\', ' + Number(s.queueRow || (idx + 2)) + ', \'' + escapeHtml(s.id || '') + '\')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition shrink-0">&#10003; Mark Resolved</button>';
-        const actionLinkHtml = matched
-          ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\', ' + idx + ')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Apply &amp; Edit Patch &rarr;</button>'
-          : (s.sheetRow
-            ? '<span class="text-[11px] font-mono text-slate-400">Sheet Row #' + escapeHtml(String(s.sheetRow)) + '</span>'
-            : '');
+        const resolveBtnHtml = '<button type="button" onclick="markQueueItemResolved(\'' + escapeHtml(SUGGESTIONS_SHEET_NAME_CLIENT) + '\', ' + Number(s.queueRow || (idx + 2)) + ', \'' + escapeHtml(s.id || '') + '\')" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-slate-200 font-bold text-xs transition shrink-0">&#10003; Mark Resolved</button>';
+        const primaryActionHtml = isNewSubmission
+          ? '<button type="button" onclick="approveAndPublishNewPatch(' + idx + ')" class="px-3 py-1.5 rounded-lg bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs transition shrink-0">&#10003; Approve &amp; Publish</button>'
+          : (matched
+            ? '<button type="button" onclick="jumpToAndEditPatch(\'' + escapeHtml(matched.id) + '\', ' + idx + ')" class="px-3 py-1.5 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs transition shrink-0">Apply &amp; Edit Patch &rarr;</button>'
+            : (s.sheetRow ? '<span class="text-[11px] font-mono text-slate-400">Sheet Row #' + escapeHtml(String(s.sheetRow)) + '</span>' : ''));
+
+        const thumbHtml = s.imageUrl
+          ? '<a href="' + escapeHtml(s.imageUrl) + '" target="_blank" rel="noopener" class="shrink-0 block bg-black/50 border border-vault-700 rounded-lg p-1.5" title="Open full submitted photo">' +
+              '<img src="' + escapeHtml(normalizeImageUrl(s.imageUrl)) + '" onerror="handleImgFallback(this, \'' + escapeHtml(getFallbackImageUrl(s.imageUrl)) + '\')" alt="Submitted patch photo" class="w-16 h-16 object-contain rounded" />' +
+            '</a>'
+          : '';
 
         html.push('<div class="p-3.5 rounded-xl bg-vault-950 border border-vault-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-          '<div class="space-y-1 min-w-0">' +
-            '<div class="font-bold text-hazard-400">' + escapeHtml(typeBadgeText) + ' &bull; ' +
-              (matched ? '<span class="text-ecto-400 font-mono">' + escapeHtml(matched.catalogLabel) + '</span> &bull; ' : '') +
-              escapeHtml(patchLabel) +
-              (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Sheet Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
+          '<div class="flex items-start gap-3 min-w-0">' +
+            thumbHtml +
+            '<div class="space-y-1 min-w-0">' +
+              '<div class="font-bold text-hazard-400">' + escapeHtml(typeBadgeText) + ' &bull; ' +
+                (matched ? '<span class="text-ecto-400 font-mono">' + escapeHtml(matched.catalogLabel) + '</span> &bull; ' : '') +
+                escapeHtml(patchLabel) +
+                (matched ? ' <span class="text-[11px] font-mono text-slate-400">(Sheet Row #' + escapeHtml(String(matched.sheetRow)) + ')</span>' : '') +
+              '</div>' +
+              (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
+              '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
+              '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
             '</div>' +
-            (proposedFields ? '<div class="text-[11px] font-mono text-ecto-300">' + escapeHtml(proposedFields) + '</div>' : '') +
-            (s.imageUrl ? '<div class="text-[11px] font-mono text-sky-300 break-all">Attached Photo: <a href="' + escapeHtml(s.imageUrl) + '" target="_blank" rel="noopener" class="underline">' + escapeHtml(s.imageUrl) + '</a></div>' : '') +
-            '<div class="text-slate-300">' + escapeHtml(s.notes || '') + '</div>' +
-            '<div class="text-[11px] text-slate-500 font-mono">By: ' + escapeHtml(s.submitterName || 'Visitor') + '</div>' +
           '</div>' +
-          '<div class="flex flex-wrap items-center gap-2 shrink-0">' + actionLinkHtml + resolveBtnHtml + '</div>' +
+          '<div class="flex flex-wrap items-center gap-2 shrink-0">' + primaryActionHtml + resolveBtnHtml + '</div>' +
         '</div>');
       });
       trades.forEach(function(t, tIdx) {
@@ -2142,39 +2768,54 @@
       itemsBox.innerHTML = html.length ? html.join('') : '<div class="text-slate-400">No pending items in the queue.</div>';
     }
 
-    function openTradeModal() {
+    /* ---------- Trade Request Modal ---------- */
+    function openTradeModal(prefillPatch) {
       document.getElementById('tradeStatusMsg').textContent = '';
-      const el = document.getElementById('tradeModal');
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
+      if (prefillPatch && prefillPatch.title) {
+        document.getElementById('tradeNotes').value = 'Interested in swapping for: ' + prefillPatch.catalogLabel + ' — ' + prefillPatch.title;
+      }
+      openModalEl('tradeModal');
     }
 
     function closeTradeModal(e) {
       if (!e || e.target.id === 'tradeModal') {
-        const el = document.getElementById('tradeModal');
-        el.classList.add('hidden');
-        el.style.display = 'none';
+        closeModalEl('tradeModal');
       }
     }
 
     async function submitTradeRequest(e) {
       e.preventDefault();
       const status = document.getElementById('tradeStatusMsg');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       status.textContent = 'Sending trade request...';
-      const result = await postToAppsScript({
-        action: 'submitTrade',
-        submittedAt: new Date().toISOString(),
-        notifyEmails: CURATOR_ALERT_EMAILS,
-        name: document.getElementById('tradeName').value.trim(),
-        email: document.getElementById('tradeEmail').value.trim(),
-        franchise: document.getElementById('tradeFranchise').value.trim(),
-        location: document.getElementById('tradeLocation').value.trim(),
-        patchOffered: document.getElementById('tradePatchOffered').value.trim(),
-        notes: document.getElementById('tradeNotes').value.trim()
-      });
-      status.textContent = result.ok ? 'Trade request sent!' : ('Error: ' + (result.error || 'Failed'));
+      try {
+        const result = await postToAppsScript({
+          action: 'submitTrade',
+          submittedAt: new Date().toISOString(),
+          notifyEmails: CURATOR_ALERT_EMAILS,
+          name: document.getElementById('tradeName').value.trim(),
+          email: document.getElementById('tradeEmail').value.trim(),
+          franchise: document.getElementById('tradeFranchise').value.trim(),
+          location: document.getElementById('tradeLocation').value.trim(),
+          patchOffered: document.getElementById('tradePatchOffered').value.trim(),
+          notes: document.getElementById('tradeNotes').value.trim()
+        });
+        if (result.ok) {
+          status.textContent = 'Trade request sent!';
+          document.getElementById('tradeForm').reset();
+          setTimeout(function() {
+            closeTradeModal();
+          }, 750);
+        } else {
+          status.textContent = 'Error: ' + (result.error || 'Failed');
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     }
 
+    /* ---------- Suggest Update / New Patch Modal ---------- */
     function populateSuggestPatchDropdown(filterText) {
       const sel = document.getElementById('suggestPatchSelect');
       const q = (filterText || '').trim().toLowerCase();
@@ -2216,17 +2857,10 @@
 
       const openEl = document.getElementById('sugOpenToTrade');
       const contactEl = document.getElementById('sugTradeContact');
-      if (p.openToTrade) {
-        openEl.checked = true;
-      }
-      if (!contactEl.value.trim() && p.tradeContact) {
-        contactEl.value = p.tradeContact;
-      }
+      openEl.checked = Boolean(p.openToTrade);
+      contactEl.value = p.tradeContact || '';
       toggleSugTradeContactVisibility();
     }
-
-    const SUGGESTIONS_SHEET_NAME_CLIENT = 'Suggested Updates';
-    let currentSuggestMode = 'update';
 
     function setSuggestMode(mode) {
       currentSuggestMode = mode === 'new_patch' ? 'new_patch' : 'update';
@@ -2251,44 +2885,29 @@
       newTitleEl.required = isNew;
     }
 
-    async function markQueueItemResolved(sheetName, queueRow, itemId) {
-      if (!isCuratorSignedIn()) return;
-      const summary = document.getElementById('reviewQueueSummary');
-      summary.textContent = 'Marking item as resolved...';
-      const res = await postToAppsScript({
-        action: 'resolveQueueItem',
-        curatorEmail: curatorSession.email,
-        idToken: curatorSession.idToken || '',
-        sheetName: sheetName,
-        queueRow: Number(queueRow),
-        itemId: itemId || ''
-      }, { noOpaqueFallback: true });
-      if (res.ok) {
-        await loadReviewQueue(false);
-      } else {
-        summary.textContent = 'Error marking resolved: ' + (res.error || 'Failed');
-      }
-    }
-
-    function openSuggestModal() {
+    function openSuggestModal(prefillPatchIndex) {
       document.getElementById('suggestStatusMsg').textContent = '';
       document.getElementById('sugNewTitle').value = '';
       document.getElementById('sugImageFile').value = '';
+      document.getElementById('sugPreviewImg').classList.add('hidden');
+      document.getElementById('sugPreviewPlaceholder').classList.remove('hidden');
+      document.getElementById('sugFileMeta').textContent = 'Photos are automatically resized and compressed in your browser.';
       document.getElementById('sugOpenToTrade').checked = false;
       document.getElementById('sugTradeContact').value = '';
+      document.getElementById('suggestPatchSearch').value = '';
       toggleSugTradeContactVisibility();
       populateSuggestPatchDropdown('');
       setSuggestMode('update');
-      const el = document.getElementById('suggestModal');
-      el.classList.remove('hidden');
-      el.style.display = 'flex';
+      if (typeof prefillPatchIndex === 'number' && allPatches[prefillPatchIndex]) {
+        document.getElementById('suggestPatchSelect').value = String(prefillPatchIndex);
+        onSuggestPatchChange();
+      }
+      openModalEl('suggestModal');
     }
 
     function closeSuggestModal(e) {
       if (!e || e.target.id === 'suggestModal') {
-        const el = document.getElementById('suggestModal');
-        el.classList.add('hidden');
-        el.style.display = 'none';
+        closeModalEl('suggestModal');
       }
     }
 
@@ -2355,7 +2974,7 @@
           setSuggestMode('update');
           setTimeout(function() {
             closeSuggestModal();
-          }, 700);
+          }, 750);
         } else {
           status.textContent = 'Error: ' + (result.error || 'Failed');
         }
@@ -2366,7 +2985,24 @@
       }
     }
 
+    /* ---------- Global Keyboard & Touch Event Listeners ---------- */
     document.addEventListener('keydown', function(e) {
+      if (e.key === 'Tab') {
+        trapFocusInModal(e);
+        return;
+      }
+      if (document.getElementById('photoLightboxModal').style.display === 'flex') {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepPhotoLightbox(-1);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepPhotoLightbox(1);
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         closePhotoLightbox();
         closeInspectModal();
@@ -2378,6 +3014,22 @@
       }
     });
 
+    const lightboxStage = document.getElementById('lightboxStage');
+    if (lightboxStage) {
+      lightboxStage.addEventListener('touchstart', function(e) {
+        if (e.changedTouches && e.changedTouches.length) {
+          lightboxTouchStartX = e.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+      lightboxStage.addEventListener('touchend', function(e) {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const deltaX = e.changedTouches[0].screenX - lightboxTouchStartX;
+        if (Math.abs(deltaX) > 45) {
+          stepPhotoLightbox(deltaX > 0 ? -1 : 1);
+        }
+      }, { passive: true });
+    }
+
     function renderAll() {
       updateStats();
       renderSpotlight();
@@ -2385,15 +3037,29 @@
       renderHearted();
     }
 
-    ['searchInput', 'categoryFilter', 'franchiseFilter', 'countryFilter', 'stateFilter', 'cityFilter', 'sortSelect'].forEach(function(id) {
-      document.getElementById(id).addEventListener('input', applyFilters);
+    document.getElementById('searchInput').addEventListener('input', function() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(applyFilters, 180);
+    });
+    document.getElementById('countryFilter').addEventListener('change', function() {
+      updateCascadingLocationDropdowns();
+      applyFilters();
+    });
+    document.getElementById('stateFilter').addEventListener('change', function() {
+      updateCascadingLocationDropdowns();
+      applyFilters();
+    });
+    ['categoryFilter', 'franchiseFilter', 'cityFilter', 'sortSelect'].forEach(function(id) {
       document.getElementById(id).addEventListener('change', applyFilters);
     });
-    document.getElementById('pageSizeSelect').addEventListener('change', renderVault);
+    document.getElementById('pageSizeSelect').addEventListener('change', function() {
+      currentPage = 1;
+      renderVault();
+    });
 
     syncCuratorUI();
     setActivePage('vault');
-    loadCatalog();
+    loadCatalog(false);
     window.addEventListener('load', function() {
       renderCuratorSignInButton();
       setTimeout(renderCuratorSignInButton, 400);
