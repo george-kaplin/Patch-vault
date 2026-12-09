@@ -359,35 +359,40 @@
       <div class="rounded-2xl bg-gradient-to-br from-emerald-950/35 via-vault-850 to-vault-950 border border-emerald-500/30 p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-xs font-mono uppercase tracking-widest text-ecto-400">Community Patch Swap</span>
+            <span class="text-xs font-mono uppercase tracking-widest text-ecto-400">Community Patch Swap &bull; Directory &amp; Swaps</span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">How Patch Trading Works</h2>
           </div>
-          <button type="button" onclick="openTradeModal()" class="px-4 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs shadow transition self-start sm:self-auto">
-            &#8644; Open Request Trade Form
-          </button>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button type="button" onclick="openSuggestModal()" class="px-3.5 py-2 rounded-xl bg-hazard-500 hover:bg-hazard-400 text-black font-extrabold text-xs shadow transition whitespace-nowrap">
+              &#9998; List Group for Trading
+            </button>
+            <button type="button" onclick="jumpToOpenTrades()" class="px-3.5 py-2 rounded-xl bg-ecto-500 hover:bg-ecto-400 text-black font-extrabold text-xs shadow transition whitespace-nowrap">
+              &#9733; Browse Groups Open to Trade
+            </button>
+          </div>
         </div>
 
         <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-4xl">
-          Patch trading in the Ghostbusters community is all about <strong class="text-ecto-400">1-to-1 swaps with no money changing hands</strong>. It connects franchise members and collectors across cities and countries, builds friendships between sister divisions, and turns every embroidered patch into a tangible story from conventions, charity walks, and community outreach.
+          <strong class="text-white">Massachusetts Ghostbusters is always open to trading new patches</strong> with fellow franchises and collectors on a <strong class="text-ecto-400">1-to-1 swap basis with no money involved</strong>. In addition to swapping directly with MAGB, this vault serves as a community directory where other franchises can submit their contact info and mark themselves <strong class="text-emerald-300">Open for Patch Trades</strong> so traders across the fandom can easily discover groups ready to swap.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
           <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
-            <div class="text-xs font-mono uppercase text-ecto-400 font-bold">1. No Money • 1-to-1 Swap</div>
+            <div class="text-xs font-mono uppercase text-ecto-400 font-bold">1. MAGB Is Always Open to New Swaps</div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Trades are strictly patch-for-patch exchanges—never bought or sold. Both sides agree on a fair 1-to-1 swap of official franchise or event patches.
+              Massachusetts Ghostbusters always welcomes 1-to-1 patch trades for new franchise and event patches—no buying or selling, just community swaps.
             </p>
           </div>
           <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
-            <div class="text-xs font-mono uppercase text-hazard-400 font-bold">2. Reaching Out Across Franchises</div>
+            <div class="text-xs font-mono uppercase text-hazard-400 font-bold">2. Other Franchises Add Contact &amp; Opt In</div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Swaps bridge local chapters and international Ghostbusters franchises, helping teams recognize one another at cons, parades, and charity events.
+              Other franchises can use <strong class="text-white">Suggest Update</strong> (for an existing or new patch) to add their website, social link, or email and select <strong class="text-emerald-300">Open for Patch Trades?</strong> for curator review.
             </p>
           </div>
           <div class="rounded-xl bg-vault-950/90 border border-vault-800 p-4 space-y-1.5">
-            <div class="text-xs font-mono uppercase text-sky-400 font-bold">3. Building the Community</div>
+            <div class="text-xs font-mono uppercase text-sky-400 font-bold">3. Find Groups Willing to Trade</div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Every patch traded strengthens camaraderie across the global fan-charity network and helps preserve division history in the archive.
+              Visitors can filter the vault by <strong class="text-emerald-300">&#9733; Open for 1-to-1 Trade</strong> or search by franchise and location to spot participating groups and reach their listed trade contact directly.
             </p>
           </div>
         </div>
@@ -1242,6 +1247,16 @@
       resetFilters();
       setActivePage('vault');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToOpenTrades() {
+      setActivePage('vault');
+      document.getElementById('openTradeOnlyFilter').checked = true;
+      applyFilters();
+      setTimeout(function() {
+        const bar = document.getElementById('vaultSearchBar');
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 50);
     }
 
     function jumpToPatchVaultSearch() {
