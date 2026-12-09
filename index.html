@@ -554,6 +554,8 @@
             <div><span class="text-slate-500 font-mono block">ARCHIVE YEAR</span><span id="modalYear" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">DIMENSIONS</span><span id="modalDimensions" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">CONSTRUCTION</span><span id="modalConstruction" class="text-slate-200 font-medium"></span></div>
+            <div><span class="text-slate-500 font-mono block">DESIGNED BY</span><span id="modalDesignedBy" class="text-slate-200 font-medium"></span></div>
+            <div><span class="text-slate-500 font-mono block">PRODUCED BY</span><span id="modalProducedBy" class="text-slate-200 font-medium"></span></div>
           </div>
           <!-- Contextual Quick Action & Group Trade Contact -->
           <div id="modalGroupTradeSection" class="hidden rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-3 space-y-2">
@@ -635,6 +637,16 @@
             <input id="editConstruction" type="text" placeholder="e.g. Embroidered" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="editDesignedBy" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Designed By</label>
+            <input id="editDesignedBy" type="text" placeholder="Artist or designer name" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+          <div>
+            <label for="editProducedBy" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Produced By</label>
+            <input id="editProducedBy" type="text" placeholder="Manufacturer or vendor" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          </div>
+        </div>
         <div>
           <label for="editKeywords" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Keywords (comma-separated)</label>
           <input id="editKeywords" type="text" placeholder="ghostbusters, charity, crossover..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -696,6 +708,10 @@
           <input id="upYear" type="text" placeholder="Year (e.g. 2026)" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="upDimensions" type="text" placeholder='Dimensions (e.g. 4.0" Round)' class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="upConstruction" type="text" value="Embroidered" placeholder="Construction" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="upDesignedBy" type="text" placeholder="Designed By (Artist / Designer)" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="upProducedBy" type="text" placeholder="Produced By (Maker / Manufacturer)" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
         <input id="upKeywords" type="text" placeholder="Keywords (comma-separated)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         <div class="rounded-xl bg-emerald-950/20 border border-emerald-500/30 p-3 space-y-2">
@@ -839,11 +855,11 @@
   <script>
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycZ1-CoWkfXIQbQC7H5m9ep3wmjIzn4oJglBOwJ4mX6r3qsySZR0qkOu_4gJOIM9xgrg/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
-    const CURATOR_EMAIL = 'avlisdivad39@gmail.com';
-    const CURATOR_ALERT_EMAILS = ['avlisdivad39@gmail.com'];
+    const CURATOR_EMAIL = 'david@maghostbusters.com';
+    const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com'];
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
     const SUGGESTIONS_SHEET_NAME_CLIENT = 'Suggested Updates';
     const MODAL_IDS = ['photoLightboxModal', 'inspectModal', 'editPatchModal', 'uploadModal', 'reviewQueueModal', 'tradeModal', 'suggestModal'];
@@ -1601,6 +1617,8 @@
             year: (r['Year'] || '').trim(),
             dimensions: (r['Dimensions'] || '').trim(),
             construction: (r['Construction'] || '').trim(),
+            designedBy: (r['Designed By'] || r['Designed by'] || '').trim(),
+            producedBy: (r['Produced By'] || r['Produced by'] || '').trim(),
             imageUrl: normalizeImageUrl(rawImg),
             fallbackUrl: getFallbackImageUrl(rawImg),
             description: (r['Description'] || '').trim(),
@@ -1888,7 +1906,8 @@
         if (q) {
           const hay = normalizeSearchText(
             p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise + ' ' +
-            p.city + ' ' + p.state + ' ' + p.country + ' ' + p.keywords + ' ' + p.description
+            p.city + ' ' + p.state + ' ' + p.country + ' ' + p.designedBy + ' ' + p.producedBy + ' ' +
+            p.keywords + ' ' + p.description
           );
           const matchesPhrase = hay.indexOf(q) !== -1;
           const matchesAllTokens = qTokens.length > 1 && qTokens.every(function(tok) { return hay.indexOf(tok) !== -1; });
@@ -2271,6 +2290,8 @@
       document.getElementById('modalYear').textContent = p.year || '—';
       document.getElementById('modalDimensions').textContent = p.dimensions || '—';
       document.getElementById('modalConstruction').textContent = p.construction || 'Pending Inspection';
+      document.getElementById('modalDesignedBy').textContent = p.designedBy || '—';
+      document.getElementById('modalProducedBy').textContent = p.producedBy || '—';
       document.getElementById('modalHeartLabel').textContent = hearted ? ('Hearted (' + heartCount + ')') : ('Heart Patch (' + heartCount + ')');
       document.getElementById('modalHeartBtn').onclick = function() {
         toggleHeart(p.id);
@@ -2459,6 +2480,8 @@
       document.getElementById('editYear').value = p.year || '';
       document.getElementById('editDimensions').value = p.dimensions || '';
       document.getElementById('editConstruction').value = p.construction || '';
+      document.getElementById('editDesignedBy').value = p.designedBy || '';
+      document.getElementById('editProducedBy').value = p.producedBy || '';
       document.getElementById('editKeywords').value = p.keywords || '';
 
       const sugOpen = (sug && typeof sug.openToTrade !== 'undefined' && sug.openToTrade !== '')
@@ -2509,6 +2532,8 @@
           targetPatch.year = updates.Year;
           targetPatch.dimensions = updates.Dimensions;
           targetPatch.construction = updates.Construction;
+          targetPatch.designedBy = updates['Designed By'];
+          targetPatch.producedBy = updates['Produced By'];
           targetPatch.keywords = updates.Keywords;
           targetPatch.description = updates.Description;
           targetPatch.openToTrade = /^(yes|true|1|open)$/i.test(String(updates['Open to Trade']).trim());
@@ -2546,6 +2571,8 @@
         Year: document.getElementById('editYear').value.trim(),
         Dimensions: document.getElementById('editDimensions').value.trim(),
         Construction: document.getElementById('editConstruction').value.trim(),
+        'Designed By': document.getElementById('editDesignedBy').value.trim(),
+        'Produced By': document.getElementById('editProducedBy').value.trim(),
         Keywords: document.getElementById('editKeywords').value.trim(),
         'Open to Trade': document.getElementById('editOpenToTrade').checked ? 'Yes' : 'No',
         'Trade Contact': document.getElementById('editTradeContact').value.trim(),
@@ -2622,6 +2649,8 @@
             Year: document.getElementById('upYear').value.trim() || String(new Date().getFullYear()),
             Dimensions: document.getElementById('upDimensions').value.trim(),
             Construction: document.getElementById('upConstruction').value.trim() || 'Embroidered',
+            'Designed By': document.getElementById('upDesignedBy').value.trim(),
+            'Produced By': document.getElementById('upProducedBy').value.trim(),
             Keywords: document.getElementById('upKeywords').value.trim(),
             'Open to Trade': document.getElementById('upOpenToTrade').checked ? 'Yes' : 'No',
             'Trade Contact': document.getElementById('upTradeContact').value.trim(),
