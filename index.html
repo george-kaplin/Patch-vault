@@ -550,13 +550,17 @@
             <div><span class="text-slate-500 font-mono block">DIMENSIONS</span><span id="modalDimensions" class="text-slate-200 font-medium"></span></div>
             <div><span class="text-slate-500 font-mono block">CONSTRUCTION</span><span id="modalConstruction" class="text-slate-200 font-medium"></span></div>
           </div>
-          <!-- Contextual Quick Actions for This Patch -->
+          <!-- Contextual Quick Action & Group Trade Contact -->
+          <div id="modalGroupTradeSection" class="hidden rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-3 space-y-2">
+            <div class="text-[11px] font-mono uppercase font-bold text-emerald-300">&#9733; Group Open for Patch Trades</div>
+            <div id="modalGroupTradeDetails" class="text-xs text-slate-200 space-y-1"></div>
+            <button type="button" id="modalGroupTradeBtn" onclick="openTradeForCurrentPatch()" class="w-full py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs transition text-center">
+              &#8644; Request Trade with This Group
+            </button>
+          </div>
           <div class="pt-1 flex flex-wrap items-center gap-2">
             <button type="button" onclick="openSuggestForCurrentPatch()" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-xs transition text-center whitespace-nowrap">
               &#9998; Suggest Update for This Patch
-            </button>
-            <button type="button" onclick="openTradeForCurrentPatch()" class="flex-1 py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 hover:text-black border border-emerald-500/40 text-emerald-300 font-bold text-xs transition text-center whitespace-nowrap">
-              &#8644; Request Trade for This Patch
             </button>
           </div>
         </div>
@@ -732,7 +736,11 @@
       </div>
       <form id="tradeForm" onsubmit="submitTradeRequest(event)" class="p-5 space-y-3 text-sm max-h-[82vh] overflow-y-auto">
         <h3 id="tradeModalTitle" class="text-xl font-extrabold text-white">Request a Patch Trade</h3>
-        <p class="text-xs text-slate-400">1-to-1 patch swaps only&mdash;no money involved. Share what franchise or patch you'd like to swap.</p>
+        <p class="text-xs text-slate-400">1-to-1 community patch swaps only&mdash;no money involved. MAGB does not trade its own patches here; this directory helps traders connect directly with participating groups.</p>
+        <div id="tradeTargetGroupBanner" class="hidden rounded-xl bg-emerald-950/35 border border-emerald-500/40 px-3 py-2 text-xs text-emerald-200">
+          <div class="text-[10px] font-mono uppercase text-emerald-400 font-bold">Trading With Group</div>
+          <div id="tradeTargetGroupText" class="mt-0.5 break-all"></div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="tradeName" type="text" required placeholder="Your Name *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="tradeEmail" type="email" required placeholder="Email Address *" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
@@ -2226,12 +2234,23 @@
       document.getElementById('modalDescription').textContent = p.description || 'No archival notes recorded.';
       const tradeBox = document.getElementById('modalTradeBox');
       const tradeLink = document.getElementById('modalTradeContactLink');
+      const groupTradeSec = document.getElementById('modalGroupTradeSection');
+      const groupTradeDetails = document.getElementById('modalGroupTradeDetails');
       if (isPatchOpenForTrade(p)) {
         tradeBox.classList.remove('hidden');
         tradeLink.innerHTML = 'Contact for 1-to-1 Swap: ' + formatTradeContactHtml(p.tradeContact);
+        if (groupTradeSec && groupTradeDetails) {
+          groupTradeSec.classList.remove('hidden');
+          const groupName = p.franchise || p.title;
+          groupTradeDetails.innerHTML =
+            '<div><span class="text-slate-400 font-mono text-[11px]">GROUP / FRANCHISE:</span> <strong class="text-white">' + escapeHtml(groupName) + '</strong></div>' +
+            '<div><span class="text-slate-400 font-mono text-[11px]">DIRECT CONTACT:</span> ' + formatTradeContactHtml(p.tradeContact) + '</div>';
+        }
       } else {
         tradeBox.classList.add('hidden');
         tradeLink.innerHTML = '';
+        if (groupTradeSec) groupTradeSec.classList.add('hidden');
+        if (groupTradeDetails) groupTradeDetails.innerHTML = '';
       }
       document.getElementById('modalOrigin').textContent = [p.city, p.state, p.country].filter(Boolean).join(', ') || 'Unspecified';
       document.getElementById('modalYear').textContent = p.year || '—';
@@ -2266,8 +2285,9 @@
 
     function openTradeForCurrentPatch() {
       const p = allPatches.find(function(item) { return item.id === currentInspectId; });
+      if (!isPatchOpenForTrade(p)) return;
       closeInspectModal();
-      openTradeModal(p || null);
+      openTradeModal(p);
     }
 
     /* ---------- Image Compression & Live Previews ---------- */
@@ -2771,8 +2791,20 @@
     /* ---------- Trade Request Modal ---------- */
     function openTradeModal(prefillPatch) {
       document.getElementById('tradeStatusMsg').textContent = '';
-      if (prefillPatch && prefillPatch.title) {
-        document.getElementById('tradeNotes').value = 'Interested in swapping for: ' + prefillPatch.catalogLabel + ' — ' + prefillPatch.title;
+      const targetBanner = document.getElementById('tradeTargetGroupBanner');
+      const targetGroupText = document.getElementById('tradeTargetGroupText');
+      if (prefillPatch && isPatchOpenForTrade(prefillPatch)) {
+        const groupLabel = prefillPatch.franchise || prefillPatch.title;
+        if (targetBanner && targetGroupText) {
+          targetBanner.classList.remove('hidden');
+          targetGroupText.innerHTML =
+            '<strong>' + escapeHtml(groupLabel) + '</strong> &bull; Contact: ' + formatTradeContactHtml(prefillPatch.tradeContact);
+        }
+        document.getElementById('tradeNotes').value =
+          '1-to-1 swap inquiry for ' + groupLabel + ' (' + prefillPatch.catalogLabel + ' — ' + prefillPatch.title + ') | Group Contact: ' + prefillPatch.tradeContact;
+      } else {
+        if (targetBanner) targetBanner.classList.add('hidden');
+        if (targetGroupText) targetGroupText.innerHTML = '';
       }
       openModalEl('tradeModal');
     }
