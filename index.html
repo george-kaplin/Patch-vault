@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MAGB Patch Containment Vault • rev 1.2 -->
+<!-- MAGB Patch Containment Vault • rev 1.3 -->
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -510,7 +510,7 @@
       </div>
 
       <div class="flex flex-col items-start md:items-end gap-1.5 shrink-0">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration &bull; <span id="appRevBadge" class="text-slate-600">rev 1.2</span></span>
+        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration &bull; <span id="appRevBadge" class="text-slate-600">rev 1.3</span></span>
         <div class="flex items-center gap-2">
           <div id="curatorGsiSlot" class="inline-flex items-center min-h-[32px]"></div>
           <span id="footerCuratorActiveNote" class="hidden text-[11px] font-mono text-ecto-400">Curator Mode Active</span>
@@ -884,14 +884,14 @@
   </div>
 
   <script>
-    const APP_REV = '1.2';
+    const APP_REV = '1.3';
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycZ1-CoWkfXIQbQC7H5m9ep3wmjIzn4oJglBOwJ4mX6r3qsySZR0qkOu_4gJOIM9xgrg/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
     const CURATOR_EMAIL = 'david@maghostbusters.com';
-    const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com'];
+    const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com', 'josh@maghostbusters.com'];
     const JWT_EXPIRY_BUFFER_SEC = 60;
     const PAPAPARSE_JS_URL = 'https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js';
     const LEAFLET_CSS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
