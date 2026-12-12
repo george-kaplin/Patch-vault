@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- MAGB Patch Containment Vault • rev 1.2 -->
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -34,9 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- PapaParse and Leaflet are lazy-loaded on demand for faster initial paint -->
   <style>
     body {
       background-color: #07090d;
@@ -188,6 +187,7 @@
           </div>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="stepSpotlight(-1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">&larr; Prev</button>
+            <span id="spotlightCounter" class="text-xs font-mono text-slate-400 px-1.5 min-w-[46px] text-center select-none" aria-live="polite"></span>
             <button type="button" onclick="stepSpotlight(1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next &rarr;</button>
           </div>
         </div>
@@ -217,81 +217,94 @@
 
       <!-- Search & Filter Bar -->
       <div id="vaultSearchBar" class="scroll-mt-32 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-          <div class="md:col-span-5">
+        <div class="flex items-end gap-2">
+          <div class="flex-1 min-w-0">
             <label for="searchInput" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
-            <input id="searchInput" type="text" placeholder="Search #, title, franchise, city, state, country, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+            <div class="relative">
+              <input id="searchInput" type="text" placeholder="Search #, title, franchise, city, state, country, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 pl-3 pr-8 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+              <button type="button" id="clearSearchBtn" onclick="clearSingleFilter('q')" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-xs leading-none items-center justify-center">&times;</button>
+            </div>
           </div>
-          <div class="md:col-span-3">
-            <label for="categoryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
-            <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
-              <option value="">All Categories</option>
-            </select>
-          </div>
-          <div class="md:col-span-4">
-            <label for="franchiseFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
-            <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
-              <option value="">All Franchises</option>
-            </select>
-          </div>
+          <button type="button" id="mobileFiltersToggleBtn" onclick="toggleMobileFilters()" aria-expanded="false" aria-controls="mobileFiltersPanel" class="md:hidden h-[38px] px-3 rounded-xl bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 shrink-0 transition">
+            <span>Filters</span>
+            <span id="mobileFilterCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-ecto-500/20 text-ecto-300 font-mono text-[10px] leading-none">0</span>
+            <span id="mobileFiltersChevron" aria-hidden="true">&#9662;</span>
+          </button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2.5 items-end">
-          <div class="lg:col-span-2">
-            <label for="countryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
-            <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-              <option value="">All Countries</option>
-            </select>
-          </div>
-          <div class="lg:col-span-3">
-            <label for="stateFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
-            <select id="stateFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-              <option value="">All States</option>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="cityFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
-            <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-              <option value="">All Cities</option>
-            </select>
-          </div>
-          <div class="lg:col-span-2">
-            <label for="sortSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
-            <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-              <option value="default">Catalog Order</option>
-              <option value="title-asc">Title (A &rarr; Z)</option>
-              <option value="title-desc">Title (Z &rarr; A)</option>
-              <option value="year-desc">Year (Newest First)</option>
-              <option value="year-asc">Year (Oldest First)</option>
-              <option value="hearted-first">Most Hearted</option>
-            </select>
-          </div>
-          <div class="col-span-2 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-2">
-            <div class="flex-1">
-              <label for="pageSizeSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
-              <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="10">10</option>
-                <option value="25" selected>25</option>
-                <option value="50">50</option>
-                <option value="all">All</option>
+        <div id="mobileFiltersPanel" class="hidden md:block space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <div class="md:col-span-5">
+              <label for="categoryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
+              <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Categories</option>
               </select>
             </div>
-            <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[34px]">Reset</button>
+            <div class="md:col-span-7">
+              <label for="franchiseFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
+              <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Franchises</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-vault-800/80">
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
-              <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
-              <span>&#9733; Open for 1-to-1 Trade</span>
-              <span id="openTradeCountBadge" class="text-[11px] font-mono text-emerald-400/80"></span>
-            </label>
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-amber-300 font-semibold select-none">
-              <input id="needsInfoOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-amber-500 bg-vault-950 border-vault-700 cursor-pointer" />
-              <span>&#9998; Help Identify (Missing Info)</span>
-              <span id="needsInfoCountBadge" class="text-[11px] font-mono text-amber-400/80"></span>
-            </label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2.5 items-end">
+            <div class="lg:col-span-2">
+              <label for="countryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
+              <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Countries</option>
+              </select>
+            </div>
+            <div class="lg:col-span-3">
+              <label for="stateFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
+              <select id="stateFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All States</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="cityFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
+              <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Cities</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label for="sortSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
+              <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="default">Catalog Order</option>
+                <option value="title-asc">Title (A &rarr; Z)</option>
+                <option value="title-desc">Title (Z &rarr; A)</option>
+                <option value="year-desc">Year (Newest First)</option>
+                <option value="year-asc">Year (Oldest First)</option>
+                <option value="hearted-first">Most Hearted</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-2">
+              <div class="flex-1">
+                <label for="pageSizeSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
+                <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="all">All</option>
+                </select>
+              </div>
+              <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[34px]">Reset</button>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-vault-800/80">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
+                <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
+                <span>&#9733; Open for 1-to-1 Trade</span>
+                <span id="openTradeCountBadge" class="text-[11px] font-mono text-emerald-400/80"></span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-amber-300 font-semibold select-none">
+                <input id="needsInfoOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-amber-500 bg-vault-950 border-vault-700 cursor-pointer" />
+                <span>&#9998; Help Identify (Missing Info)</span>
+                <span id="needsInfoCountBadge" class="text-[11px] font-mono text-amber-400/80"></span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -457,14 +470,28 @@
             </p>
           </div>
         </div>
-        <div class="lg:col-span-5 rounded-2xl bg-vault-850 border border-vault-700/90 p-5 shadow-xl space-y-3.5">
-          <h3 class="text-base font-extrabold text-white tracking-tight border-b border-vault-800 pb-2.5">Why Physical Specimens Matter</h3>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            100% embroidered twill, merrowed and satin-stitch borders, metallic threads, and custom dye lots capture physical depth and provenance that digital graphics alone can never replicate.
-          </p>
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Each patch tells the story of a local charity drive, a regional fan milestone, or an international convention meetup. Explore recognized Ghostbusters franchises worldwide at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
-          </p>
+        <div class="lg:col-span-5 space-y-4">
+          <figure class="rounded-2xl bg-vault-850 border border-vault-700/90 p-4 shadow-xl">
+            <div class="overflow-hidden rounded-xl border border-vault-700 bg-vault-950">
+              <img src="https://lh3.googleusercontent.com/d/1U55ZnrFodbR1mOPFR0axSQ0SpCJ_lkUj=w800" onerror="handleImgFallback(this, 'https://drive.google.com/thumbnail?id=1U55ZnrFodbR1mOPFR0axSQ0SpCJ_lkUj&amp;sz=w800')" alt="Josh Himelrick, Co-Founder and Patch Archive Curator for Massachusetts Ghostbusters" class="w-full aspect-square object-cover object-top" loading="lazy" />
+            </div>
+            <figcaption class="mt-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-extrabold text-white">Josh Himelrick</div>
+                <div class="text-[11px] font-mono text-ecto-400">Co-Founder &bull; Patch Archive Curator</div>
+              </div>
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-950 border border-vault-700 text-slate-300 shrink-0">Est. 2015</span>
+            </figcaption>
+          </figure>
+          <div class="rounded-2xl bg-vault-850 border border-vault-700/90 p-5 shadow-xl space-y-3.5">
+            <h3 class="text-base font-extrabold text-white tracking-tight border-b border-vault-800 pb-2.5">Why Physical Specimens Matter</h3>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              100% embroidered twill, merrowed and satin-stitch borders, metallic threads, and custom dye lots capture physical depth and provenance that digital graphics alone can never replicate.
+            </p>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+              Each patch tells the story of a local charity drive, a regional fan milestone, or an international convention meetup. Explore recognized Ghostbusters franchises worldwide at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -483,7 +510,7 @@
       </div>
 
       <div class="flex flex-col items-start md:items-end gap-1.5 shrink-0">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration</span>
+        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration &bull; <span id="appRevBadge" class="text-slate-600">rev 1.2</span></span>
         <div class="flex items-center gap-2">
           <div id="curatorGsiSlot" class="inline-flex items-center min-h-[32px]"></div>
           <span id="footerCuratorActiveNote" class="hidden text-[11px] font-mono text-ecto-400">Curator Mode Active</span>
@@ -826,6 +853,10 @@
           <input id="sugState" type="text" placeholder="State / Province" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <input id="sugCountry" type="text" placeholder="Country" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="sugDesignedBy" type="text" placeholder="Designed By (Artist / Designer)" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+          <input id="sugProducedBy" type="text" placeholder="Produced By (Maker / Manufacturer)" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
+        </div>
         <div class="rounded-xl bg-emerald-950/25 border border-emerald-500/30 p-3 space-y-2.5">
           <label class="flex items-center justify-between gap-3 cursor-pointer">
             <div>
@@ -853,14 +884,22 @@
   </div>
 
   <script>
-    const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTeuqfHOh_BNkl71P-Y1v7ToNq7kqwgipGBUy-NAZ-QgVqC9jcYyH9E1lGsNQppGBmapmp8U_T3jyR-/pub?output=csv';
+    const APP_REV = '1.2';
+    const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycZ1-CoWkfXIQbQC7H5m9ep3wmjIzn4oJglBOwJ4mX6r3qsySZR0qkOu_4gJOIM9xgrg/exec';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzWDO_OaP4G59DEuDDSwFT4X1A01YsuzrfiTeGZPOMBgzwja42zcF8pWbTGf1B3mJhWYQ/exec';
     const WORLD_GEOJSON_URL = 'https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json';
     const GOOGLE_CLIENT_ID = '997755486124-iuoi0cr8smrrtudlopmin2ntdrttc2ho.apps.googleusercontent.com';
     const CURATOR_EMAIL = 'david@maghostbusters.com';
     const CURATOR_ALERT_EMAILS = ['david@maghostbusters.com'];
+    const JWT_EXPIRY_BUFFER_SEC = 60;
+    const PAPAPARSE_JS_URL = 'https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js';
+    const LEAFLET_CSS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    const LEAFLET_JS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
+    const CATALOG_CACHE_KEY = 'magb_patch_catalog_cache_v1';
+    const CATALOG_FETCH_TIMEOUT_MS = 7000;
+    const FALLBACK_PLACEHOLDER_IMG = 'images/MassGhostbusters_BlackGlow.jpg';
     const SUGGESTIONS_SHEET_NAME_CLIENT = 'Suggested Updates';
     const MODAL_IDS = ['photoLightboxModal', 'inspectModal', 'editPatchModal', 'uploadModal', 'reviewQueueModal', 'tradeModal', 'suggestModal'];
 
@@ -1052,13 +1091,119 @@
       curatorSession = null;
     }
 
+    let papaParseLoadPromise = null;
+    let leafletLoadPromise = null;
+
+    function loadExternalScriptOnce(src) {
+      return new Promise(function(resolve, reject) {
+        const existing = document.querySelector('script[src="' + src + '"]');
+        if (existing && existing.dataset.loaded === '1') {
+          resolve();
+          return;
+        }
+        const script = existing || document.createElement('script');
+        if (!existing) {
+          script.src = src;
+          script.async = true;
+        }
+        script.addEventListener('load', function() {
+          script.dataset.loaded = '1';
+          resolve();
+        }, { once: true });
+        script.addEventListener('error', function() {
+          reject(new Error('Failed to load script: ' + src));
+        }, { once: true });
+        if (!existing) document.head.appendChild(script);
+      });
+    }
+
+    function loadExternalStylesheetOnce(href) {
+      return new Promise(function(resolve, reject) {
+        const existing = document.querySelector('link[rel="stylesheet"][href="' + href + '"]');
+        if (existing && existing.dataset.loaded === '1') {
+          resolve();
+          return;
+        }
+        const link = existing || document.createElement('link');
+        if (!existing) {
+          link.rel = 'stylesheet';
+          link.href = href;
+        }
+        link.addEventListener('load', function() {
+          link.dataset.loaded = '1';
+          resolve();
+        }, { once: true });
+        link.addEventListener('error', function() {
+          reject(new Error('Failed to load stylesheet: ' + href));
+        }, { once: true });
+        if (!existing) document.head.appendChild(link);
+      });
+    }
+
+    function ensurePapaParseLoaded() {
+      if (typeof Papa !== 'undefined') return Promise.resolve();
+      if (!papaParseLoadPromise) {
+        papaParseLoadPromise = loadExternalScriptOnce(PAPAPARSE_JS_URL).catch(function(err) {
+          papaParseLoadPromise = null;
+          throw err;
+        });
+      }
+      return papaParseLoadPromise;
+    }
+
+    function ensureLeafletLoaded() {
+      if (typeof L !== 'undefined') return Promise.resolve();
+      if (!leafletLoadPromise) {
+        leafletLoadPromise = Promise.all([
+          loadExternalStylesheetOnce(LEAFLET_CSS_URL),
+          loadExternalScriptOnce(LEAFLET_JS_URL)
+        ]).catch(function(err) {
+          leafletLoadPromise = null;
+          throw err;
+        });
+      }
+      return leafletLoadPromise;
+    }
+
     function isAllowedCuratorEmail(email) {
       const clean = String(email || '').trim().toLowerCase();
       return clean === CURATOR_EMAIL;
     }
 
+    function isCuratorTokenExpired(idToken) {
+      if (!idToken) return true;
+      try {
+        const claims = decodeJwtPayload(idToken);
+        const exp = Number(claims && claims.exp);
+        if (!exp) return true;
+        const nowSec = Math.floor(Date.now() / 1000);
+        return exp <= (nowSec + JWT_EXPIRY_BUFFER_SEC);
+      } catch (e) {
+        return true;
+      }
+    }
+
+    function clearExpiredCuratorSession() {
+      curatorSession = null;
+      try { sessionStorage.removeItem('magb_curator_google_session'); } catch (e) {}
+    }
+
     function isCuratorSignedIn() {
-      return Boolean(curatorSession && isAllowedCuratorEmail(curatorSession.email));
+      if (!curatorSession || !isAllowedCuratorEmail(curatorSession.email)) return false;
+      if (isCuratorTokenExpired(curatorSession.idToken)) {
+        clearExpiredCuratorSession();
+        return false;
+      }
+      return true;
+    }
+
+    function ensureValidCuratorSession(actionLabel) {
+      if (isCuratorSignedIn()) return true;
+      syncCuratorUI();
+      renderCuratorSignInButton();
+      renderAll();
+      alert('Your Google curator session has expired. Please sign in again at the bottom of the page before ' + (actionLabel || 'continuing') + '.');
+      return false;
     }
 
     function escapeHtml(str) {
@@ -1088,9 +1233,17 @@
     }
 
     function handleImgFallback(imgEl, fallbackUrl) {
-      if (!imgEl || !fallbackUrl || imgEl.dataset.triedFallback === '1') return;
-      imgEl.dataset.triedFallback = '1';
-      imgEl.src = fallbackUrl;
+      if (!imgEl) return;
+      const fbUrl = fallbackUrl || (imgEl.dataset ? imgEl.dataset.fallbackUrl : '');
+      if (fbUrl && imgEl.dataset.triedFallback !== '1') {
+        imgEl.dataset.triedFallback = '1';
+        imgEl.src = fbUrl;
+        return;
+      }
+      if (imgEl.dataset.triedPlaceholder !== '1') {
+        imgEl.dataset.triedPlaceholder = '1';
+        imgEl.src = FALLBACK_PLACEHOLDER_IMG;
+      }
     }
 
     /* ---------- Modal Accessibility & Scroll Lock Helpers ---------- */
@@ -1527,10 +1680,28 @@
       return trimmed;
     }
 
+    function normalizeThumbUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = String(rawUrl).trim();
+      const fileId = extractDriveFileId(trimmed);
+      if (fileId) {
+        return 'https://lh3.googleusercontent.com/d/' + fileId + '=w400';
+      }
+      return trimmed;
+    }
+
     function getFallbackImageUrl(rawUrl) {
       const fileId = extractDriveFileId(rawUrl);
       if (fileId) {
         return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w1200';
+      }
+      return '';
+    }
+
+    function getFallbackThumbUrl(rawUrl) {
+      const fileId = extractDriveFileId(rawUrl);
+      if (fileId) {
+        return 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w400';
       }
       return '';
     }
@@ -1569,7 +1740,6 @@
       if (page === 'map') {
         setTimeout(function() {
           initOrUpdateMap();
-          if (mapInstance) mapInstance.invalidateSize();
         }, 60);
       }
     }
@@ -1621,6 +1791,8 @@
             producedBy: (r['Produced By'] || r['Produced by'] || '').trim(),
             imageUrl: normalizeImageUrl(rawImg),
             fallbackUrl: getFallbackImageUrl(rawImg),
+            thumbUrl: normalizeThumbUrl(rawImg),
+            thumbFallbackUrl: getFallbackThumbUrl(rawImg),
             description: (r['Description'] || '').trim(),
             keywords: (r['Keywords'] || '').trim(),
             directoryUrl: (r['Directory URL'] || '').trim(),
@@ -1659,9 +1831,41 @@
       loadCatalog(false);
     }
 
-    function loadCatalogFromCsv(csvUrl, allowFallback) {
+    function readCatalogCache() {
+      try {
+        const raw = localStorage.getItem(CATALOG_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+          return parsed.rows;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function writeCatalogCache(rows) {
+      if (!Array.isArray(rows) || !rows.length) return;
+      try {
+        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          rows: rows
+        }));
+      } catch (e) {}
+    }
+
+    async function loadCatalogFromCsv(csvUrl, allowFallback) {
+      try {
+        await ensurePapaParseLoaded();
+      } catch (e) {
+        if (!allPatches.length) {
+          showCatalogLoadError('CSV parser failed to load. Please refresh or retry.');
+        }
+        return;
+      }
       if (typeof Papa === 'undefined') {
-        showCatalogLoadError('CSV parser failed to load. Please refresh or retry.');
+        if (!allPatches.length) {
+          showCatalogLoadError('CSV parser failed to load. Please refresh or retry.');
+        }
         return;
       }
       Papa.parse(csvUrl + '&t=' + Date.now(), {
@@ -1669,13 +1873,17 @@
         header: true,
         skipEmptyLines: true,
         complete: function(results) {
-          ingestCatalogRows(results.data || []);
-          syncLiveHearts();
+          const rows = results.data || [];
+          if (rows.length > 0) {
+            writeCatalogCache(rows);
+            ingestCatalogRows(rows);
+            syncLiveHearts();
+          }
         },
         error: function(err) {
           if (allowFallback && FALLBACK_CSV_URL && csvUrl !== FALLBACK_CSV_URL) {
             loadCatalogFromCsv(FALLBACK_CSV_URL, false);
-          } else {
+          } else if (!allPatches.length) {
             showCatalogLoadError('Unable to reach the live Google Sheet catalog feed.');
             console.error(err);
           }
@@ -1684,20 +1892,36 @@
     }
 
     async function loadCatalog(silent) {
-      if (!silent && !allPatches.length) renderLoadingSkeletons();
+      let hydratedFromCache = false;
+      if (!silent && !allPatches.length) {
+        const cachedRows = readCatalogCache();
+        if (cachedRows) {
+          ingestCatalogRows(cachedRows);
+          hydratedFromCache = true;
+        } else {
+          renderLoadingSkeletons();
+        }
+      }
+      const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      const timer = controller ? setTimeout(function() { controller.abort(); }, CATALOG_FETCH_TIMEOUT_MS) : null;
       try {
-        const res = await fetch(SCRIPT_URL + '?action=getCatalog&t=' + Date.now(), { redirect: 'follow' });
+        const fetchOpts = { redirect: 'follow' };
+        if (controller) fetchOpts.signal = controller.signal;
+        const res = await fetch(SCRIPT_URL + '?action=getCatalog&t=' + Date.now(), fetchOpts);
+        if (timer) clearTimeout(timer);
         if (res.ok) {
           const json = await res.json();
           if (json && json.ok && Array.isArray(json.rows) && json.rows.length > 0) {
+            writeCatalogCache(json.rows);
             ingestCatalogRows(json.rows);
             return;
           }
         }
       } catch (e) {
-        // Fallback to published CSV if getCatalog endpoint is unavailable
+        if (timer) clearTimeout(timer);
+        // Timed out or unavailable — fall back to published CSV
       }
-      if (!silent) {
+      if (!silent || hydratedFromCache) {
         loadCatalogFromCsv(LIVE_CSV_URL, true);
       }
     }
@@ -1773,7 +1997,10 @@
     function renderSpotlight() {
       const items = getSpotlightItems();
       if (!items.length) return;
-      const item = items[spotlightIndex % items.length];
+      const activeIdx = ((spotlightIndex % items.length) + items.length) % items.length;
+      const item = items[activeIdx];
+      const spotCounterEl = document.getElementById('spotlightCounter');
+      if (spotCounterEl) spotCounterEl.textContent = (activeIdx + 1) + ' / ' + items.length;
       const hearted = isPatchHearted(item.id);
       const heartCount = getPatchHeartCount(item);
       const signedIn = isCuratorSignedIn();
@@ -1807,7 +2034,7 @@
       document.getElementById('spotlightStrip').innerHTML = items.map(function(p, i) {
         return '<button type="button" onclick="spotlightIndex=' + i + ';renderSpotlight()" aria-label="View featured specimen ' + escapeHtml(p.title) + '" class="rounded-xl p-1 border transition bg-vault-900 ' +
           (i === spotlightIndex ? 'border-ecto-400 ring-2 ring-ecto-500/30' : 'border-vault-800 opacity-70 hover:opacity-100') + '">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="handleImgFallback(this, \'' + escapeHtml(p.fallbackUrl) + '\')" alt="' + escapeHtml(p.title) + '" class="w-full h-11 object-contain" loading="lazy" />' +
+          '<img src="' + escapeHtml(p.thumbUrl || p.imageUrl) + '" onerror="handleImgFallback(this, \'' + escapeHtml(p.thumbFallbackUrl || p.fallbackUrl) + '\')" alt="' + escapeHtml(p.title) + '" class="w-full h-11 object-contain" loading="lazy" />' +
         '</button>';
       }).join('');
     }
@@ -1828,6 +2055,17 @@
       applyFilters();
     }
 
+    function toggleMobileFilters() {
+      const panel = document.getElementById('mobileFiltersPanel');
+      const btn = document.getElementById('mobileFiltersToggleBtn');
+      const chev = document.getElementById('mobileFiltersChevron');
+      if (!panel || !btn) return;
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', String(isHidden));
+      if (chev) chev.innerHTML = isHidden ? '&#9652;' : '&#9662;';
+    }
+
     function renderActiveFilterPills() {
       const box = document.getElementById('activeFilterPills');
       if (!box) return;
@@ -1840,6 +2078,19 @@
       const city = document.getElementById('cityFilter').value;
       const tradeOnly = document.getElementById('openTradeOnlyFilter').checked;
       const needsInfo = document.getElementById('needsInfoOnlyFilter').checked;
+
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !q);
+        clearBtn.classList.toggle('inline-flex', Boolean(q));
+      }
+
+      const secondaryCount = [cat, fran, country, stateVal, city].filter(Boolean).length + (tradeOnly ? 1 : 0) + (needsInfo ? 1 : 0);
+      const mobileBadge = document.getElementById('mobileFilterCountBadge');
+      if (mobileBadge) {
+        mobileBadge.textContent = String(secondaryCount);
+        mobileBadge.classList.toggle('hidden', secondaryCount === 0);
+      }
 
       if (q) pills.push({ key: 'q', label: 'Search: "' + q + '"' });
       if (cat) pills.push({ key: 'cat', label: cat });
@@ -1943,14 +2194,32 @@
       applyFilters();
     }
 
+    function bindPatchGridDelegation(gridId) {
+      const grid = document.getElementById(gridId);
+      if (!grid || grid.dataset.delegated === '1') return;
+      grid.dataset.delegated = '1';
+      grid.addEventListener('click', function(e) {
+        const trigger = e.target.closest('button[data-action][data-patch-id]');
+        if (!trigger || !grid.contains(trigger)) return;
+        const action = trigger.dataset.action;
+        const patchId = trigger.dataset.patchId;
+        if (!patchId) return;
+        if (action === 'lightbox') openPhotoLightbox(patchId);
+        else if (action === 'inspect') openInspectModal(patchId);
+        else if (action === 'edit') openEditPatchModal(patchId);
+        else if (action === 'heart') toggleHeart(patchId);
+      });
+    }
+
     function renderPatchCard(p) {
       const hearted = isPatchHearted(p.id);
       const heartCount = getPatchHeartCount(p);
       const signedIn = isCuratorSignedIn();
       const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
+      const safeId = escapeHtml(p.id);
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
-        '<button type="button" onclick="openPhotoLightbox(\'' + escapeHtml(p.id) + '\')" title="View large photo of ' + escapeHtml(p.title) + '" class="relative w-full bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ecto-400">' +
-          '<img src="' + escapeHtml(p.imageUrl) + '" onerror="handleImgFallback(this, \'' + escapeHtml(p.fallbackUrl) + '\')" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
+        '<button type="button" data-action="lightbox" data-patch-id="' + safeId + '" title="View large photo of ' + escapeHtml(p.title) + '" class="relative w-full bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ecto-400">' +
+          '<img src="' + escapeHtml(p.thumbUrl || p.imageUrl) + '" data-fallback-url="' + escapeHtml(p.thumbFallbackUrl || p.fallbackUrl) + '" onerror="handleImgFallback(this)" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
           '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/95 text-slate-200 border border-vault-700"><strong class="text-ecto-400">' + escapeHtml(p.catalogLabel) + '</strong> &bull; ' + escapeHtml(p.category) + '</span>' +
           (isPatchOpenForTrade(p) ? '<span title="Open for 1-to-1 Patch Trades" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-950/95 text-emerald-300 border border-emerald-400/60 shadow-[0_0_12px_rgba(52,211,153,0.45)] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Trade</span>' : '') +
           '<span class="absolute bottom-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
@@ -1958,15 +2227,15 @@
         '<div class="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">' +
           '<div>' +
             '<h3 class="font-bold text-white text-sm leading-snug">' +
-              '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="text-left hover:text-ecto-400 focus:outline-none focus-visible:underline line-clamp-2 w-full">' + escapeHtml(p.title) + '</button>' +
+              '<button type="button" data-action="inspect" data-patch-id="' + safeId + '" class="text-left hover:text-ecto-400 focus:outline-none focus-visible:underline line-clamp-2 w-full">' + escapeHtml(p.title) + '</button>' +
             '</h3>' +
             (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-0.5 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
             (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
           '</div>' +
           '<div class="pt-2 border-t border-vault-800 flex items-center justify-between gap-1.5">' +
-            '<button type="button" onclick="openInspectModal(\'' + escapeHtml(p.id) + '\')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
-            (signedIn ? '<button type="button" onclick="openEditPatchModal(\'' + escapeHtml(p.id) + '\')" class="py-1.5 px-2.5 rounded-lg bg-hazard-500/20 hover:bg-hazard-500 hover:text-black text-hazard-300 border border-hazard-500/40 text-xs font-bold transition">Edit</button>' : '') +
-            '<button type="button" onclick="toggleHeart(\'' + escapeHtml(p.id) + '\')" aria-label="' + (hearted ? 'Remove heart from ' : 'Heart ') + escapeHtml(p.title) + '" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
+            '<button type="button" data-action="inspect" data-patch-id="' + safeId + '" class="flex-1 py-1.5 px-2.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
+            (signedIn ? '<button type="button" data-action="edit" data-patch-id="' + safeId + '" class="py-1.5 px-2.5 rounded-lg bg-hazard-500/20 hover:bg-hazard-500 hover:text-black text-hazard-300 border border-hazard-500/40 text-xs font-bold transition">Edit</button>' : '') +
+            '<button type="button" data-action="heart" data-patch-id="' + safeId + '" aria-label="' + (hearted ? 'Remove heart from ' : 'Heart ') + escapeHtml(p.title) + '" title="' + (hearted ? 'Remove heart' : 'Heart this patch') + '" class="px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
               (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300') + '">' +
               (hearted ? '&hearts; ' : '&#9825; ') + heartCount +
             '</button>' +
@@ -2115,7 +2384,17 @@
       }, 50);
     }
 
-    function initOrUpdateMap() {
+    async function initOrUpdateMap() {
+      if (typeof L === 'undefined') {
+        const badge = document.getElementById('mapSummaryBadge');
+        if (badge) badge.textContent = 'Loading map engine...';
+        try {
+          await ensureLeafletLoaded();
+        } catch (err) {
+          if (badge) badge.textContent = 'Map failed to load';
+          return;
+        }
+      }
       if (typeof L === 'undefined') return;
       if (!mapInstance) {
         mapInstance = L.map('patchMap', { worldCopyJump: true, minZoom: 1, maxZoom: 12 }).setView([22, -10], 2);
@@ -2197,6 +2476,9 @@
           '<span class="font-mono text-ecto-400 shrink-0">' + g.patches.length + '</span>' +
         '</button>';
       }).join('');
+      if (mapInstance) {
+        setTimeout(function() { mapInstance.invalidateSize(); }, 40);
+      }
     }
 
     /* ---------- Lightbox with Prev/Next, Keyboard & Touch Swipe ---------- */
@@ -2451,7 +2733,7 @@
     }
 
     function openEditPatchModal(id, sug) {
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('editing a patch')) return;
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
       document.getElementById('editRowNumber').value = String(p.sheetRow);
@@ -2480,8 +2762,8 @@
       document.getElementById('editYear').value = p.year || '';
       document.getElementById('editDimensions').value = p.dimensions || '';
       document.getElementById('editConstruction').value = p.construction || '';
-      document.getElementById('editDesignedBy').value = p.designedBy || '';
-      document.getElementById('editProducedBy').value = p.producedBy || '';
+      document.getElementById('editDesignedBy').value = (sug && sug.proposedDesignedBy) ? sug.proposedDesignedBy : (p.designedBy || '');
+      document.getElementById('editProducedBy').value = (sug && sug.proposedProducedBy) ? sug.proposedProducedBy : (p.producedBy || '');
       document.getElementById('editKeywords').value = p.keywords || '';
 
       const sugOpen = (sug && typeof sug.openToTrade !== 'undefined' && sug.openToTrade !== '')
@@ -2542,6 +2824,8 @@
           if (finalImg) {
             targetPatch.imageUrl = normalizeImageUrl(finalImg);
             targetPatch.fallbackUrl = getFallbackImageUrl(finalImg);
+            targetPatch.thumbUrl = normalizeThumbUrl(finalImg);
+            targetPatch.thumbFallbackUrl = getFallbackThumbUrl(finalImg);
           }
         }
         populateFilterDropdowns();
@@ -2558,7 +2842,7 @@
 
     function savePatchEdit(e) {
       e.preventDefault();
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('saving patch changes')) return;
       const rowNum = Number(document.getElementById('editRowNumber').value);
       const suggestedImageUrl = document.getElementById('editSuggestedImageUrl').value.trim();
       const updates = {
@@ -2603,7 +2887,7 @@
 
     /* ---------- Curator Upload Modal ---------- */
     function openUploadModal() {
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('uploading a patch')) return;
       document.getElementById('uploadStatus').textContent = '';
       document.getElementById('upPreviewImg').classList.add('hidden');
       document.getElementById('upPreviewPlaceholder').classList.remove('hidden');
@@ -2619,7 +2903,7 @@
 
     async function submitPatchUpload(e) {
       e.preventDefault();
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('uploading a patch')) return;
       const file = document.getElementById('upFile').files[0];
       if (!file) return;
       const status = document.getElementById('uploadStatus');
@@ -2676,7 +2960,7 @@
 
     /* ---------- Curator Review Queue & One-Click Approve New Patch ---------- */
     function openReviewQueueModal() {
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('opening the review queue')) return;
       openModalEl('reviewQueueModal');
       loadReviewQueue(false);
     }
@@ -2688,7 +2972,7 @@
     }
 
     async function approveAndPublishNewPatch(sugIdx) {
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('publishing this patch')) return;
       const s = window.__magbPendingSuggestions && window.__magbPendingSuggestions[sugIdx];
       if (!s) return;
       const summary = document.getElementById('reviewQueueSummary');
@@ -2708,6 +2992,8 @@
           Country: s.proposedCountry || '',
           Year: String(new Date().getFullYear()),
           Construction: 'Embroidered',
+          'Designed By': s.proposedDesignedBy || '',
+          'Produced By': s.proposedProducedBy || '',
           'Image URL': s.imageUrl || '',
           Description: s.notes || '',
           'Open to Trade': s.openToTrade || 'No',
@@ -2723,7 +3009,7 @@
     }
 
     async function markQueueItemResolved(sheetName, queueRow, itemId) {
-      if (!isCuratorSignedIn()) return;
+      if (!ensureValidCuratorSession('resolving queue items')) return;
       const summary = document.getElementById('reviewQueueSummary');
       summary.textContent = 'Marking item as resolved...';
       const res = await postToAppsScript({
@@ -2783,6 +3069,8 @@
           s.proposedFranchise ? 'Franchise: ' + s.proposedFranchise : '',
           s.proposedCategory ? 'Category: ' + s.proposedCategory : '',
           [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : '',
+          s.proposedDesignedBy ? 'Designed By: ' + s.proposedDesignedBy : '',
+          s.proposedProducedBy ? 'Produced By: ' + s.proposedProducedBy : '',
           /^(yes|true|1|open)$/i.test(String(s.openToTrade || '').trim()) ? ('★ Open for Trade: ' + (s.tradeContact || 'Yes')) : ''
         ].filter(Boolean).join(' • ');
 
@@ -2797,7 +3085,7 @@
 
         const thumbHtml = s.imageUrl
           ? '<a href="' + escapeHtml(s.imageUrl) + '" target="_blank" rel="noopener" class="shrink-0 block bg-black/50 border border-vault-700 rounded-lg p-1.5" title="Open full submitted photo">' +
-              '<img src="' + escapeHtml(normalizeImageUrl(s.imageUrl)) + '" onerror="handleImgFallback(this, \'' + escapeHtml(getFallbackImageUrl(s.imageUrl)) + '\')" alt="Submitted patch photo" class="w-16 h-16 object-contain rounded" />' +
+              '<img src="' + escapeHtml(normalizeThumbUrl(s.imageUrl)) + '" onerror="handleImgFallback(this, \'' + escapeHtml(getFallbackThumbUrl(s.imageUrl)) + '\')" alt="Submitted patch photo" class="w-16 h-16 object-contain rounded" />' +
             '</a>'
           : '';
 
@@ -2930,6 +3218,8 @@
       document.getElementById('sugCity').value = p.city || '';
       document.getElementById('sugState').value = p.state || '';
       document.getElementById('sugCountry').value = p.country || '';
+      document.getElementById('sugDesignedBy').value = p.designedBy || '';
+      document.getElementById('sugProducedBy').value = p.producedBy || '';
 
       const openEl = document.getElementById('sugOpenToTrade');
       const contactEl = document.getElementById('sugTradeContact');
@@ -2968,6 +3258,8 @@
       document.getElementById('sugPreviewImg').classList.add('hidden');
       document.getElementById('sugPreviewPlaceholder').classList.remove('hidden');
       document.getElementById('sugFileMeta').textContent = 'Photos are automatically resized and compressed in your browser.';
+      document.getElementById('sugDesignedBy').value = '';
+      document.getElementById('sugProducedBy').value = '';
       document.getElementById('sugOpenToTrade').checked = false;
       document.getElementById('sugTradeContact').value = '';
       document.getElementById('suggestPatchSearch').value = '';
@@ -3035,6 +3327,8 @@
             proposedCity: document.getElementById('sugCity').value.trim(),
             proposedState: document.getElementById('sugState').value.trim(),
             proposedCountry: document.getElementById('sugCountry').value.trim(),
+            proposedDesignedBy: document.getElementById('sugDesignedBy').value.trim(),
+            proposedProducedBy: document.getElementById('sugProducedBy').value.trim(),
             openToTrade: openToTrade ? 'Yes' : 'No',
             tradeContact: tradeContact,
             notes: document.getElementById('sugNotes').value.trim(),
@@ -3133,6 +3427,10 @@
       renderVault();
     });
 
+    const revBadgeEl = document.getElementById('appRevBadge');
+    if (revBadgeEl) revBadgeEl.textContent = 'rev ' + APP_REV;
+    bindPatchGridDelegation('vaultGrid');
+    bindPatchGridDelegation('heartedGrid');
     syncCuratorUI();
     setActivePage('vault');
     loadCatalog(false);
@@ -3140,6 +3438,14 @@
       renderCuratorSignInButton();
       setTimeout(renderCuratorSignInButton, 400);
       if (isCuratorSignedIn()) loadReviewQueue(true);
+    });
+    document.addEventListener('visibilitychange', function() {
+      if (!document.hidden && curatorSession && isCuratorTokenExpired(curatorSession.idToken)) {
+        clearExpiredCuratorSession();
+        syncCuratorUI();
+        renderCuratorSignInButton();
+        renderAll();
+      }
     });
   </script>
 </body>
