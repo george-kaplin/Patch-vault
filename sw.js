@@ -1,5 +1,5 @@
-// MAGB Patch Containment Vault • Service Worker (rev 1.6)
-const CACHE_NAME = 'magb-patch-vault-rev1.6';
+// MAGB Patch Containment Vault • Service Worker (rev 1.7)
+const CACHE_NAME = 'magb-patch-vault-rev1.7';
 const APP_SHELL = ['./', './index.html', './images/MassGhostbusters_BlackGlow.jpg'];
 
 self.addEventListener('install', (event) => {
