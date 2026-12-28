@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MAGB Patch Containment Vault • rev 1.3 -->
+<!-- MAGB Patch Containment Vault • rev 1.6 -->
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -90,6 +90,39 @@
     #curatorGsiSlot > div {
       min-height: 32px !important;
     }
+    /* rev 1.6: Progressive image shimmer */
+    @keyframes vaultShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .img-shimmer {
+      background: linear-gradient(90deg, #0d1117 25%, #1a222e 50%, #0d1117 75%);
+      background-size: 200% 100%;
+      animation: vaultShimmer 1.4s ease-in-out infinite;
+    }
+    .filter-chip {
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .filter-chip-active {
+      background-color: rgba(34, 197, 94, 0.2) !important;
+      border-color: rgba(74, 222, 128, 0.7) !important;
+      color: #86efac !important;
+    }
+    .chk-btn-active-have {
+      background-color: rgba(34, 197, 94, 0.22) !important;
+      border-color: rgba(74, 222, 128, 0.7) !important;
+      color: #86efac !important;
+    }
+    .chk-btn-active-want {
+      background-color: rgba(56, 189, 248, 0.22) !important;
+      border-color: rgba(56, 189, 248, 0.7) !important;
+      color: #7dd3fc !important;
+    }
+    .chk-btn-active-trade {
+      background-color: rgba(250, 204, 21, 0.22) !important;
+      border-color: rgba(250, 204, 21, 0.7) !important;
+      color: #fde047 !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
@@ -107,7 +140,7 @@
           <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded transition whitespace-nowrap">
             PATCH CONTAINMENT VAULT
           </button>
-          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK</div>
+          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK &bull; <span class="text-ecto-400/90 font-semibold">rev 1.6</span></div>
           <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold whitespace-nowrap">
             <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse shrink-0"></span>
             <span id="specimenHighlightText">LOADING VAULT...</span>
@@ -292,6 +325,28 @@
             </div>
           </div>
 
+          <!-- Dynamic Extra Facets (Year, Designed By, Produced By) — hidden cleanly when empty -->
+          <div id="dynamicFacetRow" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-vault-800/70">
+            <div id="yearFilterWrap" class="hidden">
+              <label for="yearFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Year</label>
+              <select id="yearFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Years</option>
+              </select>
+            </div>
+            <div id="designedByFilterWrap" class="hidden">
+              <label for="designedByFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Designed By</label>
+              <select id="designedByFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Designers</option>
+              </select>
+            </div>
+            <div id="producedByFilterWrap" class="hidden">
+              <label for="producedByFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Produced By</label>
+              <select id="producedByFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Producers</option>
+              </select>
+            </div>
+          </div>
+
           <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-vault-800/80">
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
               <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
@@ -305,7 +360,11 @@
                 <span id="needsInfoCountBadge" class="text-[11px] font-mono text-amber-400/80"></span>
               </label>
             </div>
+            <button type="button" onclick="resetFilters()" id="clearAllFiltersBtn" class="px-3 py-1.5 rounded-xl bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-mono font-semibold text-slate-300 hover:text-white transition">Clear Filters</button>
           </div>
+
+          <!-- Quick Tappable Filter Chips (Status, Location, Year, Checklist) -->
+          <div id="quickFilterChipsBar" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-vault-800/70"></div>
         </div>
 
         <!-- Active Filter Pills -->
@@ -489,7 +548,7 @@
               100% embroidered twill, merrowed and satin-stitch borders, metallic threads, and custom dye lots capture physical depth and provenance that digital graphics alone can never replicate.
             </p>
             <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              Each patch tells the story of a local charity drive, a regional fan milestone, or an international convention meetup. Explore recognized Ghostbusters franchises worldwide at <a href="https://whoyagonnacall.org" target="_blank" rel="noopener" class="text-sky-400 hover:text-sky-300 font-semibold">WhoYaGonnaCall.org</a>.
+              Each patch tells the story of a local charity drive, a regional fan milestone, or an international convention meetup.
             </p>
           </div>
         </div>
@@ -510,7 +569,7 @@
       </div>
 
       <div class="flex flex-col items-start md:items-end gap-1.5 shrink-0">
-        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration &bull; <span id="appRevBadge" class="text-slate-600">rev 1.3</span></span>
+        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500">Archive Administration &bull; <span id="appRevBadge" class="text-slate-600">rev 1.4</span></span>
         <div class="flex items-center gap-2">
           <div id="curatorGsiSlot" class="inline-flex items-center min-h-[32px]"></div>
           <span id="footerCuratorActiveNote" class="hidden text-[11px] font-mono text-ecto-400">Curator Mode Active</span>
@@ -546,22 +605,33 @@
   <!-- Specimen Details Modal -->
   <div id="inspectModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="display: none;" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm items-center justify-center p-4" onclick="closeInspectModal(event)">
     <div class="bg-vault-900 border border-vault-700 rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-vault-700 bg-vault-950 gap-2">
+      <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-vault-700 bg-vault-950 gap-2">
         <span id="modalCategoryBadge" class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-ecto-500/15 text-ecto-400 border border-ecto-500/30 truncate">Specimen</span>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="modalCopyLinkBtn" onclick="copyCurrentPatchLink()" class="px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-slate-200 font-semibold text-xs transition">&#128279; Copy Link</button>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="modalPrevBtn" onclick="stepInspectModal(-1)" title="Previous specimen (←)" aria-label="Previous specimen" class="px-2 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-slate-200 font-bold text-xs transition">&larr;</button>
+          <span id="modalPositionText" class="hidden sm:inline text-[11px] font-mono text-slate-400 min-w-[44px] text-center"></span>
+          <button type="button" id="modalNextBtn" onclick="stepInspectModal(1)" title="Next specimen (→)" aria-label="Next specimen" class="px-2 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-slate-200 font-bold text-xs transition">&rarr;</button>
+          <button type="button" id="modalCopyLinkBtn" onclick="copyCurrentPatchLink()" class="px-2.5 sm:px-3 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-slate-200 font-semibold text-xs transition">&#128279; Copy Link</button>
           <button type="button" id="modalCuratorEditBtn" class="hidden px-3 py-1 rounded-lg bg-hazard-500 hover:bg-hazard-400 text-black font-bold text-xs">Edit Patch</button>
           <button type="button" onclick="closeInspectModal()" aria-label="Close specimen details" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
         </div>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 p-5 max-h-[82vh] overflow-y-auto">
+      <div id="inspectModalBody" class="grid grid-cols-1 md:grid-cols-12 gap-5 p-5 max-h-[82vh] overflow-y-auto">
         <div class="md:col-span-5 flex flex-col items-center justify-center bg-vault-950 rounded-xl border border-vault-800 p-4">
-          <button type="button" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="w-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded-lg">
-            <img id="modalImage" src="" alt="" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
+          <button type="button" onclick="openPhotoLightbox(currentInspectId)" title="Click to view large photo" class="w-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded-lg img-shimmer min-h-[220px]">
+            <img id="modalImage" src="" alt="" onload="this.parentElement.classList.remove('img-shimmer')" class="max-h-96 w-full object-contain rounded-lg cursor-zoom-in" />
           </button>
           <button type="button" id="modalHeartBtn" class="mt-3.5 w-full py-2 px-4 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-sm font-semibold flex items-center justify-center gap-2 transition">
             <span>&hearts;</span> <span id="modalHeartLabel">Heart Patch</span>
           </button>
+          <div class="mt-2.5 w-full">
+            <div class="text-[10px] font-mono uppercase text-slate-500 text-center mb-1">Personal Checklist (Local Only)</div>
+            <div id="modalChecklistGroup" class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-chk-status="have" onclick="toggleChecklistStatus(currentInspectId, 'have')" class="py-1.5 px-2 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono font-semibold text-slate-300 transition">&#10003; Have</button>
+              <button type="button" data-chk-status="want" onclick="toggleChecklistStatus(currentInspectId, 'want')" class="py-1.5 px-2 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono font-semibold text-slate-300 transition">&#9734; Want</button>
+              <button type="button" data-chk-status="trade" onclick="toggleChecklistStatus(currentInspectId, 'trade')" class="py-1.5 px-2 rounded-lg bg-vault-900 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono font-semibold text-slate-300 transition">&#8644; Trade</button>
+            </div>
+          </div>
         </div>
         <div class="md:col-span-7 space-y-3.5">
           <div>
@@ -884,7 +954,7 @@
   </div>
 
   <script>
-    const APP_REV = '1.3';
+    const APP_REV = '1.6';
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycZ1-CoWkfXIQbQC7H5m9ep3wmjIzn4oJglBOwJ4mX6r3qsySZR0qkOu_4gJOIM9xgrg/exec';
@@ -897,6 +967,7 @@
     const LEAFLET_CSS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
     const LEAFLET_JS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     const HEART_STORAGE_KEY = 'magb_patch_archive_hearted_set_v2';
+    const CHECKLIST_STORAGE_KEY = 'magb_patch_checklist_v1';
     const CATALOG_CACHE_KEY = 'magb_patch_catalog_cache_v1';
     const CATALOG_FETCH_TIMEOUT_MS = 7000;
     const FALLBACK_PLACEHOLDER_IMG = 'images/MassGhostbusters_BlackGlow.jpg';
@@ -1069,6 +1140,10 @@
     let filteredPatches = [];
     let globalHearts = {};
     let currentPage = 1;
+    let activeTradeStatusFilter = '';
+    let activeChecklistFilter = '';
+    let inspectTouchStartX = 0;
+    let inspectTouchStartY = 0;
     let spotlightIndex = 0;
     let heartMode = '10';
     let currentInspectId = null;
@@ -1235,6 +1310,13 @@
     function handleImgFallback(imgEl, fallbackUrl) {
       if (!imgEl) return;
       const fbUrl = fallbackUrl || (imgEl.dataset ? imgEl.dataset.fallbackUrl : '');
+      const currentSrc = imgEl.getAttribute('src') || '';
+      if (currentSrc && currentSrc !== FALLBACK_PLACEHOLDER_IMG && imgEl.dataset.triedRetry !== '1') {
+        imgEl.dataset.triedRetry = '1';
+        const sep = currentSrc.indexOf('?') === -1 ? '?' : '&';
+        imgEl.src = currentSrc + sep + 'cb=' + Date.now();
+        return;
+      }
       if (fbUrl && imgEl.dataset.triedFallback !== '1') {
         imgEl.dataset.triedFallback = '1';
         imgEl.src = fbUrl;
@@ -1244,6 +1326,7 @@
         imgEl.dataset.triedPlaceholder = '1';
         imgEl.src = FALLBACK_PLACEHOLDER_IMG;
       }
+      if (imgEl.parentElement) imgEl.parentElement.classList.remove('img-shimmer');
     }
 
     /* ---------- Modal Accessibility & Scroll Lock Helpers ---------- */
@@ -1316,6 +1399,12 @@
       const stateVal = document.getElementById('stateFilter').value;
       const city = document.getElementById('cityFilter').value;
       const sort = document.getElementById('sortSelect').value;
+      const yearEl = document.getElementById('yearFilter');
+      const desEl = document.getElementById('designedByFilter');
+      const prodEl = document.getElementById('producedByFilter');
+      const yearVal = yearEl ? yearEl.value : '';
+      const desVal = desEl ? desEl.value : '';
+      const prodVal = prodEl ? prodEl.value : '';
       const tradeOnly = document.getElementById('openTradeOnlyFilter').checked;
       const needsInfo = document.getElementById('needsInfoOnlyFilter').checked;
 
@@ -1325,6 +1414,11 @@
       if (country) params.set('country', country);
       if (stateVal) params.set('state', stateVal);
       if (city) params.set('city', city);
+      if (yearVal) params.set('year', yearVal);
+      if (desVal) params.set('designed', desVal);
+      if (prodVal) params.set('produced', prodVal);
+      if (activeTradeStatusFilter) params.set('status', activeTradeStatusFilter);
+      if (activeChecklistFilter) params.set('checklist', activeChecklistFilter);
       if (sort && sort !== 'default') params.set('sort', sort);
       if (tradeOnly) params.set('trade', '1');
       if (needsInfo) params.set('needsInfo', '1');
@@ -1349,6 +1443,11 @@
       const country = params.get('country') || '';
       const stateVal = params.get('state') || '';
       const city = params.get('city') || '';
+      const yearVal = params.get('year') || '';
+      const desVal = params.get('designed') || '';
+      const prodVal = params.get('produced') || '';
+      const statusVal = params.get('status') || '';
+      const checklistVal = params.get('checklist') || '';
       const sort = params.get('sort') || 'default';
       const trade = params.get('trade') === '1';
       const needsInfo = params.get('needsInfo') === '1';
@@ -1362,6 +1461,11 @@
       if (stateVal) document.getElementById('stateFilter').value = stateVal;
       updateCascadingLocationDropdowns();
       if (city) document.getElementById('cityFilter').value = city;
+      if (yearVal && document.getElementById('yearFilter')) document.getElementById('yearFilter').value = yearVal;
+      if (desVal && document.getElementById('designedByFilter')) document.getElementById('designedByFilter').value = desVal;
+      if (prodVal && document.getElementById('producedByFilter')) document.getElementById('producedByFilter').value = prodVal;
+      activeTradeStatusFilter = (statusVal === 'trade' || statusVal === 'vault') ? statusVal : '';
+      activeChecklistFilter = (checklistVal === 'have' || checklistVal === 'want' || checklistVal === 'trade') ? checklistVal : '';
       if (sort) document.getElementById('sortSelect').value = sort;
       document.getElementById('openTradeOnlyFilter').checked = trade;
       document.getElementById('needsInfoOnlyFilter').checked = needsInfo;
@@ -1616,12 +1720,131 @@
       return '<span class="text-emerald-200 font-semibold">' + escapeHtml(val) + '</span>';
     }
 
+    /* ---------- Local Have / Want / Trade Checklist (localStorage) ---------- */
+    function getChecklistMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || '{}');
+        return (raw && typeof raw === 'object') ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveChecklistMap(map) {
+      try {
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getPatchChecklistStatus(id) {
+      const m = getChecklistMap();
+      const val = m[id];
+      return (val === 'have' || val === 'want' || val === 'trade') ? val : '';
+    }
+
+    function toggleChecklistStatus(id, status) {
+      if (!id || !status) return;
+      const map = getChecklistMap();
+      if (map[id] === status) delete map[id];
+      else map[id] = status;
+      saveChecklistMap(map);
+      updateChecklistButtonsInPlace(id);
+      renderQuickFilterChips();
+      if (activeChecklistFilter) {
+        applyFilters({ preservePage: true });
+      }
+    }
+
+    function updateChecklistButtonsInPlace(id) {
+      const status = getPatchChecklistStatus(id);
+      document.querySelectorAll('button[data-action="checklist"][data-patch-id]').forEach(function(btn) {
+        if (btn.dataset.patchId !== id) return;
+        const btnStatus = btn.dataset.chkStatus;
+        btn.classList.remove('chk-btn-active-have', 'chk-btn-active-want', 'chk-btn-active-trade');
+        if (status === btnStatus) btn.classList.add('chk-btn-active-' + btnStatus);
+      });
+      if (currentInspectId === id) {
+        syncModalChecklistUI(id);
+      }
+    }
+
+    function syncModalChecklistUI(id) {
+      const status = getPatchChecklistStatus(id);
+      const group = document.getElementById('modalChecklistGroup');
+      if (!group) return;
+      group.querySelectorAll('button[data-chk-status]').forEach(function(btn) {
+        const bs = btn.dataset.chkStatus;
+        btn.classList.remove('chk-btn-active-have', 'chk-btn-active-want', 'chk-btn-active-trade');
+        if (status === bs) btn.classList.add('chk-btn-active-' + bs);
+      });
+    }
+
+    function buildChecklistTradeSummary() {
+      const map = getChecklistMap();
+      const wants = [];
+      const trades = [];
+      allPatches.forEach(function(p) {
+        const st = map[p.id];
+        if (st === 'want') wants.push(p.catalogLabel + ' ' + p.title);
+        else if (st === 'trade') trades.push(p.catalogLabel + ' ' + p.title);
+      });
+      const parts = [];
+      if (wants.length) parts.push('Want list: ' + wants.join('; '));
+      if (trades.length) parts.push('Available to trade: ' + trades.join('; '));
+      return parts.join('\n');
+    }
+
+    /* ---------- In-Place Heart UI Sync (Preserves Page 3+ & Scroll Position) ---------- */
+    function updateHeartButtonsInPlace(id) {
+      const p = allPatches.find(function(item) { return item.id === id; });
+      if (!p) return;
+      const hearted = isPatchHearted(id);
+      const count = getPatchHeartCount(p);
+      document.querySelectorAll('button[data-action="heart"][data-patch-id]').forEach(function(btn) {
+        if (btn.dataset.patchId !== id) return;
+        btn.className = 'px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
+          (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300');
+        btn.setAttribute('aria-label', (hearted ? 'Remove heart from ' : 'Heart ') + p.title);
+        btn.setAttribute('title', hearted ? 'Remove heart' : 'Heart this patch');
+        btn.innerHTML = (hearted ? '&hearts; ' : '&#9825; ') + count;
+      });
+      if (currentInspectId === id && document.getElementById('inspectModal').style.display === 'flex') {
+        document.getElementById('modalHeartLabel').textContent = hearted ? ('Hearted (' + count + ')') : ('Heart Patch (' + count + ')');
+      }
+      updateStats();
+      renderSpotlight();
+      renderHearted();
+    }
+
+    function updateAllHeartsInPlace() {
+      allPatches.forEach(function(p) {
+        const hearted = isPatchHearted(p.id);
+        const count = getPatchHeartCount(p);
+        document.querySelectorAll('button[data-action="heart"][data-patch-id]').forEach(function(btn) {
+          if (btn.dataset.patchId !== p.id) return;
+          btn.className = 'px-2.5 py-1.5 rounded-lg border text-xs font-mono transition ' +
+            (hearted ? 'bg-rose-500/20 border-rose-500 text-rose-300' : 'bg-vault-900 hover:bg-vault-800 border-vault-700 text-slate-300');
+          btn.innerHTML = (hearted ? '&hearts; ' : '&#9825; ') + count;
+        });
+      });
+      if (currentInspectId && document.getElementById('inspectModal').style.display === 'flex') {
+        const cp = allPatches.find(function(item) { return item.id === currentInspectId; });
+        if (cp) {
+          const cnt = getPatchHeartCount(cp);
+          document.getElementById('modalHeartLabel').textContent = isPatchHearted(cp.id) ? ('Hearted (' + cnt + ')') : ('Heart Patch (' + cnt + ')');
+        }
+      }
+      updateStats();
+      renderSpotlight();
+      renderHearted();
+    }
+
     async function syncLiveHearts() {
       try {
         const res = await postToAppsScript({ action: 'getHearts' });
         if (res.ok && res.data && res.data.hearts) {
           Object.assign(globalHearts, res.data.hearts);
-          renderAll();
+          updateAllHeartsInPlace();
         }
       } catch (e) {}
     }
@@ -1642,11 +1865,7 @@
       const baseCount = typeof globalHearts[key] === 'number' ? globalHearts[key] : (p.csvHearts || 0);
       globalHearts[key] = Math.max(0, baseCount + delta);
 
-      renderAll();
-      if (currentInspectId === id && document.getElementById('inspectModal').style.display === 'flex') {
-        const count = getPatchHeartCount(p);
-        document.getElementById('modalHeartLabel').textContent = isPatchHearted(id) ? ('Hearted (' + count + ')') : ('Heart Patch (' + count + ')');
-      }
+      updateHeartButtonsInPlace(id);
 
       const res = await postToAppsScript({
         action: 'toggleHeart',
@@ -1655,11 +1874,7 @@
       });
       if (res.ok && res.data && typeof res.data.globalHearts === 'number') {
         globalHearts[key] = res.data.globalHearts;
-        renderAll();
-        if (currentInspectId === id && document.getElementById('inspectModal').style.display === 'flex') {
-          const count = getPatchHeartCount(p);
-          document.getElementById('modalHeartLabel').textContent = isPatchHearted(id) ? ('Hearted (' + count + ')') : ('Heart Patch (' + count + ')');
-        }
+        updateHeartButtonsInPlace(id);
       }
     }
 
@@ -1957,6 +2172,117 @@
       fillSelectOptions('franchiseFilter', allPatches.map(function(p) { return p.franchise; }), 'All Franchises');
       fillSelectOptions('countryFilter', allPatches.map(function(p) { return p.country; }), 'All Countries');
       updateCascadingLocationDropdowns();
+
+      // Dynamic Year / Designed By / Produced By facets (skip empty facets cleanly)
+      const years = Array.from(new Set(allPatches.map(function(p) { return String(p.year || '').trim(); }).filter(Boolean))).sort(function(a, b) { return b.localeCompare(a); });
+      const designers = Array.from(new Set(allPatches.map(function(p) { return String(p.designedBy || '').trim(); }).filter(Boolean))).sort(function(a, b) { return a.localeCompare(b); });
+      const producers = Array.from(new Set(allPatches.map(function(p) { return String(p.producedBy || '').trim(); }).filter(Boolean))).sort(function(a, b) { return a.localeCompare(b); });
+
+      const yearSel = document.getElementById('yearFilter');
+      if (yearSel) {
+        const curY = yearSel.value;
+        yearSel.innerHTML = '<option value="">All Years</option>';
+        years.forEach(function(y) {
+          const o = document.createElement('option');
+          o.value = y;
+          o.textContent = y;
+          yearSel.appendChild(o);
+        });
+        yearSel.value = years.indexOf(curY) !== -1 ? curY : '';
+      }
+      fillSelectOptions('designedByFilter', designers, 'All Designers');
+      fillSelectOptions('producedByFilter', producers, 'All Producers');
+
+      const yWrap = document.getElementById('yearFilterWrap');
+      const dWrap = document.getElementById('designedByFilterWrap');
+      const pWrap = document.getElementById('producedByFilterWrap');
+      const row = document.getElementById('dynamicFacetRow');
+      if (yWrap) yWrap.classList.toggle('hidden', years.length === 0);
+      if (dWrap) dWrap.classList.toggle('hidden', designers.length === 0);
+      if (pWrap) pWrap.classList.toggle('hidden', producers.length === 0);
+      if (row) row.classList.toggle('hidden', years.length === 0 && designers.length === 0 && producers.length === 0);
+
+      renderQuickFilterChips();
+    }
+
+    function setQuickTradeStatusChip(val) {
+      activeTradeStatusFilter = (activeTradeStatusFilter === val) ? '' : val;
+      if (activeTradeStatusFilter === 'trade') {
+        document.getElementById('openTradeOnlyFilter').checked = false;
+      }
+      applyFilters();
+    }
+
+    function setQuickChecklistChip(val) {
+      activeChecklistFilter = (activeChecklistFilter === val) ? '' : val;
+      applyFilters();
+    }
+
+    function setQuickCountryChip(val) {
+      const sel = document.getElementById('countryFilter');
+      sel.value = (sel.value === val) ? '' : val;
+      updateCascadingLocationDropdowns();
+      applyFilters();
+    }
+
+    function setQuickYearChip(val) {
+      const sel = document.getElementById('yearFilter');
+      if (!sel) return;
+      sel.value = (sel.value === val) ? '' : val;
+      applyFilters();
+    }
+
+    function renderQuickFilterChips() {
+      const box = document.getElementById('quickFilterChipsBar');
+      if (!box || !allPatches.length) return;
+      const openTradeCount = allPatches.filter(isPatchOpenForTrade).length;
+      const vaultOnlyCount = allPatches.length - openTradeCount;
+      const chkMap = getChecklistMap();
+      let haveCount = 0, wantCount = 0, tradeChkCount = 0;
+      allPatches.forEach(function(p) {
+        const s = chkMap[p.id];
+        if (s === 'have') haveCount++;
+        else if (s === 'want') wantCount++;
+        else if (s === 'trade') tradeChkCount++;
+      });
+
+      const parts = [];
+      parts.push('<span class="text-[10px] font-mono uppercase text-slate-500 mr-1">Quick Chips:</span>');
+
+      if (openTradeCount > 0) {
+        parts.push('<button type="button" onclick="setQuickTradeStatusChip(\'trade\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-emerald-300 ' + (activeTradeStatusFilter === 'trade' ? 'filter-chip-active' : '') + '">&#9733; Trade Available (' + openTradeCount + ')</button>');
+      }
+      if (vaultOnlyCount > 0 && openTradeCount > 0) {
+        parts.push('<button type="button" onclick="setQuickTradeStatusChip(\'vault\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-slate-300 ' + (activeTradeStatusFilter === 'vault' ? 'filter-chip-active' : '') + '">Vault Only (' + vaultOnlyCount + ')</button>');
+      }
+
+      // Checklist quick chips
+      parts.push('<button type="button" onclick="setQuickChecklistChip(\'have\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-green-300 ' + (activeChecklistFilter === 'have' ? 'chk-btn-active-have' : '') + '">&#10003; Have (' + haveCount + ')</button>');
+      parts.push('<button type="button" onclick="setQuickChecklistChip(\'want\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-sky-300 ' + (activeChecklistFilter === 'want' ? 'chk-btn-active-want' : '') + '">&#9734; Want (' + wantCount + ')</button>');
+      parts.push('<button type="button" onclick="setQuickChecklistChip(\'trade\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-yellow-300 ' + (activeChecklistFilter === 'trade' ? 'chk-btn-active-trade' : '') + '">&#8644; My Trade (' + tradeChkCount + ')</button>');
+
+      // Top countries (up to 4)
+      const countryCounts = {};
+      allPatches.forEach(function(p) {
+        const c = String(p.country || '').trim();
+        if (c) countryCounts[c] = (countryCounts[c] || 0) + 1;
+      });
+      const topCountries = Object.keys(countryCounts).sort(function(a, b) { return countryCounts[b] - countryCounts[a]; }).slice(0, 4);
+      const curCountry = document.getElementById('countryFilter').value;
+      topCountries.forEach(function(c) {
+        parts.push('<button type="button" onclick="setQuickCountryChip(\'' + escapeHtml(c).replace(/'/g, '&#39;') + '\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-slate-300 ' + (curCountry === c ? 'filter-chip-active' : '') + '">' + escapeHtml(c) + '</button>');
+      });
+
+      // Top recent years (up to 4)
+      const years = Array.from(new Set(allPatches.map(function(p) { return String(p.year || '').trim(); }).filter(Boolean))).sort(function(a, b) { return b.localeCompare(a); }).slice(0, 4);
+      const curYear = document.getElementById('yearFilter') ? document.getElementById('yearFilter').value : '';
+      years.forEach(function(y) {
+        parts.push('<button type="button" onclick="setQuickYearChip(\'' + escapeHtml(y) + '\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-slate-300 ' + (curYear === y ? 'filter-chip-active' : '') + '">' + escapeHtml(y) + '</button>');
+      });
+
+      box.innerHTML = parts.join('');
+      box.classList.remove('hidden');
+      box.classList.add('flex');
     }
 
     function updateStats() {
@@ -2050,6 +2376,11 @@
         document.getElementById('stateFilter').value = '';
         updateCascadingLocationDropdowns();
       } else if (key === 'city') document.getElementById('cityFilter').value = '';
+      else if (key === 'year' && document.getElementById('yearFilter')) document.getElementById('yearFilter').value = '';
+      else if (key === 'designed' && document.getElementById('designedByFilter')) document.getElementById('designedByFilter').value = '';
+      else if (key === 'produced' && document.getElementById('producedByFilter')) document.getElementById('producedByFilter').value = '';
+      else if (key === 'status') activeTradeStatusFilter = '';
+      else if (key === 'checklist') activeChecklistFilter = '';
       else if (key === 'trade') document.getElementById('openTradeOnlyFilter').checked = false;
       else if (key === 'needsInfo') document.getElementById('needsInfoOnlyFilter').checked = false;
       applyFilters();
@@ -2076,6 +2407,9 @@
       const country = document.getElementById('countryFilter').value;
       const stateVal = document.getElementById('stateFilter').value;
       const city = document.getElementById('cityFilter').value;
+      const yearVal = document.getElementById('yearFilter') ? document.getElementById('yearFilter').value : '';
+      const desVal = document.getElementById('designedByFilter') ? document.getElementById('designedByFilter').value : '';
+      const prodVal = document.getElementById('producedByFilter') ? document.getElementById('producedByFilter').value : '';
       const tradeOnly = document.getElementById('openTradeOnlyFilter').checked;
       const needsInfo = document.getElementById('needsInfoOnlyFilter').checked;
 
@@ -2085,7 +2419,7 @@
         clearBtn.classList.toggle('inline-flex', Boolean(q));
       }
 
-      const secondaryCount = [cat, fran, country, stateVal, city].filter(Boolean).length + (tradeOnly ? 1 : 0) + (needsInfo ? 1 : 0);
+      const secondaryCount = [cat, fran, country, stateVal, city, yearVal, desVal, prodVal, activeTradeStatusFilter, activeChecklistFilter].filter(Boolean).length + (tradeOnly ? 1 : 0) + (needsInfo ? 1 : 0);
       const mobileBadge = document.getElementById('mobileFilterCountBadge');
       if (mobileBadge) {
         mobileBadge.textContent = String(secondaryCount);
@@ -2098,6 +2432,12 @@
       if (country) pills.push({ key: 'country', label: country });
       if (stateVal) pills.push({ key: 'state', label: stateVal });
       if (city) pills.push({ key: 'city', label: city });
+      if (yearVal) pills.push({ key: 'year', label: 'Year: ' + yearVal });
+      if (desVal) pills.push({ key: 'designed', label: 'Designed: ' + desVal });
+      if (prodVal) pills.push({ key: 'produced', label: 'Produced: ' + prodVal });
+      if (activeTradeStatusFilter === 'trade') pills.push({ key: 'status', label: '★ Trade Available' });
+      else if (activeTradeStatusFilter === 'vault') pills.push({ key: 'status', label: 'Vault Only' });
+      if (activeChecklistFilter) pills.push({ key: 'checklist', label: 'Checklist: ' + activeChecklistFilter.toUpperCase() });
       if (tradeOnly) pills.push({ key: 'trade', label: '★ Open for Trade' });
       if (needsInfo) pills.push({ key: 'needsInfo', label: '✎ Missing Info' });
 
@@ -2118,7 +2458,8 @@
         '<button type="button" onclick="resetFilters()" class="ml-1 text-[11px] font-mono text-slate-400 hover:text-white underline">Clear all</button>';
     }
 
-    function applyFilters() {
+    function applyFilters(opts) {
+      const preservePage = Boolean(opts && opts.preservePage);
       const qRaw = document.getElementById('searchInput').value.trim();
       const q = normalizeSearchText(qRaw);
       const cat = document.getElementById('categoryFilter').value;
@@ -2126,6 +2467,10 @@
       const country = document.getElementById('countryFilter').value;
       const stateVal = document.getElementById('stateFilter').value;
       const city = document.getElementById('cityFilter').value;
+      const yearVal = document.getElementById('yearFilter') ? document.getElementById('yearFilter').value : '';
+      const desVal = document.getElementById('designedByFilter') ? document.getElementById('designedByFilter').value : '';
+      const prodVal = document.getElementById('producedByFilter') ? document.getElementById('producedByFilter').value : '';
+      const chkMap = activeChecklistFilter ? getChecklistMap() : null;
       const sort = document.getElementById('sortSelect').value;
       const tradeOnly = Boolean(document.getElementById('openTradeOnlyFilter').checked);
       const needsInfoOnly = Boolean(document.getElementById('needsInfoOnlyFilter').checked);
@@ -2154,6 +2499,12 @@
         if (country && p.country !== country) return false;
         if (stateVal && p.state !== stateVal) return false;
         if (city && p.city !== city) return false;
+        if (yearVal && String(p.year || '').trim() !== yearVal) return false;
+        if (desVal && String(p.designedBy || '').trim() !== desVal) return false;
+        if (prodVal && String(p.producedBy || '').trim() !== prodVal) return false;
+        if (activeTradeStatusFilter === 'trade' && !isPatchOpenForTrade(p)) return false;
+        if (activeTradeStatusFilter === 'vault' && isPatchOpenForTrade(p)) return false;
+        if (activeChecklistFilter && chkMap[p.id] !== activeChecklistFilter) return false;
         if (q) {
           const hay = normalizeSearchText(
             p.catalogLabel + ' #' + p.catalogNum + ' ' + p.title + ' ' + p.franchise + ' ' +
@@ -2174,8 +2525,9 @@
       else if (sort === 'year-asc') filteredPatches.sort(function(a, b) { return (parseInt(a.year, 10) || 0) - (parseInt(b.year, 10) || 0); });
       else if (sort === 'hearted-first') filteredPatches.sort(function(a, b) { return getPatchHeartCount(b) - getPatchHeartCount(a); });
 
-      currentPage = 1;
+      if (!preservePage) currentPage = 1;
       renderActiveFilterPills();
+      renderQuickFilterChips();
       syncUrlState();
       renderVault();
     }
@@ -2188,6 +2540,11 @@
       updateCascadingLocationDropdowns();
       document.getElementById('stateFilter').value = '';
       document.getElementById('cityFilter').value = '';
+      if (document.getElementById('yearFilter')) document.getElementById('yearFilter').value = '';
+      if (document.getElementById('designedByFilter')) document.getElementById('designedByFilter').value = '';
+      if (document.getElementById('producedByFilter')) document.getElementById('producedByFilter').value = '';
+      activeTradeStatusFilter = '';
+      activeChecklistFilter = '';
       document.getElementById('sortSelect').value = 'default';
       document.getElementById('openTradeOnlyFilter').checked = false;
       document.getElementById('needsInfoOnlyFilter').checked = false;
@@ -2208,6 +2565,7 @@
         else if (action === 'inspect') openInspectModal(patchId);
         else if (action === 'edit') openEditPatchModal(patchId);
         else if (action === 'heart') toggleHeart(patchId);
+        else if (action === 'checklist') toggleChecklistStatus(patchId, trigger.dataset.chkStatus);
       });
     }
 
@@ -2216,10 +2574,11 @@
       const heartCount = getPatchHeartCount(p);
       const signedIn = isCuratorSignedIn();
       const origin = [p.city, p.state || p.country].filter(Boolean).join(', ');
+      const chkStatus = getPatchChecklistStatus(p.id);
       const safeId = escapeHtml(p.id);
       return '<article class="patch-card rounded-2xl bg-vault-850 border border-vault-700/80 overflow-hidden flex flex-col">' +
-        '<button type="button" data-action="lightbox" data-patch-id="' + safeId + '" title="View large photo of ' + escapeHtml(p.title) + '" class="relative w-full bg-vault-950 h-44 flex items-center justify-center p-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ecto-400">' +
-          '<img src="' + escapeHtml(p.thumbUrl || p.imageUrl) + '" data-fallback-url="' + escapeHtml(p.thumbFallbackUrl || p.fallbackUrl) + '" onerror="handleImgFallback(this)" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" />' +
+        '<button type="button" data-action="lightbox" data-patch-id="' + safeId + '" title="View large photo of ' + escapeHtml(p.title) + '" class="relative w-full bg-vault-950 img-shimmer h-44 flex items-center justify-center p-3 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ecto-400">' +
+          '<img src="' + escapeHtml(p.thumbUrl || p.imageUrl) + '" data-fallback-url="' + escapeHtml(p.thumbFallbackUrl || p.fallbackUrl) + '" onload="this.parentElement.classList.remove(\'img-shimmer\')" onerror="handleImgFallback(this)" alt="' + escapeHtml(p.title) + '" class="max-h-36 w-auto object-contain transition-transform group-hover:scale-105" loading="lazy" decoding="async" />' +
           '<span class="absolute top-2.5 left-2.5 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-vault-900/95 text-slate-200 border border-vault-700"><strong class="text-ecto-400">' + escapeHtml(p.catalogLabel) + '</strong> &bull; ' + escapeHtml(p.category) + '</span>' +
           (isPatchOpenForTrade(p) ? '<span title="Open for 1-to-1 Patch Trades" class="absolute top-2.5 right-2.5 inline-flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-950/95 text-emerald-300 border border-emerald-400/60 shadow-[0_0_12px_rgba(52,211,153,0.45)] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>&#9733; Trade</span>' : '') +
           '<span class="absolute bottom-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-black/75 text-ecto-400 border border-ecto-500/30 opacity-90 group-hover:opacity-100">Large View</span>' +
@@ -2231,6 +2590,11 @@
             '</h3>' +
             (p.franchise ? '<div class="text-xs text-ecto-400 font-medium mt-0.5 truncate">' + escapeHtml(p.franchise) + '</div>' : '') +
             (origin ? '<div class="text-[11px] text-slate-400 mt-0.5 truncate">' + escapeHtml(origin) + '</div>' : '') +
+          '</div>' +
+          '<div class="grid grid-cols-3 gap-1 pt-1">' +
+            '<button type="button" data-action="checklist" data-chk-status="have" data-patch-id="' + safeId + '" title="Mark as Have (saved locally)" class="py-1 rounded-md bg-vault-950 hover:bg-vault-800 border border-vault-800 text-[10px] font-mono text-slate-400 transition ' + (chkStatus === 'have' ? 'chk-btn-active-have' : '') + '">&#10003; Have</button>' +
+            '<button type="button" data-action="checklist" data-chk-status="want" data-patch-id="' + safeId + '" title="Mark as Want (saved locally)" class="py-1 rounded-md bg-vault-950 hover:bg-vault-800 border border-vault-800 text-[10px] font-mono text-slate-400 transition ' + (chkStatus === 'want' ? 'chk-btn-active-want' : '') + '">&#9734; Want</button>' +
+            '<button type="button" data-action="checklist" data-chk-status="trade" data-patch-id="' + safeId + '" title="Mark as Trade (saved locally)" class="py-1 rounded-md bg-vault-950 hover:bg-vault-800 border border-vault-800 text-[10px] font-mono text-slate-400 transition ' + (chkStatus === 'trade' ? 'chk-btn-active-trade' : '') + '">&#8644; Trade</button>' +
           '</div>' +
           '<div class="pt-2 border-t border-vault-800 flex items-center justify-between gap-1.5">' +
             '<button type="button" data-action="inspect" data-patch-id="' + safeId + '" class="flex-1 py-1.5 px-2.5 rounded-lg bg-ecto-500/15 hover:bg-ecto-500 hover:text-black text-ecto-300 border border-ecto-500/40 text-xs font-bold transition text-center">Details</button>' +
@@ -2533,15 +2897,37 @@
     }
 
     /* ---------- Specimen Details Modal ---------- */
+    function getInspectPool() {
+      if (filteredPatches.length && filteredPatches.some(function(item) { return item.id === currentInspectId; })) {
+        return filteredPatches;
+      }
+      return allPatches;
+    }
+
+    function stepInspectModal(delta) {
+      const pool = getInspectPool();
+      if (!pool.length) return;
+      const idx = pool.findIndex(function(item) { return item.id === currentInspectId; });
+      const nextIdx = idx === -1 ? 0 : (idx + delta + pool.length) % pool.length;
+      openInspectModal(pool[nextIdx].id);
+    }
+
     function openInspectModal(id) {
       const p = allPatches.find(function(item) { return item.id === id; });
       if (!p) return;
       currentInspectId = p.id;
+      const pool = getInspectPool();
+      const posIdx = pool.findIndex(function(item) { return item.id === p.id; });
+      const posEl = document.getElementById('modalPositionText');
+      if (posEl) posEl.textContent = (posIdx !== -1 ? (posIdx + 1) : 1) + ' / ' + Math.max(pool.length, 1);
       const hearted = isPatchHearted(p.id);
       const heartCount = getPatchHeartCount(p);
       document.getElementById('modalCategoryBadge').textContent = p.catalogLabel + ' • ' + p.category;
       const modalImg = document.getElementById('modalImage');
+      delete modalImg.dataset.triedRetry;
       delete modalImg.dataset.triedFallback;
+      delete modalImg.dataset.triedPlaceholder;
+      if (modalImg.parentElement) modalImg.parentElement.classList.add('img-shimmer');
       modalImg.src = p.imageUrl;
       modalImg.alt = p.title;
       modalImg.onerror = function() { handleImgFallback(modalImg, p.fallbackUrl); };
@@ -2584,12 +2970,14 @@
         closeInspectModal();
         openEditPatchModal(p.id);
       };
+      syncModalChecklistUI(p.id);
       openModalEl('inspectModal');
       syncUrlState();
     }
 
     function closeInspectModal(e) {
       if (!e || e.target.id === 'inspectModal') {
+        currentInspectId = null;
         closeModalEl('inspectModal');
         syncUrlState();
       }
@@ -3132,11 +3520,18 @@
           targetGroupText.innerHTML =
             '<strong>' + escapeHtml(groupLabel) + '</strong> &bull; Contact: ' + formatTradeContactHtml(prefillPatch.tradeContact);
         }
+        const chkSummary = buildChecklistTradeSummary();
         document.getElementById('tradeNotes').value =
-          '1-to-1 swap inquiry for ' + groupLabel + ' (' + prefillPatch.catalogLabel + ' — ' + prefillPatch.title + ') | Group Contact: ' + prefillPatch.tradeContact;
+          '1-to-1 swap inquiry for ' + groupLabel + ' (' + prefillPatch.catalogLabel + ' — ' + prefillPatch.title + ') | Group Contact: ' + prefillPatch.tradeContact +
+          (chkSummary ? ('\n\n' + chkSummary) : '');
       } else {
         if (targetBanner) targetBanner.classList.add('hidden');
         if (targetGroupText) targetGroupText.innerHTML = '';
+        const notesEl = document.getElementById('tradeNotes');
+        const chkSummary = buildChecklistTradeSummary();
+        if (notesEl && chkSummary && !notesEl.value.trim()) {
+          notesEl.value = chkSummary;
+        }
       }
       openModalEl('tradeModal');
     }
@@ -3361,6 +3756,8 @@
         trapFocusInModal(e);
         return;
       }
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const isTypingField = (tag === 'input' || tag === 'textarea' || tag === 'select');
       if (document.getElementById('photoLightboxModal').style.display === 'flex') {
         if (e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -3370,6 +3767,17 @@
         if (e.key === 'ArrowRight') {
           e.preventDefault();
           stepPhotoLightbox(1);
+          return;
+        }
+      } else if (!isTypingField && document.getElementById('inspectModal').style.display === 'flex') {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepInspectModal(-1);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepInspectModal(1);
           return;
         }
       }
@@ -3400,6 +3808,24 @@
       }, { passive: true });
     }
 
+    const inspectModalBody = document.getElementById('inspectModalBody');
+    if (inspectModalBody) {
+      inspectModalBody.addEventListener('touchstart', function(e) {
+        if (e.changedTouches && e.changedTouches.length) {
+          inspectTouchStartX = e.changedTouches[0].screenX;
+          inspectTouchStartY = e.changedTouches[0].screenY;
+        }
+      }, { passive: true });
+      inspectModalBody.addEventListener('touchend', function(e) {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const deltaX = e.changedTouches[0].screenX - inspectTouchStartX;
+        const deltaY = e.changedTouches[0].screenY - inspectTouchStartY;
+        if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
+          stepInspectModal(deltaX > 0 ? -1 : 1);
+        }
+      }, { passive: true });
+    }
+
     function renderAll() {
       updateStats();
       renderSpotlight();
@@ -3419,8 +3845,9 @@
       updateCascadingLocationDropdowns();
       applyFilters();
     });
-    ['categoryFilter', 'franchiseFilter', 'cityFilter', 'sortSelect'].forEach(function(id) {
-      document.getElementById(id).addEventListener('change', applyFilters);
+    ['categoryFilter', 'franchiseFilter', 'cityFilter', 'yearFilter', 'designedByFilter', 'producedByFilter', 'sortSelect'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', applyFilters);
     });
     document.getElementById('pageSizeSelect').addEventListener('change', function() {
       currentPage = 1;
@@ -3438,6 +3865,9 @@
       renderCuratorSignInButton();
       setTimeout(renderCuratorSignInButton, 400);
       if (isCuratorSignedIn()) loadReviewQueue(true);
+      if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+        navigator.serviceWorker.register('sw.js').catch(function() {});
+      }
     });
     document.addEventListener('visibilitychange', function() {
       if (!document.hidden && curatorSession && isCuratorTokenExpired(curatorSession.idToken)) {
