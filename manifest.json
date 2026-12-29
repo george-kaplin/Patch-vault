@@ -1,0 +1,18 @@
+{
+  "name": "MAGB Patch Containment Vault",
+  "short_name": "Patch Vault",
+  "description": "Official Massachusetts Ghostbusters 501(c)(3) physical patch archive and global Ghostbusters franchise swap directory.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07090d",
+  "theme_color": "#07090d",
+  "icons": [
+    {
+      "src": "images/magb_patch_logo.png",
+      "sizes": "240x240",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

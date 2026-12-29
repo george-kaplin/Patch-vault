@@ -1,11 +1,18 @@
-// MAGB Patch Containment Vault • Service Worker (rev 1.7)
-const CACHE_NAME = 'magb-patch-vault-rev1.7';
-const APP_SHELL = ['./', './index.html', './images/MassGhostbusters_BlackGlow.jpg'];
+// MAGB Patch Containment Vault • Service Worker (rev 1.10)
+const CACHE_NAME = 'magb-patch-vault-rev1.10';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './images/MassGhostbusters_BlackGlow.jpg',
+  './images/magb_patch_logo.png',
+  './images/josh-himelrick.jpg'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL).catch(() => {}))
+      .then((cache) => Promise.allSettled(APP_SHELL.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });

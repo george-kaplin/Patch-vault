@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MAGB Patch Containment Vault • rev 1.7 -->
+<!-- MAGB Patch Containment Vault • rev 1.10 -->
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -9,9 +9,16 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Massachusetts Ghostbusters • Patch Containment Vault" />
   <meta property="og:description" content="Explore 300+ physical embroidered Ghostbusters franchise patches, global map origins, community hearts, and 1-to-1 patch swap listings." />
-  <meta property="og:image" content="images/MassGhostbusters_BlackGlow.jpg" />
+  <link rel="canonical" href="https://patchvault.maghostbusters.com/" />
+  <meta property="og:url" content="https://patchvault.maghostbusters.com/" />
+  <meta property="og:image" content="https://patchvault.maghostbusters.com/images/MassGhostbusters_BlackGlow.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/jpeg" href="images/MassGhostbusters_BlackGlow.jpg" />
+  <meta name="twitter:image" content="https://patchvault.maghostbusters.com/images/MassGhostbusters_BlackGlow.jpg" />
+  <meta name="theme-color" content="#07090d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="images/magb_patch_logo.png" />
+  <link rel="shortcut icon" type="image/png" href="images/magb_patch_logo.png" />
+  <link rel="apple-touch-icon" href="images/magb_patch_logo.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -123,6 +130,14 @@
       border-color: rgba(250, 204, 21, 0.7) !important;
       color: #fde047 !important;
     }
+      /* rev 1.8: iOS Safari button tap & anti-selection hardening */
+    button, [role="button"], .filter-chip {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-ecto-500 selection:text-black">
@@ -140,7 +155,7 @@
           <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded transition whitespace-nowrap">
             PATCH CONTAINMENT VAULT
           </button>
-          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK &bull; <span class="text-ecto-400/90 font-semibold">rev 1.7</span></div>
+          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK &bull; <span class="text-ecto-400/90 font-semibold">rev 1.10</span></div>
           <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold whitespace-nowrap">
             <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse shrink-0"></span>
             <span id="specimenHighlightText">LOADING VAULT...</span>
@@ -211,173 +226,187 @@
     </div>
 
     <!-- Main Patch Vault View -->
-    <section id="view-vault" class="view-section space-y-5">
-      <div class="rounded-2xl bg-gradient-to-br from-vault-850 via-vault-900 to-vault-950 border border-vault-700/90 p-4 sm:p-5 shadow-lg">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+    <section id="view-vault" class="view-section space-y-3">
+      <div class="rounded-2xl bg-gradient-to-br from-vault-850 via-vault-900 to-vault-950 border border-vault-700/90 p-3 sm:p-3.5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
-            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Featured Containment Specimens</h2>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-hazard-400">Curated Archive Highlights</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white leading-tight">Featured Containment Specimens</h2>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="stepSpotlight(-1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">&larr; Prev</button>
-            <span id="spotlightCounter" class="text-xs font-mono text-slate-400 px-1.5 min-w-[46px] text-center select-none" aria-live="polite"></span>
-            <button type="button" onclick="stepSpotlight(1)" class="px-3 py-1.5 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next &rarr;</button>
+            <button type="button" onclick="stepSpotlight(-1)" class="px-2.5 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">&larr; Prev</button>
+            <span id="spotlightCounter" class="text-xs font-mono text-slate-400 px-1 min-w-[42px] text-center select-none" aria-live="polite"></span>
+            <button type="button" onclick="stepSpotlight(1)" class="px-2.5 py-1 rounded-lg bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-200 transition">Next &rarr;</button>
           </div>
         </div>
 
-        <div id="spotlightHero" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-vault-950/80 border border-vault-700/70 rounded-xl p-4"></div>
-        <div id="spotlightStrip" class="grid grid-cols-5 lg:grid-cols-10 gap-2 mt-3.5"></div>
+        <div id="spotlightHero" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center bg-vault-950/80 border border-vault-700/70 rounded-xl p-3"></div>
+        <div id="spotlightStrip" class="grid grid-cols-5 lg:grid-cols-10 gap-1.5 mt-2"></div>
       </div>
 
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
-          <div class="text-[11px] font-mono uppercase text-slate-400">Total Specimens</div>
-          <div id="statTotal" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">&mdash;</div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 px-3 py-2">
+          <div class="text-[10px] font-mono uppercase text-slate-400">Total Specimens</div>
+          <div id="statTotal" class="text-lg sm:text-xl font-extrabold text-white leading-tight">&mdash;</div>
         </div>
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
-          <div class="text-[11px] font-mono uppercase text-slate-400">Verified Franchises</div>
-          <div id="statFranchises" class="text-xl sm:text-2xl font-extrabold text-ecto-400 mt-0.5">&mdash;</div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 px-3 py-2">
+          <div class="text-[10px] font-mono uppercase text-slate-400">Verified Franchises</div>
+          <div id="statFranchises" class="text-lg sm:text-xl font-extrabold text-ecto-400 leading-tight">&mdash;</div>
         </div>
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
-          <div class="text-[11px] font-mono uppercase text-slate-400">Countries Represented</div>
-          <div id="statCountries" class="text-xl sm:text-2xl font-extrabold text-hazard-400 mt-0.5">&mdash;</div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 px-3 py-2">
+          <div class="text-[10px] font-mono uppercase text-slate-400">Countries Represented</div>
+          <div id="statCountries" class="text-lg sm:text-xl font-extrabold text-hazard-400 leading-tight">&mdash;</div>
         </div>
-        <div class="rounded-xl bg-vault-850 border border-vault-700/80 p-3.5">
-          <div class="text-[11px] font-mono uppercase text-slate-400">Mapped Locations</div>
-          <div id="statCities" class="text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">&mdash;</div>
+        <div class="rounded-xl bg-vault-850 border border-vault-700/80 px-3 py-2">
+          <div class="text-[10px] font-mono uppercase text-slate-400">Mapped Locations</div>
+          <div id="statCities" class="text-lg sm:text-xl font-extrabold text-sky-400 leading-tight">&mdash;</div>
         </div>
       </div>
 
-      <!-- Search & Filter Bar -->
-      <div id="vaultSearchBar" class="scroll-mt-32 rounded-2xl bg-vault-850 border border-vault-700/80 p-4 space-y-3">
-        <div class="flex items-end gap-2">
-          <div class="flex-1 min-w-0">
-            <label for="searchInput" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
-            <div class="relative">
-              <input id="searchInput" type="text" placeholder="Search #, title, franchise, city, state, country, keywords..." class="w-full rounded-xl bg-vault-950 border border-vault-700 pl-3 pr-8 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
-              <button type="button" id="clearSearchBtn" onclick="clearSingleFilter('q')" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-xs leading-none items-center justify-center">&times;</button>
+      <!-- Browse Area: Sticky Left Sidebar on Desktop (>= 1024px), Stacked on Tablet/Mobile -->
+      <div class="grid grid-cols-1 lg:grid-cols-[272px_minmax(0,1fr)] gap-3 lg:gap-4 items-start">
+        <!-- Left Sidebar: Search & Filters -->
+        <aside id="vaultSearchBar" class="scroll-mt-32 rounded-2xl bg-vault-850 border border-vault-700/80 p-3 space-y-2.5 lg:sticky lg:top-[104px] lg:max-h-[calc(100vh-116px)] lg:overflow-y-auto">
+          <div class="flex items-end gap-2">
+            <div class="flex-1 min-w-0">
+              <label for="searchInput" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Search Archive</label>
+              <div class="relative">
+                <input id="searchInput" type="text" placeholder="Search #, title, franchise, city..." class="w-full rounded-xl bg-vault-950 border border-vault-700 pl-2.5 pr-7 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-ecto-500" />
+                <button type="button" id="clearSearchBtn" onclick="clearSingleFilter('q')" aria-label="Clear search" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-vault-800 hover:bg-vault-700 text-slate-300 hover:text-white text-xs leading-none items-center justify-center">&times;</button>
+              </div>
             </div>
-          </div>
-          <button type="button" id="mobileFiltersToggleBtn" onclick="toggleMobileFilters()" aria-expanded="false" aria-controls="mobileFiltersPanel" class="md:hidden h-[38px] px-3 rounded-xl bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1.5 shrink-0 transition">
-            <span>Filters</span>
-            <span id="mobileFilterCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-ecto-500/20 text-ecto-300 font-mono text-[10px] leading-none">0</span>
-            <span id="mobileFiltersChevron" aria-hidden="true">&#9662;</span>
-          </button>
-        </div>
-
-        <div id="mobileFiltersPanel" class="hidden md:block space-y-3">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
-            <div class="md:col-span-5">
-              <label for="categoryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Category</label>
-              <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Categories</option>
-              </select>
-            </div>
-            <div class="md:col-span-7">
-              <label for="franchiseFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Franchise / Division</label>
-              <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Franchises</option>
-              </select>
-            </div>
+            <button type="button" id="mobileFiltersToggleBtn" onclick="toggleMobileFilters()" aria-expanded="false" aria-controls="mobileFiltersPanel" class="md:hidden h-[34px] px-2.5 rounded-xl bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-semibold text-slate-200 inline-flex items-center gap-1 shrink-0 transition">
+              <span>Filters</span>
+              <span id="mobileFilterCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-ecto-500/20 text-ecto-300 font-mono text-[10px] leading-none">0</span>
+              <span id="mobileFiltersChevron" aria-hidden="true">&#9662;</span>
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-2.5 items-end">
-            <div class="lg:col-span-2">
-              <label for="countryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Country</label>
-              <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Countries</option>
-              </select>
+          <div id="mobileFiltersPanel" class="hidden md:block space-y-2">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-2">
+              <div>
+                <label for="categoryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Category</label>
+                <select id="categoryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Categories</option>
+                </select>
+              </div>
+              <div>
+                <label for="franchiseFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Franchise / Division</label>
+                <select id="franchiseFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Franchises</option>
+                </select>
+              </div>
             </div>
-            <div class="lg:col-span-3">
-              <label for="stateFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">State / Province</label>
-              <select id="stateFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All States</option>
-              </select>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-1 gap-2">
+              <div>
+                <label for="countryFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Country</label>
+                <select id="countryFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Countries</option>
+                </select>
+              </div>
+              <div>
+                <label for="stateFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">State / Province</label>
+                <select id="stateFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All States</option>
+                </select>
+              </div>
+              <div class="col-span-2 md:col-span-1">
+                <label for="cityFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">City</label>
+                <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Cities</option>
+                </select>
+              </div>
             </div>
-            <div class="lg:col-span-2">
-              <label for="cityFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">City</label>
-              <select id="cityFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Cities</option>
-              </select>
+
+            <!-- Dynamic Extra Facets (Year, Designed By, Produced By) — hidden cleanly when empty -->
+            <div id="dynamicFacetRow" class="hidden grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-2 pt-2 border-t border-vault-800/70">
+              <div id="yearFilterWrap" class="hidden">
+                <label for="yearFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Year</label>
+                <select id="yearFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Years</option>
+                </select>
+              </div>
+              <div id="designedByFilterWrap" class="hidden">
+                <label for="designedByFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Designed By</label>
+                <select id="designedByFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Designers</option>
+                </select>
+              </div>
+              <div id="producedByFilterWrap" class="hidden">
+                <label for="producedByFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Produced By</label>
+                <select id="producedByFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="">All Producers</option>
+                </select>
+              </div>
             </div>
-            <div class="lg:col-span-2">
-              <label for="sortSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Sort By</label>
-              <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="default">Catalog Order</option>
-                <option value="title-asc">Title (A &rarr; Z)</option>
-                <option value="title-desc">Title (Z &rarr; A)</option>
-                <option value="year-desc">Year (Newest First)</option>
-                <option value="year-asc">Year (Oldest First)</option>
-                <option value="hearted-first">Most Hearted</option>
-              </select>
-            </div>
-            <div class="col-span-2 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-2">
-              <div class="flex-1">
-                <label for="pageSizeSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Per Page</label>
-                <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
+
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-vault-800/70">
+              <div>
+                <label for="sortSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Sort By</label>
+                <select id="sortSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                  <option value="default">Catalog Order</option>
+                  <option value="title-asc">Title (A &rarr; Z)</option>
+                  <option value="title-desc">Title (Z &rarr; A)</option>
+                  <option value="year-desc">Year (Newest)</option>
+                  <option value="year-asc">Year (Oldest)</option>
+                  <option value="hearted-first">Most Hearted</option>
+                </select>
+              </div>
+              <div>
+                <label for="pageSizeSelect" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">Per Page</label>
+                <select id="pageSizeSelect" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
                   <option value="10">10</option>
                   <option value="25" selected>25</option>
                   <option value="50">50</option>
                   <option value="all">All</option>
                 </select>
               </div>
-              <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-xl bg-vault-800 hover:bg-vault-700 border border-vault-700 text-xs font-semibold text-slate-300 transition h-[34px]">Reset</button>
             </div>
-          </div>
 
-          <!-- Dynamic Extra Facets (Year, Designed By, Produced By) — hidden cleanly when empty -->
-          <div id="dynamicFacetRow" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-vault-800/70">
-            <div id="yearFilterWrap" class="hidden">
-              <label for="yearFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Year</label>
-              <select id="yearFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Years</option>
-              </select>
-            </div>
-            <div id="designedByFilterWrap" class="hidden">
-              <label for="designedByFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Designed By</label>
-              <select id="designedByFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Designers</option>
-              </select>
-            </div>
-            <div id="producedByFilterWrap" class="hidden">
-              <label for="producedByFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Produced By</label>
-              <select id="producedByFilter" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs sm:text-sm text-white focus:outline-none focus:border-ecto-500">
-                <option value="">All Producers</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-vault-800/80">
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
-                <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer" />
-                <span>&#9733; Open for 1-to-1 Trade</span>
-                <span id="openTradeCountBadge" class="text-[11px] font-mono text-emerald-400/80"></span>
+            <div class="pt-2 space-y-1.5 border-t border-vault-800/80">
+              <label class="flex items-center gap-2 cursor-pointer text-xs text-emerald-300 font-semibold select-none">
+                <input id="openTradeOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-emerald-500 bg-vault-950 border-vault-700 cursor-pointer shrink-0" />
+                <span class="truncate">&#9733; Open for 1-to-1 Trade</span>
+                <span id="openTradeCountBadge" class="text-[11px] font-mono text-emerald-400/80 ml-auto shrink-0"></span>
               </label>
-              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-amber-300 font-semibold select-none">
-                <input id="needsInfoOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-amber-500 bg-vault-950 border-vault-700 cursor-pointer" />
-                <span>&#9998; Help Identify (Missing Info)</span>
-                <span id="needsInfoCountBadge" class="text-[11px] font-mono text-amber-400/80"></span>
+              <label class="flex items-center gap-2 cursor-pointer text-xs text-amber-300 font-semibold select-none">
+                <input id="needsInfoOnlyFilter" type="checkbox" onchange="applyFilters()" class="w-4 h-4 rounded accent-amber-500 bg-vault-950 border-vault-700 cursor-pointer shrink-0" />
+                <span class="truncate">&#9998; Help Identify (Missing Info)</span>
+                <span id="needsInfoCountBadge" class="text-[11px] font-mono text-amber-400/80 ml-auto shrink-0"></span>
               </label>
             </div>
-            <button type="button" onclick="resetFilters()" id="clearAllFiltersBtn" class="px-3 py-1.5 rounded-xl bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-mono font-semibold text-slate-300 hover:text-white transition">Clear Filters</button>
+
+            <div class="pt-2 border-t border-vault-800/80">
+              <label for="checklistFilter" class="block text-[10px] font-mono uppercase text-slate-400 mb-0.5">My Checklist (Local)</label>
+              <select id="checklistFilter" onchange="onChecklistFilterChange(this.value)" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-ecto-500">
+                <option value="">All Patches</option>
+                <option value="have">&#10003; Have</option>
+                <option value="want">&#9734; Want</option>
+                <option value="trade">&#8644; Trade</option>
+              </select>
+            </div>
+
+            <div class="pt-2 border-t border-vault-800/80">
+              <button type="button" onclick="resetFilters()" id="clearAllFiltersBtn" class="w-full px-2.5 py-1.5 rounded-xl bg-vault-950 hover:bg-vault-800 border border-vault-700 text-xs font-mono font-semibold text-slate-300 hover:text-white transition">Clear All Filters</button>
+            </div>
           </div>
 
-          <!-- Quick Tappable Filter Chips (Status, Location, Year, Checklist) -->
-          <div id="quickFilterChipsBar" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-vault-800/70"></div>
+          <!-- Active Filter Pills -->
+          <div id="activeFilterPills" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-vault-800/70"></div>
+        </aside>
+
+        <!-- Right Column: Results Header, Patch Grid & Pagination -->
+        <div class="min-w-0 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono">
+            <div id="vaultResultCount">Loading specimens...</div>
+            <div id="paginationTop" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="paginationBottom" class="flex justify-center items-center gap-1.5 pt-2"></div>
         </div>
-
-        <!-- Active Filter Pills -->
-        <div id="activeFilterPills" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-vault-800/70"></div>
       </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-mono">
-        <div id="vaultResultCount">Loading specimens...</div>
-        <div id="paginationTop" class="flex items-center gap-1.5"></div>
-      </div>
-
-      <div id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-      <div id="paginationBottom" class="flex justify-center items-center gap-1.5 pt-3"></div>
     </section>
 
     <!-- Hearted View -->
@@ -532,7 +561,7 @@
         <div class="lg:col-span-5 space-y-4">
           <figure class="rounded-2xl bg-vault-850 border border-vault-700/90 p-4 shadow-xl">
             <div class="overflow-hidden rounded-xl border border-vault-700 bg-vault-950">
-              <img src="https://lh3.googleusercontent.com/d/1U55ZnrFodbR1mOPFR0axSQ0SpCJ_lkUj=w800" onerror="handleImgFallback(this, 'https://drive.google.com/thumbnail?id=1U55ZnrFodbR1mOPFR0axSQ0SpCJ_lkUj&amp;sz=w800')" alt="Josh Himelrick, Co-Founder and Patch Archive Curator for Massachusetts Ghostbusters" class="w-full aspect-square object-cover object-top" loading="lazy" />
+              <img src="images/josh-himelrick.jpg" onerror="if(!this.dataset.triedRoot){this.dataset.triedRoot='1';this.src='josh-himelrick.jpg';}else{handleImgFallback(this, 'https://drive.google.com/thumbnail?id=1U55ZnrFodbR1mOPFR0axSQ0SpCJ_lkUj&amp;sz=w800');}" alt="Josh Himelrick, Co-Founder and Patch Archive Curator for Massachusetts Ghostbusters" class="w-full aspect-square object-cover object-top" loading="lazy" />
             </div>
             <figcaption class="mt-3 flex items-center justify-between gap-2">
               <div>
@@ -955,7 +984,7 @@
   </div>
 
   <script>
-    const APP_REV = '1.7';
+    const APP_REV = '1.10';
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycZ1-CoWkfXIQbQC7H5m9ep3wmjIzn4oJglBOwJ4mX6r3qsySZR0qkOu_4gJOIM9xgrg/exec';
@@ -1329,6 +1358,8 @@
       if (imgEl.dataset.triedPlaceholder !== '1') {
         imgEl.dataset.triedPlaceholder = '1';
         imgEl.src = FALLBACK_PLACEHOLDER_IMG;
+        imgEl.classList.remove('object-cover', 'object-top');
+        imgEl.classList.add('object-contain', 'p-3');
       }
       if (imgEl.parentElement) imgEl.parentElement.classList.remove('img-shimmer');
     }
@@ -1470,6 +1501,7 @@
       if (prodVal && document.getElementById('producedByFilter')) document.getElementById('producedByFilter').value = prodVal;
       activeTradeStatusFilter = (statusVal === 'trade' || statusVal === 'vault') ? statusVal : '';
       activeChecklistFilter = (checklistVal === 'have' || checklistVal === 'want' || checklistVal === 'trade') ? checklistVal : '';
+      if (document.getElementById('checklistFilter')) document.getElementById('checklistFilter').value = activeChecklistFilter;
       if (sort) document.getElementById('sortSelect').value = sort;
       document.getElementById('openTradeOnlyFilter').checked = trade;
       document.getElementById('needsInfoOnlyFilter').checked = needsInfo;
@@ -2217,8 +2249,14 @@
       applyFilters();
     }
 
+    function onChecklistFilterChange(val) {
+      activeChecklistFilter = (val === 'have' || val === 'want' || val === 'trade') ? val : '';
+      applyFilters();
+    }
+
     function setQuickChecklistChip(val) {
       activeChecklistFilter = (activeChecklistFilter === val) ? '' : val;
+      if (document.getElementById('checklistFilter')) document.getElementById('checklistFilter').value = activeChecklistFilter;
       applyFilters();
     }
 
@@ -2236,58 +2274,7 @@
       applyFilters();
     }
 
-    function renderQuickFilterChips() {
-      const box = document.getElementById('quickFilterChipsBar');
-      if (!box || !allPatches.length) return;
-      const openTradeCount = allPatches.filter(isPatchOpenForTrade).length;
-      const vaultOnlyCount = allPatches.length - openTradeCount;
-      const chkMap = getChecklistMap();
-      let haveCount = 0, wantCount = 0, tradeChkCount = 0;
-      allPatches.forEach(function(p) {
-        const s = chkMap[p.id];
-        if (s === 'have') haveCount++;
-        else if (s === 'want') wantCount++;
-        else if (s === 'trade') tradeChkCount++;
-      });
-
-      const parts = [];
-      parts.push('<span class="text-[10px] font-mono uppercase text-slate-500 mr-1">Quick Chips:</span>');
-
-      if (openTradeCount > 0) {
-        parts.push('<button type="button" onclick="setQuickTradeStatusChip(\'trade\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-emerald-300 ' + (activeTradeStatusFilter === 'trade' ? 'filter-chip-active' : '') + '">&#9733; Trade Available (' + openTradeCount + ')</button>');
-      }
-      if (vaultOnlyCount > 0 && openTradeCount > 0) {
-        parts.push('<button type="button" onclick="setQuickTradeStatusChip(\'vault\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-slate-300 ' + (activeTradeStatusFilter === 'vault' ? 'filter-chip-active' : '') + '">Vault Only (' + vaultOnlyCount + ')</button>');
-      }
-
-      // Checklist quick chips
-      parts.push('<button type="button" onclick="setQuickChecklistChip(\'have\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-green-300 ' + (activeChecklistFilter === 'have' ? 'chk-btn-active-have' : '') + '">&#10003; Have (' + haveCount + ')</button>');
-      parts.push('<button type="button" onclick="setQuickChecklistChip(\'want\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-sky-300 ' + (activeChecklistFilter === 'want' ? 'chk-btn-active-want' : '') + '">&#9734; Want (' + wantCount + ')</button>');
-      parts.push('<button type="button" onclick="setQuickChecklistChip(\'trade\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-yellow-300 ' + (activeChecklistFilter === 'trade' ? 'chk-btn-active-trade' : '') + '">&#8644; My Trade (' + tradeChkCount + ')</button>');
-
-      // Top countries (up to 4)
-      const countryCounts = {};
-      allPatches.forEach(function(p) {
-        const c = String(p.country || '').trim();
-        if (c) countryCounts[c] = (countryCounts[c] || 0) + 1;
-      });
-      const topCountries = Object.keys(countryCounts).sort(function(a, b) { return countryCounts[b] - countryCounts[a]; }).slice(0, 4);
-      const curCountry = document.getElementById('countryFilter').value;
-      topCountries.forEach(function(c) {
-        parts.push('<button type="button" onclick="setQuickCountryChip(\'' + escapeHtml(c).replace(/'/g, '&#39;') + '\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-slate-300 ' + (curCountry === c ? 'filter-chip-active' : '') + '">' + escapeHtml(c) + '</button>');
-      });
-
-      // Top recent years (up to 4)
-      const years = Array.from(new Set(allPatches.map(function(p) { return String(p.year || '').trim(); }).filter(Boolean))).sort(function(a, b) { return b.localeCompare(a); }).slice(0, 4);
-      const curYear = document.getElementById('yearFilter') ? document.getElementById('yearFilter').value : '';
-      years.forEach(function(y) {
-        parts.push('<button type="button" onclick="setQuickYearChip(\'' + escapeHtml(y) + '\')" class="filter-chip px-2.5 py-1 rounded-full bg-vault-950 hover:bg-vault-800 border border-vault-700 text-[11px] font-mono text-slate-300 ' + (curYear === y ? 'filter-chip-active' : '') + '">' + escapeHtml(y) + '</button>');
-      });
-
-      box.innerHTML = parts.join('');
-      box.classList.remove('hidden');
-      box.classList.add('flex');
-    }
+    function renderQuickFilterChips() { /* removed in rev 1.9 */ }
 
     function updateStats() {
       const totalHeartsCount = allPatches.reduce(function(sum, p) {
@@ -2384,7 +2371,7 @@
       else if (key === 'designed' && document.getElementById('designedByFilter')) document.getElementById('designedByFilter').value = '';
       else if (key === 'produced' && document.getElementById('producedByFilter')) document.getElementById('producedByFilter').value = '';
       else if (key === 'status') activeTradeStatusFilter = '';
-      else if (key === 'checklist') activeChecklistFilter = '';
+      else if (key === 'checklist') { activeChecklistFilter = ''; if (document.getElementById('checklistFilter')) document.getElementById('checklistFilter').value = ''; }
       else if (key === 'trade') document.getElementById('openTradeOnlyFilter').checked = false;
       else if (key === 'needsInfo') document.getElementById('needsInfoOnlyFilter').checked = false;
       applyFilters();
@@ -2445,6 +2432,10 @@
       if (tradeOnly) pills.push({ key: 'trade', label: '★ Open for Trade' });
       if (needsInfo) pills.push({ key: 'needsInfo', label: '✎ Missing Info' });
 
+      const clearAllBtn = document.getElementById('clearAllFiltersBtn');
+      if (clearAllBtn) {
+        clearAllBtn.textContent = pills.length ? ('Clear All Filters (' + pills.length + ')') : 'Clear All Filters';
+      }
       if (!pills.length) {
         box.classList.add('hidden');
         box.classList.remove('flex');
@@ -2549,6 +2540,7 @@
       if (document.getElementById('producedByFilter')) document.getElementById('producedByFilter').value = '';
       activeTradeStatusFilter = '';
       activeChecklistFilter = '';
+      if (document.getElementById('checklistFilter')) document.getElementById('checklistFilter').value = '';
       document.getElementById('sortSelect').value = 'default';
       document.getElementById('openTradeOnlyFilter').checked = false;
       document.getElementById('needsInfoOnlyFilter').checked = false;
