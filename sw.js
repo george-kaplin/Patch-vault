@@ -1,5 +1,5 @@
-// MAGB Patch Containment Vault • Service Worker (rev 1.10)
-const CACHE_NAME = 'magb-patch-vault-rev1.10';
+// MAGB Patch Containment Vault • Service Worker (rev 1.11)
+const CACHE_NAME = 'magb-patch-vault-rev1.11';
 const APP_SHELL = [
   './',
   './index.html',
