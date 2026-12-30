@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MAGB Patch Containment Vault • rev 1.11 -->
+<!-- MAGB Patch Containment Vault • rev 1.12 -->
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -206,7 +206,7 @@
           <button type="button" onclick="goHomeVault()" class="text-xs sm:text-sm font-mono font-extrabold uppercase tracking-widest text-white hover:text-ecto-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-ecto-400 rounded transition whitespace-nowrap">
             PATCH CONTAINMENT VAULT
           </button>
-          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK &bull; <span class="text-ecto-400/90 font-semibold">rev 1.11</span></div>
+          <div class="text-[10px] sm:text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">EST. 2015 &bull; CURATED BY JOSH HIMELRICK &bull; <span class="text-ecto-400/90 font-semibold">rev 1.12</span></div>
           <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-ecto-500/15 border border-ecto-500/40 text-ecto-300 text-[11px] font-mono font-bold whitespace-nowrap">
             <span class="inline-block w-2 h-2 rounded-full bg-ecto-400 animate-pulse shrink-0"></span>
             <span id="specimenHighlightText">LOADING VAULT...</span>
@@ -256,12 +256,6 @@
         <span>Franchises: <strong id="heroStatFranchises" class="text-ecto-400 font-mono">&mdash;</strong></span>
         <span>Regions: <strong id="heroStatRegions" class="text-sky-400 font-mono">&mdash;</strong></span>
         <span>Hearted: <strong id="heroStatHearts" class="text-rose-400 font-mono">0</strong></span>
-      </div>
-      <button type="button" onclick="toggleArchiveIntro()" id="introToggleBtn" aria-expanded="false" aria-controls="archiveIntroDetails" class="text-[11px] font-mono text-ecto-400 hover:text-ecto-300 self-start md:self-auto shrink-0">
-        About Archive &#9662;
-      </button>
-      <div id="archiveIntroDetails" class="hidden w-full pt-2.5 mt-1 border-t border-vault-800 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        Documenting physical embroidered division patches, charity event insignias, and cross-franchise swaps collected across conventions, premieres, and humanitarian deployments since 2015. Every specimen is photographed from the physical vault. Click any patch photo to view a large image.
       </div>
     </section>
 
@@ -999,6 +993,10 @@
             <p id="sugFileMeta" class="text-[11px] font-mono text-slate-400">Photos are automatically resized and compressed in your browser.</p>
           </div>
         </div>
+        <div id="sugUpdateTitleWrap" class="space-y-1">
+          <label for="sugUpdateTitle" class="block text-[10px] font-mono uppercase text-hazard-400">Patch Name / Title (Edit to suggest a correction)</label>
+          <input id="sugUpdateTitle" type="text" placeholder="Patch Name / Title" class="w-full rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white focus:outline-none focus:border-hazard-400" />
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <input id="sugFranchise" type="text" placeholder="Franchise / Maker Name" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white" />
           <select id="sugCategory" class="rounded-xl bg-vault-950 border border-vault-700 px-3 py-2 text-white">
@@ -1041,7 +1039,7 @@
   </div>
 
   <script>
-    const APP_REV = '1.11';
+    const APP_REV = '1.12';
     const LIVE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vShTAIo6nR6HGLpkp8UKEH-kJa5CMKU6syR32c4iVo_T29SAywDyfeIqQm1T3MDXzVziEOVGUERduGK/pub?output=csv';
     const FALLBACK_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTLfVqVpDrnYLXTtpXGy0BxA7doAv4bqT-cmrlX-oP85KxsUGYTKiE_PzVy997TB5BlZ27M7atszpfI/pub?output=csv';
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbycZ1-CoWkfXIQbQC7H5m9ep3wmjIzn4oJglBOwJ4mX6r3qsySZR0qkOu_4gJOIM9xgrg/exec';
@@ -3647,6 +3645,7 @@
         const matched = findMatchingPatch(s);
         const patchLabel = s.patchTitle || s.title || (matched ? matched.title : 'Patch');
         const proposedFields = [
+          (s.proposedTitle && s.proposedTitle !== (s.patchTitle || (matched ? matched.title : ''))) ? 'Title: ' + (s.patchTitle || (matched ? matched.title : '')) + ' → ' + s.proposedTitle : '',
           s.proposedFranchise ? 'Franchise: ' + s.proposedFranchise : '',
           s.proposedCategory ? 'Category: ' + s.proposedCategory : '',
           [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') ? 'Origin: ' + [s.proposedCity, s.proposedState, s.proposedCountry].filter(Boolean).join(', ') : '',
@@ -3817,6 +3816,7 @@
       const val = document.getElementById('suggestPatchSelect').value;
       const p = allPatches[Number(val)];
       if (!p) return;
+      if (document.getElementById('sugUpdateTitle')) document.getElementById('sugUpdateTitle').value = p.title || '';
       document.getElementById('sugFranchise').value = p.franchise || '';
       const catSel = document.getElementById('sugCategory');
       const catVal = p.category || '';
@@ -3859,6 +3859,8 @@
 
       existingWrap.classList.toggle('hidden', isNew);
       newTitleWrap.classList.toggle('hidden', !isNew);
+      const updTitleWrap = document.getElementById('sugUpdateTitleWrap');
+      if (updTitleWrap) updTitleWrap.classList.toggle('hidden', isNew);
       selectEl.required = !isNew;
       newTitleEl.required = isNew;
     }
@@ -3866,6 +3868,7 @@
     function openSuggestModal(prefillPatchIndex) {
       document.getElementById('suggestStatusMsg').textContent = '';
       document.getElementById('sugNewTitle').value = '';
+      if (document.getElementById('sugUpdateTitle')) document.getElementById('sugUpdateTitle').value = '';
       document.getElementById('sugImageFile').value = '';
       document.getElementById('sugPreviewImg').classList.add('hidden');
       document.getElementById('sugPreviewPlaceholder').classList.remove('hidden');
@@ -3934,6 +3937,7 @@
             notifyEmails: CURATOR_ALERT_EMAILS,
             sheetRow: p ? p.sheetRow : '',
             patchTitle: isNew ? newTitle : p.title,
+            proposedTitle: (!isNew && p && document.getElementById('sugUpdateTitle') && document.getElementById('sugUpdateTitle').value.trim() && document.getElementById('sugUpdateTitle').value.trim() !== p.title) ? document.getElementById('sugUpdateTitle').value.trim() : '',
             proposedFranchise: document.getElementById('sugFranchise').value.trim(),
             proposedCategory: document.getElementById('sugCategory').value.trim(),
             proposedCity: document.getElementById('sugCity').value.trim(),
