@@ -1,11 +1,11 @@
-// MAGB Patch Containment Vault • Service Worker (rev 1.12)
-const CACHE_NAME = 'magb-patch-vault-rev1.12';
+// MAGB Patch Containment Vault • Service Worker (v2.0)
+const CACHE_NAME = 'magb-patch-vault-v2.0';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './images/MassGhostbusters_BlackGlow.jpg',
-  './images/magb_patch_logo.png',
+  './images/magb_vault_logo.png',
   './images/josh-himelrick.jpg'
 ];
 
